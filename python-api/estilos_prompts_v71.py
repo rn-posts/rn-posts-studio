@@ -297,7 +297,7 @@ ESTILOS_V71 = {
                 "g": "tensao visto vinculo recomeco",
                 "s": (
                     "heavy curtains parted in the middle revealing bright dawn",
-                    "a shoji-style sliding paper screen half open onto a garden",
+                    "a shoji-style sliding paper screen half open onto a bright, quiet terrace",
                     "a linen drape swept aside by the breeze revealing a luminous terrace",
                 ),
             },
