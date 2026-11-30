@@ -67,6 +67,17 @@ Use este modelo ao finalizar cada tarefa:
 - **Identidade preservada?** Sim/Não — justificativa:
 ```
 
+### 2026-11-30 — correção visual do Com Ronilson
+
+- **Pedido:** o colarinho não acompanhava o tingimento, a mão recebia cor do ambiente e o texto tinha pouco tamanho e destaque.
+- **Agentes envolvidos:** Cenário e Foto, Título e Hierarquia, Portão de Qualidade e Guardião da Identidade.
+- **Fato observado:** a rota usa `_integrar_v58`; a máscara de pele baseada apenas em Lab podia falhar sob luz quente, e o caminho do título limitava a escala para caber na metade esquerda.
+- **Alteração feita:** proteção de pele reforçada com YCrCb; tecidos neutros podem acompanhar a paleta para incluir colarinho e punhos; teto e escala do título aumentados sem liberar invasão do rosto.
+- **Teste executado e resultado:** sintaxe não pôde ser executada neste ambiente porque o launcher Python não está instalado/disponível; revisão dos trechos editados concluída.
+- **Evidência ainda pendente:** gerar um novo card no Render e conferir visualmente mãos, colarinho, tamanho e destaque.
+- **O que não repetir:** apontar apenas os defeitos sem aplicar a correção localizada e sem testar a reprodução real.
+- **Identidade preservada?** Sim — a paleta, a composição e o uso do guardião do rosto foram mantidos; apenas o tratamento e a escala tipográfica foram ajustados.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.

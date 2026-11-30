@@ -1434,7 +1434,12 @@ def _recolorir_roupa(sub, a_f, protege, amb, seed, corpo):
 
         # 1) a cor atual já serve? (parece da paleta, ou neutra, e se destaca do cenário)
         combina = de_pal <= 24 or (croma <= 9 and 25 < dom[0] < 92)
-        if combina and contraste >= 18:
+        # Neutros claros (como a camisa branca do recorte) ainda precisam
+        # acompanhar a paleta do cenário; caso contrário o colarinho e os
+        # punhos ficam fora do tingimento enquanto o restante da camisa muda.
+        # Só pulamos quando a roupa já tem uma cor de paleta suficientemente
+        # estável e contrastada.
+        if combina and contraste >= 18 and croma > 9:
             return sub
 
         # 2) escolhe a cor-alvo da paleta pelo contraste/separação com o cenário
@@ -1452,8 +1457,18 @@ def _recolorir_roupa(sub, a_f, protege, amb, seed, corpo):
         dab = np.hypot(lab[..., 1] - dom[1], lab[..., 2] - dom[2])
         dl = np.abs(lab[..., 0] - dom[0])
         # pele por Lab (a 5..28, b 8..34): camisa vermelha/rosa/laranja NAO e pele
-        pele_cor = ((lab[..., 1] >= 5) & (lab[..., 1] <= 28) & (lab[..., 2] >= 8) & (lab[..., 2] <= 34)
-                    & (lab[..., 0] > 25) & (lab[..., 0] < 92)).astype(np.uint8)
+        pele_lab = ((lab[..., 1] >= 5) & (lab[..., 1] <= 28) & (lab[..., 2] >= 8) & (lab[..., 2] <= 34)
+                    & (lab[..., 0] > 25) & (lab[..., 0] < 92))
+        # A luz quente do cenário desloca a pele no Lab. A segunda máscara
+        # YCrCb cobre mãos e pescoço nessa condição, sem liberar a roupa.
+        _rgb8 = np.clip(crop * 255.0, 0, 255).astype(np.uint8)
+        _ycc = cv2.cvtColor(_rgb8, cv2.COLOR_RGB2YCrCb).astype(np.int16)
+        _Y, _Cr, _Cb = _ycc[..., 0], _ycc[..., 1], _ycc[..., 2]
+        pele_ycc = ((_Cr >= 135) & (_Cr <= 178) & (_Cb >= 72) & (_Cb <= 128)
+                    & (_Y > 38) & (_Y < 245)
+                    & (_rgb8[..., 0].astype(np.int16) >= _rgb8[..., 1].astype(np.int16) - 4)
+                    & ((_rgb8[..., 0].astype(np.int16) - _rgb8[..., 2].astype(np.int16)) > 10))
+        pele_cor = (pele_lab | pele_ycc).astype(np.uint8)
         pele_cor = cv2.dilate(pele_cor, np.ones((5, 5), np.uint8)) > 0
         # mesmo matiz com mais croma (sombras da própria camisa) também entra, se a camisa tem cor própria
         ang = np.arctan2(lab[..., 2], lab[..., 1])
@@ -2692,9 +2707,11 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
             disponivel = int(max(300, x_esq - x_texto - 22))
             if cabeca:  # v89: so o ROSTO limita o texto (o motor o protege); o titulo pode cobrir a camisa se ficar bom
                 disponivel = int(max(disponivel, min(_W * 0.66, _W - 110) - x_texto))
-        _teto_px = 600 if (cabeca and lado_x != "esq") else 520  # v89
+        # v92: o título do Com Ronilson precisa dominar o card no feed;
+        # aumenta o espaço útil e a escala sem invadir o rosto protegido.
+        _teto_px = 700 if (cabeca and lado_x != "esq") else 620
         max_px = int(max(340 if x_texto is None else 300, min(_teto_px, disponivel)))
-        escala = max(0.72, min(1.05, 0.72 * max_px / 352.0))  # v69: teto 0.95 -> 1.05
+        escala = max(0.92, min(1.28, 0.86 * max_px / 352.0))  # v92: mais presença visual no feed
         _kw = dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt, cor_overlay=None, tem_pessoa=True,
                    em_pe=em_pe, cabeca_bbox=cabeca, respiro=1.30, gap_fator=0.30, x_texto=x_texto,
                    zona_teto=(None if em_pe else (int(_H * 0.42), int(_H * 0.68))),  # v69: mais respiro; sobe o titulo se caiu baixo
