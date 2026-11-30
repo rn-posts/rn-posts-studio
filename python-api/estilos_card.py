@@ -1156,8 +1156,12 @@ def _texto_clinico_v85(estilo):
 
 def _cenario_ronilson(estilo, tema, seed):
     M = _m()
-    img, motivo = _gerar_imagem_ia(_prompt_cenario_ronilson(estilo, tema, seed) + _texto_clinico_v85(estilo))  # v85
-    aviso = None
+    # v93: a rota ativa precisa passar pela validação; antes ela chamava a
+    # geração antiga diretamente e deixava plantas/objetos grandes chegarem ao card.
+    img, aviso = _cenario_ronilson_v60(estilo, tema, seed)
+    if img is not None:
+        return img, aviso
+    img, motivo = _gerar_imagem_ia(_prompt_cenario_v59(estilo, tema, seed, 1) + _texto_clinico_v85(estilo))
     if img is None:
         print(f"[ronilson] cenario IA falhou ({motivo}); gradiente da paleta")
         img = M._gerar_fundo_gradiente(M.MARINHO, M.PETROLEO, seed)
@@ -1765,7 +1769,8 @@ _EXTRA_ESCALA_CENARIO = (
 
 
 def _prompt_cenario_v59(estilo, tema, seed, tentativa=0):
-    p = _prompt_cenario_ronilson(estilo, tema, seed) + _EXTRA_ESCALA_CENARIO
+    p = (_prompt_cenario_ronilson(estilo, tema, seed) + _texto_clinico_v85(estilo)
+         + _EXTRA_ESCALA_CENARIO)
     if tentativa > 0:
         p += (" IMPORTANT: the previous attempt contained a person or oversized elements. Make a simple, "
               "EMPTY interior/architectural scene only. No human figure of any kind, not even a silhouette, "

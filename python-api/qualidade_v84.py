@@ -572,7 +572,10 @@ def revisar_foto(M, img, tema="", estilo="", _tentativa=1):
             "4. profissionalismo: overall credible, calm, welcoming and sober for a psychologist's feed; not "
             "dramatic, kitschy, spooky or advertising-like.\n"
             "5. espaco_texto: the left ~45% of the frame is calm and uncluttered (no bright light rays, strong "
-            "highlights, busy foliage or objects) so a large headline stays readable.\n"
+            "highlights, busy foliage or objects) so a large headline stays readable. Plants, pillows, vases and "
+            "decorative props must be small/medium, physically realistic for an adult, secondary and placed in the "
+            "background or side; any oversized foreground leaf/plant/object, macro prop or object occupying the "
+            "first plane is a serious defect and must score below 7.\n"
             f'Post theme (context only): "{tema_limpo}".\n'
             'Answer ONLY with JSON: {"cor_roupa_pele":n,"coerencia":n,"integracao":n,"profissionalismo":n,'
             '"espaco_texto":n,"problemas":["..."]} where "problemas" has up to 3 short sentences in Brazilian '

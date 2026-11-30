@@ -89,6 +89,13 @@ Use este modelo ao finalizar cada tarefa:
 - **O que não repetir:** corrigir apenas o estilo mostrado no print; a regra deve ficar no prompt global.
 - **Identidade preservada?** Sim — a metáfora e a paleta continuam iguais; apenas a escala e o enquadramento foram normalizados.
 
+### 2026-11-30 — validação de cenário conectada ao fluxo ativo
+
+- **Evidência visual:** novo card ainda mostrou plantas grandes no primeiro plano, raios de luz estourados e cenário visualmente pesado, apesar da regra global de escala.
+- **Causa encontrada:** as funções de validação v59/v60 estavam no arquivo, mas `_cenario_ronilson` continuava chamando diretamente a geração antiga; portanto a validação não era aplicada na rota real.
+- **Correção:** a rota ativa passou a usar `_cenario_ronilson_v60`, mantendo o fallback da paleta apenas quando a geração falhar; a revisão Gemini também passou a reprovar explicitamente objetos grandes, macro e primeiro plano ocupado.
+- **Resultado esperado:** cenários com plantas, travesseiros, vasos ou objetos decorativos desproporcionais devem ser refeitos antes da integração, sem mudar metáfora, estilo ou identidade visual.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.
