@@ -62,7 +62,11 @@ _REGRA_GERAL = (
     "the frame. Keep generous calm negative space, especially in the upper-left third. Make it specific, not generic: one "
     "clear focal subject in a precise, believable setting, with concrete materials (grain, wear, dust, steam, small "
     "imperfections) and one small detail that suggests a quiet human story; no stock-photo filler, no random plants, "
-    "foliage or props added just to fill space, no obvious centered cliche; every element must have a reason to be there."
+    "foliage or props added just to fill space, no obvious centered cliche; every element must have a reason to be there. "
+    "FINAL REAL-WORLD SCALE OVERRIDE: plants, leaves, pillows, cushions, vases, cups and decorative objects must be physically "
+    "proportionate to a 1.75 m adult and shown from a normal room distance of 2 to 4 metres. Keep them small or medium and secondary; "
+    "never giant, never oversized in the foreground, never macro, never extreme close-up and never larger than a person's torso. "
+    "If any family or composition instruction conflicts with this scale rule, obey this scale rule and use a wider believable view."
 )
 
 ESTILOS_V71 = {

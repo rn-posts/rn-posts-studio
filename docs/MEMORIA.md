@@ -78,6 +78,17 @@ Use este modelo ao finalizar cada tarefa:
 - **O que não repetir:** apontar apenas os defeitos sem aplicar a correção localizada e sem testar a reprodução real.
 - **Identidade preservada?** Sim — a paleta, a composição e o uso do guardião do rosto foram mantidos; apenas o tratamento e a escala tipográfica foram ajustados.
 
+### 2026-11-30 — escala global dos objetos de cenário
+
+- **Pedido:** plantas, travesseiros, vasos e objetos apareceram desproporcionais; corrigir em todos os estilos.
+- **Agentes envolvidos:** Cenário e Foto, Prompts e IA, Verificador e Guardião da Identidade.
+- **Fato observado:** já havia uma instrução de escala real, mas ela era insuficiente e podia ser contrariada por descrições de close-up dos estilos poéticos.
+- **Alteração feita:** reforço global de escala real nos prompts com Ronilson, no fallback e na regra geral dos estilos poéticos; objetos agora devem ser pequenos ou médios, secundários e vistos a 2–4 metros.
+- **Teste executado e resultado:** revisão dos pontos de montagem dos prompts concluída; confirmação visual depende de nova geração no Render.
+- **Evidência ainda pendente:** gerar vários estilos, incluindo Caminho e Aquarela, e conferir plantas, almofadas, vasos e objetos simbólicos.
+- **O que não repetir:** corrigir apenas o estilo mostrado no print; a regra deve ficar no prompt global.
+- **Identidade preservada?** Sim — a metáfora e a paleta continuam iguais; apenas a escala e o enquadramento foram normalizados.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.

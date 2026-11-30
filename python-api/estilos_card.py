@@ -1087,11 +1087,13 @@ def _carregar_recorte_ronilson():
 # ── Cenário (sem pessoas) conforme tema + paleta + estilo ─────────────────────
 # v89: escala real dos objetos no cenario-fundo (o modelo desenhava a tigela do Kintsugi maior que o tronco dele)
 _ESCALA_REAL_V89 = (
-    " TRUE REAL-WORLD SCALE (very important): every object appears at its real-life size next to a 1.75 m tall adult who "
-    "will stand in the right-hand foreground: a bowl is about 20 cm wide, a vase about 30 cm tall, a cup 8 cm, a lamp "
-    "40 cm, a mirror under 1 m, a door about 2 m. Small objects rest on a believable surface (wall shelf, plinth, ledge, "
-    "windowsill, niche or the floor) in a real place seen from a normal distance of 2 to 4 metres, so they look small and "
-    "distant: never enlarged, never a macro close-up, never larger than a person's torso and never filling the frame."
+    " FINAL SCALE OVERRIDE FOR EVERY OBJECT (must obey, including plants, pillows, cushions, vases and decorative props): "
+    "use physically plausible real-world scale next to a 1.75 m adult in the right-hand foreground. A bowl is about 20 cm wide, "
+    "a pillow about 45 cm, a plant pot 20-35 cm, a vase about 30 cm tall, a cup 8 cm, a lamp 40 cm, a mirror under 1 m and a door "
+    "about 2 m. Show the environment from a normal 2-4 metre camera distance with visible floor, wall or furniture context. "
+    "Objects must stay small or medium and remain secondary: never macro, never extreme close-up, never oversized, never foreground-filling, "
+    "never larger than the adult torso, never a giant plant, giant leaf, giant pillow or giant cushion. If a close-up conflicts with this rule, "
+    "choose a wider believable room view and keep the symbolic object modest. Do not add random props just to fill space."
 )
 
 
@@ -1756,9 +1758,9 @@ def _integrar_v58(fundo, recorte, estilo, seed, reforco=1.0):
 #  • borda do recorte: sem franja clara, rosto/mãos protegidos, camisa rosa não vira "pele"
 # ══════════════════════════════════════════════════════════════════════════════
 _EXTRA_ESCALA_CENARIO = (
-    " Keep every object small, distant and softly out of focus; absolutely no oversized foreground "
-    "leaves, plants or foliage, no large dark shapes; the wall and the floor must be clearly visible "
-    "and calm."
+    " GLOBAL COMPOSITION CHECK: keep every plant, pillow, cushion, vase and decorative object at believable real-world scale, "
+    "small or medium and subordinate to the person; absolutely no oversized foreground leaves, plants, foliage, pillows or props, "
+    "no macro framing and no object filling the frame. Keep the wall and floor visible, calm and proportionate."
 )
 
 
