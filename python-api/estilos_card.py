@@ -2722,7 +2722,7 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
         _kw = dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt, cor_overlay=None, tem_pessoa=True,
                    em_pe=em_pe, cabeca_bbox=cabeca, respiro=1.30, gap_fator=0.30, x_texto=x_texto,
                    zona_teto=(None if em_pe else (int(_H * 0.42), int(_H * 0.68))),  # v69: mais respiro; sobe o titulo se caiu baixo
-                   zona_livre=True, altura_min_sub=46)  # v89: a medicao usa o MESMO modo do render final (antes so o portao ligava isso)
+                   zona_livre=True, altura_min_sub=58)  # v95: piso real para leitura no celular
         try:  # passada de medicao: o motor desenha, medimos a largura real do bloco e corrigimos a escala
             alvo = min(int(_W * (0.52 if (cabeca and lado_x != "esq") else 0.47)), disponivel)  # v69: 0.44 -> 0.47; v89: 0.52 com rosto conhecido
             teste, _ = M.desenhar_titulo(img, tema, seed, max_px_pessoa=max_px, escala_pessoa=escala, **_kw)
@@ -2780,6 +2780,8 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
         except Exception as _eqa:
             _qa_resp = None
             print(f"[qa] registro ignorado: {_eqa}")
+        if _qa_resp and card_id in M._cards_pendentes:
+            M._cards_pendentes[card_id]["qa"] = _qa_resp.get("qa")
     except ErroEstilo as e:
         return jsonify({"erro": f"Com Ronilson ({rotulo}): {e}"}), 502
     except Exception as e:

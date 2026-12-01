@@ -96,6 +96,12 @@ Use este modelo ao finalizar cada tarefa:
 - **Correção:** a rota ativa passou a usar `_cenario_ronilson_v60`, mantendo o fallback da paleta apenas quando a geração falhar; a revisão Gemini também passou a reprovar explicitamente objetos grandes, macro e primeiro plano ocupado.
 - **Resultado esperado:** cenários com plantas, travesseiros, vasos ou objetos decorativos desproporcionais devem ser refeitos antes da integração, sem mudar metáfora, estilo ou identidade visual.
 
+### 2026-12-01 — card reprovado ainda aparecia aprovável
+
+- **Evidência visual:** a revisão exibiu Foto e cenário 60 e informou que a linha secundária estava pequena para celular, mas o card continuava com botão de aprovação ativo.
+- **Correção:** piso da linha secundária elevado para 58px; a aprovação agora é bloqueada no frontend e no backend quando `qa.ok` é falso; o status visual também informa que o envio está bloqueado.
+- **Persistência:** o resultado de QA passou a ser armazenado no card pendente e atualizado após ajuste manual, evitando que o backend aceite uma versão antiga reprovada.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.

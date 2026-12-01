@@ -3397,6 +3397,9 @@ def rota_aprovar_card():
     if not card_id or card_id not in _cards_pendentes:
         return jsonify({"erro": "Card nao encontrado. Gere novamente."}), 400
     dados         = _cards_pendentes[card_id]
+    qa = dados.get("qa") or {}
+    if qa.get("ok") is False and not qa.get("manual"):
+        return jsonify({"erro": "Card reprovado na revisão automática. Corrija o título/cenário ou gere outro card antes de aprovar."}), 422
     legenda_final = legenda if legenda else dados["legenda"]
     try:
         uid = f"post_{uuid.uuid4().hex[:8]}"

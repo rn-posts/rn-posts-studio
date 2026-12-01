@@ -29,9 +29,9 @@ W, H = 1080, 1350
 NOTA_OK = 72                    # mesmo corte do qualidade_card.py
 
 # ── título ─────────────────────────────────────────────────────────────────────
-TAM_MIN_TITULO = 66             # px da fonte principal (tam_ag) abaixo do qual o título é "pequeno para o feed"
+TAM_MIN_TITULO = 78             # v95: piso mais legível no feed
 TAM_ALVO_TITULO = 72            # tamanho que a nova tentativa procura
-ALT_MIN_SUB = 44                # altura de linha (medida "Ag") mínima de uma linha secundária
+ALT_MIN_SUB = 58                # v95: altura mínima real de linha secundária no celular
 HERO_ESCALA = 1.25              # quanto a palavra-chave cresce quando o título não tem destaque
 RAZAO_MIN_PEQUENA = 3.2         # contraste WCAG mínimo (palavra em linha pequena)
 RAZAO_MIN_GRANDE = 2.4          # contraste WCAG mínimo (palavra em linha grande)

@@ -345,6 +345,10 @@ export default function PostEditor({ post, onClose, onNotify }) {
 
   const handleAprovar = async () => {
     if (!dadosCard) { onNotify("Gere o card antes de aprovar.", "error"); return; }
+    if (qa && qa.ok === false && !qa.manual) {
+      onNotify("A aprovação está bloqueada: corrija o título/cenário ou gere outro card até a revisão passar.", "error");
+      return;
+    }
     setLoadingAprovar(true);
     try {
       const res = await fetch(`${RENDER_URL}/aprovar-card`, {
@@ -555,7 +559,9 @@ export default function PostEditor({ post, onClose, onNotify }) {
             <label>
               Card Gerado — 1080×1350
               <span style={{ fontSize: "0.72rem", color: "var(--aviso)", marginLeft: "0.5rem", fontWeight: 600 }}>
-                ⏳ Aguardando aprovação — não enviado ao Cloudinary ainda
+                {qa && qa.ok === false && !qa.manual
+                  ? "⚠ Aprovação bloqueada — corrija o card antes de enviar ao Cloudinary"
+                  : "⏳ Aguardando aprovação — não enviado ao Cloudinary ainda"}
               </span>
             </label>
 
@@ -831,12 +837,12 @@ export default function PostEditor({ post, onClose, onNotify }) {
             <button
               className="btn btn--primary"
               onClick={handleAprovar}
-              disabled={loadingAprovar}
-              style={{ background: "var(--sucesso, #2E7D32)" }}
+              disabled={loadingAprovar || Boolean(qa && qa.ok === false && !qa.manual)}
+              style={{ background: "var(--sucesso, #2E7D32)", opacity: (qa && qa.ok === false && !qa.manual) ? 0.55 : 1 }}
             >
               {loadingAprovar
                 ? <><span className="spinner" /> Aprovando...</>
-                : "✅ Aprovar e salvar"}
+                : (qa && qa.ok === false && !qa.manual ? "⚠ Corrija antes de aprovar" : "✅ Aprovar e salvar")}
             </button>
           )}
           <button className="btn btn--outline" onClick={onClose}>

@@ -534,6 +534,7 @@ def rota_ajustar_card():
         card.save(buf, format="JPEG", quality=93)
         card_bytes = buf.getvalue()
         pend["card_bytes"] = card_bytes
+        pend["qa"] = _publico(rel)
     except Exception as e:
         import traceback
         traceback.print_exc()
