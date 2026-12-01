@@ -31,7 +31,7 @@ NOTA_OK = 72                    # mesmo corte do qualidade_card.py
 # ── título ─────────────────────────────────────────────────────────────────────
 TAM_MIN_TITULO = 78             # v95: piso mais legível no feed
 TAM_ALVO_TITULO = 72            # tamanho que a nova tentativa procura
-ALT_MIN_SUB = 58                # v95: altura mínima real de linha secundária no celular
+ALT_MIN_SUB = 72                # v97: margem real contra fonte renderizada abaixo do piso
 HERO_ESCALA = 1.25              # quanto a palavra-chave cresce quando o título não tem destaque
 RAZAO_MIN_PEQUENA = 3.2         # contraste WCAG mínimo (palavra em linha pequena)
 RAZAO_MIN_GRANDE = 2.4          # contraste WCAG mínimo (palavra em linha grande)
@@ -402,7 +402,7 @@ def corrigir_contraste(base, info, kw, permitir_escurecer=True):
         fr, _, nome, cor = _melhor(base)
         base_i = base
         if fr > 0.15 and permitir_escurecer:
-            for forca in (0.35, 0.50):
+            for forca in (0.55, 0.72):
                 b2 = escurecer_atras(base, info, forca, 0.30)
                 f2 = _melhor(b2)
                 if f2[0] < fr:
@@ -447,7 +447,7 @@ def corrigir_contraste(base, info, kw, permitir_escurecer=True):
                 if _atual <= FRAC_RUIM_PALAVRA:
                     continue
                 _melhor_l = min((_fr(_c), _i, _n, _c) for _i, (_n, _c) in enumerate(cands))
-                if _melhor_l[0] + 0.05 < _atual:
+                if _melhor_l[0] < _atual:
                     for _p in _pl:
                         _o = dict(_pe2.get(_p["k"]) or {})
                         _o["cor"] = tuple(int(v) for v in _melhor_l[3])
@@ -664,12 +664,12 @@ def acalmar_zona_titulo(img, lado_x="dir", x_esq=None, x_dir=None):
         y_fade = int(h * 0.80)
         my[y_fade:] = np.linspace(1.0, 0.0, h - y_fade, dtype=np.float32)   # o chão perto dos pés fica como está
         m = (my[:, None] * mx[None, :])[..., None]
-        borrada = cv2.GaussianBlur(reg, (0, 0), 3.5)  # v91: só suaviza o detalhe fino (antes sigma 9: a revisão apontou desfoque "artificial e excessivo")
+        borrada = cv2.GaussianBlur(reg, (0, 0), 9.0)  # v97: remove folhas/cortinas reconhecíveis atrás do título
         media = borrada.reshape(-1, 3).mean(axis=0)
-        calma = media + (borrada - media) * 0.68                    # menos contraste local (sombra dura, faixa de luz)
+        calma = media + (borrada - media) * 0.42                    # área realmente secundária e calma
         lum = calma.mean(axis=2, keepdims=True)
         exc = np.clip(lum - (float(media.mean()) + 28.0), 0, None)
-        calma = calma - exc * 0.6                                   # contenção de luzes estouradas
+        calma = calma - exc * 0.85                                  # contenção forte de luzes estouradas
         calma = calma + np.random.RandomState(87).normal(0, 2.0, (h, lw, 1)).astype(np.float32)   # grão igual ao do resto
         out = arr.copy()
         out[:, xa:xb] = np.clip(reg * (1 - m) + calma * m, 0, 255).astype(np.uint8)
@@ -717,7 +717,12 @@ def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reinte
         if not feito:
             return img, foto, False
         nova = revisar_foto(M, novo, tema, estilo)
-        if nova is not None and int(nova["nota"]) >= int(foto["nota"]):
+        _crit_nova = (nova or {}).get("criterios") or {}
+        _melhorou_defeito = (
+            ("integracao" in feito and float(_crit_nova.get("integracao", 0)) > float(crit.get("integracao", 0)))
+            or ("zona_titulo" in feito and float(_crit_nova.get("espaco_texto", 0)) > float(crit.get("espaco_texto", 0)))
+        )
+        if nova is not None and (int(nova["nota"]) >= int(foto["nota"]) or _melhorou_defeito):
             print(f"[qa-foto] correcao local mantida ({'+'.join(feito)}): nota {foto['nota']} -> {nova['nota']}")
             if estado is not None and geom is not None:
                 estado["geom"] = geom

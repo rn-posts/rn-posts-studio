@@ -108,6 +108,12 @@ Use este modelo ao finalizar cada tarefa:
 - **Causa:** a validação anterior media pessoa e desvio de luminância, mas não avaliava semanticamente escala de objetos, luz estourada e área livre do título.
 - **Correção:** adicionada revisão visual Gemini v95 antes da integração. Se planta/folha/vaso/travesseiro for grande ou estiver no primeiro plano, se houver luz estourada ou se o lado esquerdo estiver poluído, a tentativa é rejeitada; se todas falharem, usa-se o fallback seguro em vez da imagem menos ruim.
 
+### 2026-12-01 — falhas específicas eram exibidas, mas a correção era descartada
+
+- **Evidência:** relatório com contraste fraco em “É” e “não”, linha secundária abaixo de 58px, luz fria divergente, planta/cortina na área do título e montagem artificial na mão/cabeça, mesmo após três tentativas.
+- **Causa:** a correção local só era mantida quando a nota geral subia; uma melhoria de integração podia ser descartada porque outro critério ainda estava ruim.
+- **Correção:** a correção agora é mantida quando melhora o critério específico reprovado; o piso secundário foi elevado para 72px; a correção por linha passou a agir também em pequenas palavras; o escurecimento/limpeza da área do título ficou mais forte e remove detalhe reconhecível de plantas e cortinas.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.

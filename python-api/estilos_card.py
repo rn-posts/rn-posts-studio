@@ -2762,7 +2762,7 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
         _kw = dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt, cor_overlay=None, tem_pessoa=True,
                    em_pe=em_pe, cabeca_bbox=cabeca, respiro=1.30, gap_fator=0.30, x_texto=x_texto,
                    zona_teto=(None if em_pe else (int(_H * 0.42), int(_H * 0.68))),  # v69: mais respiro; sobe o titulo se caiu baixo
-                   zona_livre=True, altura_min_sub=58)  # v95: piso real para leitura no celular
+                   zona_livre=True, altura_min_sub=72)  # v97: margem real para leitura no celular
         try:  # passada de medicao: o motor desenha, medimos a largura real do bloco e corrigimos a escala
             alvo = min(int(_W * (0.52 if (cabeca and lado_x != "esq") else 0.47)), disponivel)  # v69: 0.44 -> 0.47; v89: 0.52 com rosto conhecido
             teste, _ = M.desenhar_titulo(img, tema, seed, max_px_pessoa=max_px, escala_pessoa=escala, **_kw)
