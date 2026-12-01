@@ -2261,6 +2261,45 @@ def _gemini_tem_pessoa_v60(img):
     return None
 
 
+def _gemini_revisa_cenario_v95(img):
+    """Revisa o cenário antes da integração; False rejeita a imagem, None significa serviço indisponível."""
+    M = _m()
+    chave = getattr(M, "GEMINI_API_KEY", None)
+    if not chave:
+        return None
+    try:
+        buf = io.BytesIO()
+        img.convert("RGB").resize((384, 480)).save(buf, "JPEG", quality=78)
+        pergunta = (
+            "You are a strict composition checker for a 4:5 psychology Instagram post. Inspect ONLY the empty "
+            "background image before a person and headline are added. Return ONLY JSON with integer scores 0-10: "
+            "{\"escala_objetos\":n,\"luz\":n,\"area_titulo\":n,\"calma_profissional\":n,\"ok\":true_or_false}. "
+            "escala_objetos is below 7 if any plant, leaf, pillow, vase or decorative object is oversized, macro, "
+            "in the foreground, or larger than a normal small/medium prop for an adult. luz is below 7 for blown "
+            "window glare, harsh sun rays or dramatic overexposure. area_titulo is below 7 if the LEFT 45 percent "
+            "has foliage, objects, bright rays or busy detail. ok is true ONLY when every score is 7 or higher."
+        )
+        payload = {"contents": [{"parts": [
+            {"text": pergunta},
+            {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+        ]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+                          f"?key={chave}", json=payload, timeout=14)
+        if r.status_code >= 400:
+            return None
+        partes = r.json()["candidates"][0]["content"]["parts"]
+        txt = "".join(p.get("text", "") for p in partes if not p.get("thought"))
+        i, j = txt.find("{"), txt.rfind("}")
+        d = json.loads(txt[i:j + 1]) if i >= 0 and j > i else {}
+        notas = [float(d.get(k, 0)) for k in ("escala_objetos", "luz", "area_titulo", "calma_profissional")]
+        ok = bool(d.get("ok")) and min(notas) >= 7
+        print(f"[cenario] revisão visual v95: notas={[round(n, 1) for n in notas]} ok={ok}")
+        return ok
+    except Exception as e:
+        print(f"[cenario] revisão visual ignorada: {type(e).__name__}: {e}")
+        return None
+
+
 def _cenario_ronilson_v60(estilo, tema, seed):
     """Cenário validado com o MÍNIMO de chamadas: refaz (1x) só se vier pessoa ou poluição extrema."""
     M = _m()
@@ -2277,10 +2316,11 @@ def _cenario_ronilson_v60(estilo, tema, seed):
         if not pessoa:
             pessoa = _gemini_tem_pessoa_v60(img) is True
         score = _complexidade_cenario(img)
-        print(f"[cenario] tentativa {tentativa + 1}: pessoa={pessoa} poluicao={score:.1f}")
-        if not pessoa and score <= 70:
+        visual_ok = _gemini_revisa_cenario_v95(img) if not pessoa and score <= 70 else False
+        print(f"[cenario] tentativa {tentativa + 1}: pessoa={pessoa} poluicao={score:.1f} visual={visual_ok}")
+        if not pessoa and score <= 70 and visual_ok is not False:
             return img, None
-        if melhor is None or (pessoa, score) < (melhor[0], melhor[1]):
+        if visual_ok is None and not pessoa and (melhor is None or score < melhor[1]):
             melhor = (pessoa, score, img)
     if melhor is not None and not melhor[0]:
         return melhor[2], None

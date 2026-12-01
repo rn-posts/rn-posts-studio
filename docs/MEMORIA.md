@@ -102,6 +102,12 @@ Use este modelo ao finalizar cada tarefa:
 - **Correção:** piso da linha secundária elevado para 58px; a aprovação agora é bloqueada no frontend e no backend quando `qa.ok` é falso; o status visual também informa que o envio está bloqueado.
 - **Persistência:** o resultado de QA passou a ser armazenado no card pendente e atualizado após ajuste manual, evitando que o backend aceite uma versão antiga reprovada.
 
+### 2026-12-01 — geração ruim ainda passava pela validação
+
+- **Evidência:** mesmo com o bloqueio de aprovação, a prévia continuava mostrando objetos desproporcionais, luz pesada e composição inadequada; bloquear não corrige a imagem.
+- **Causa:** a validação anterior media pessoa e desvio de luminância, mas não avaliava semanticamente escala de objetos, luz estourada e área livre do título.
+- **Correção:** adicionada revisão visual Gemini v95 antes da integração. Se planta/folha/vaso/travesseiro for grande ou estiver no primeiro plano, se houver luz estourada ou se o lado esquerdo estiver poluído, a tentativa é rejeitada; se todas falharem, usa-se o fallback seguro em vez da imagem menos ruim.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.
