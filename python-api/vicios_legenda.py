@@ -33,7 +33,11 @@ REGRAS = (
     "O QUE FAZER:\n"
     "- Escolha um ponto só e tome posição sobre ele.\n"
     "- Mostre uma situação concreta do cotidiano ligada ao tema. Não invente pacientes, atendimentos ou histórias pessoais.\n"
-    "- Deixe o texto irregular: frases de tamanhos diferentes, sem simetria.\n\n"
+    "- Deixe o texto irregular: frases de tamanhos diferentes, sem simetria.\n"
+    "- Leia o tema como está escrito, sem trocar o sentido. Cada frase precisa fazer sentido ao pé da letra.\n"
+    "- Não abra com 'Você chega', 'Você já' ou 'Sabe quando'.\n"
+    "- Não explique o mecanismo ('essa sensação costuma aparecer quando', 'o cérebro sobrecarrega').\n"
+    "- Não termine com conselho, tarefa ('reserve', 'experimente', 'tente') nem promessa ('você vai notar').\n\n"
 )
 
 # (nome mostrado à IA na segunda tentativa, expressão)
@@ -52,6 +56,11 @@ _PADROES = [
     ("frase terminando em gerúndio", r",\s*(?!quando\b)\w{2,}(ando|endo|indo)\b[^,.!?\n]{0,50}[.!?]"),
     ("grupo de três", r"\b\w{4,}, \w{4,} (e|ou) \w{4,}\b"),
     ("perguntas em série", r"\?\s*[^.!?\n]{0,120}\?"),
+    ("abertura com cena genérica em 'você'", r"^\W*(você (chega|acorda|já|sabe|abre|olha|termina|passa)|sabe (quando|aquel))\b"),
+    ("conselho ou tarefa no final", r"(?:^|[.!?]\s+|\n)(reserve|experimente|tente|permita-se|comece|lembre-se|respire|procure|que tal)\b"),
+    ("promessa de resultado", r"\bvocê vai (notar|perceber|sentir|ver)\b"),
+    ("explicação psicológica genérica", r"\b(essa sensação|esse sentimento|isso)\b[^.!?\n]{0,70}\bcostuma\b|\bo (cérebro|corpo) (começa a|pede|avisa|grita)\b|\ba energia se esvai\b"),
+    ("lista de três cenas", r"\b(um|uma) [^,.!?\n]{3,35}, (um|uma) [^,.!?\n]{3,35} (ou|e) (um|uma) \w+"),
 ]
 
 
@@ -93,19 +102,25 @@ def revisar(texto, tema=""):
 
 
 def gerar_revisada(fn, tema):
-    """Gera com fn(tema, extra); se houver vício, pede uma reescrita e fica com a melhor."""
+    """Gera com fn(tema, extra); se houver vício, pede até 2 reescritas e fica com a melhor."""
     texto = limpar(fn(tema))
     achados = revisar(texto, tema)
     if not achados:
         return texto
     print(f"[legenda] vicios na 1a versao: {achados}")
-    extra = ("\n\nUma versão anterior teve estes problemas: " + "; ".join(achados)
-             + ". Escreva outra legenda, do zero, sem nenhum deles.")
-    try:
-        novo = limpar(fn(tema, extra))
-    except Exception as e:
-        print(f"[legenda] reescrita falhou: {e}")
-        return texto
-    restantes = revisar(novo, tema)
-    print(f"[legenda] vicios na 2a versao: {restantes}")
-    return novo if len(restantes) <= len(achados) else texto
+    for tentativa in (2, 3):
+        extra = ("\n\nEste rascunho soa como texto de IA:\n" + texto
+                 + "\n\nProblemas encontrados: " + "; ".join(achados)
+                 + ". Escreva outra legenda, do zero, com outra abertura e outra estrutura.")
+        try:
+            novo = limpar(fn(tema, extra))
+        except Exception as e:
+            print(f"[legenda] reescrita falhou: {e}")
+            break
+        restantes = revisar(novo, tema)
+        print(f"[legenda] vicios na {tentativa}a versao: {restantes}")
+        if len(restantes) <= len(achados):
+            texto, achados = novo, restantes
+        if not achados:
+            break
+    return texto
