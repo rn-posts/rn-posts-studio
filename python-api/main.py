@@ -1484,13 +1484,17 @@ def _parse_blocos(tema):
 
     if len(linhas_raw) > 1:
         blocos = []
-        for t in linhas_raw:
+        for i_linha, t in enumerate(linhas_raw):
+            # simbolo no MEIO da linha tambem vale (ex. "*Cuidado com o -vazio")
+            if any(len(p) > 1 and p[0] in "*:-" for p in t.split()[1:]):
+                blocos.extend(dict(b, linha=i_linha) for b in _parse_blocos(t))
+                continue
             if t.startswith("*"):   estilo, texto = "agilera_est", t[1:].strip()
             elif t.startswith(":"): estilo, texto = "malgun",      t[1:].strip()
             elif t.startswith("-"): estilo, texto = "fundo",       t[1:].strip()
             else:                   estilo, texto = "normal",      t
             if texto:
-                blocos.append({"texto": texto, "estilo": estilo})
+                blocos.append({"texto": texto, "estilo": estilo, "linha": i_linha})
         return blocos or [{"texto": tema.strip(), "estilo": "normal"}]
 
     linha  = linhas_raw[0] if linhas_raw else tema.strip()
@@ -2008,6 +2012,26 @@ def _renderizar_linha_agilera(draw, img_rgba, x, y, texto, fonte, cor, sp,
         _linha(draw, x, y, texto, fonte, (*cor, 255), sp, stroke_w, stroke_c)
     return draw
 
+def _grupos_por_linha(blocos_r, blocos, max_px):
+    """Titulo de varias linhas: junta os blocos da mesma linha digitada (ex. texto + -palavra)
+    e so quebra quando nao cabe na largura."""
+    grupos, linha_ant, w_atual = [], None, 0
+    for br, b in zip(blocos_r, blocos):
+        lns, fonte, cor, sp, est, cor_rect, tem_liga = br
+        for ln in lns:
+            w = _medir_sp(ln, fonte, sp) if sp else _medir(ln, fonte)
+            if est == "fundo":
+                w += 42  # margem interna da faixa + respiro dos lados
+            item = ([ln], fonte, cor, sp, est, cor_rect, tem_liga)
+            if grupos and b.get("linha") == linha_ant and w_atual + 8 + w <= max_px:
+                grupos[-1].append(item)
+                w_atual += 8 + w
+            else:
+                grupos.append([item])
+                w_atual = w
+            linha_ant = b.get("linha")
+    return grupos
+
 def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
                     cor_overlay=None, tem_pessoa=False, em_pe=True,
                     cabeca_bbox=None, max_px_pessoa=None, escala_pessoa=0.72,
@@ -2480,7 +2504,7 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
 
     grupos = _agrupar_linhas_compostas(blocos_render, MAX_PX, fb)
     if len([_l for _l in tema.split("\n") if _l.strip()]) > 1:  # v75: cada linha digitada = uma linha no card (sem fundir malgun+fundo)
-        grupos = [[_b] for _b in blocos_render]
+        grupos = _grupos_por_linha(blocos_render, blocos, MAX_PX)
     h_total = 0
     for grupo in grupos:
         alt = max(int(_altura_linha(f) * respiro) for _, f, *_ in grupo)
@@ -2843,9 +2867,16 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
                 _gi_last_sp = 0
                 _gi_last_texto = ""
                 _gi_last_tem_liga = False
+                # mesma linha digitada com fontes de tamanhos diferentes: alinha pela base
+                _y_linha, _asc_max = y, 0
+                if "\n" in tema.strip():
+                    _asc_max = max(g[1].getmetrics()[0] for g in grupo)
+                    esp = max(int(_altura_linha(g[1]) * respiro) for g in grupo)
                 for idx_g, (lns, fonte, cor_txt, sp, est, cor_rect, tem_liga) in enumerate(grupo):
                     linha = lns[0] if lns else ""
                     if not linha: continue
+                    if _asc_max:
+                        y = _y_linha + _asc_max - fonte.getmetrics()[0]
                     w = _medir(linha, fonte)
                     # Adiciona espaço entre elementos (exceto antes do primeiro)
                     if idx_g > 0:
@@ -2925,6 +2956,7 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
                         _gi_last_texto = linha
                         _gi_last_tem_liga = tem_liga
                         x_cursor += (_medir_sp(linha, fonte, sp) if sp else w)
+                y = _y_linha
                 # Após todos os tokens do grupo horizontal inline: atualiza tracking
                 _ultima_linha_x1 = _gi_x_left
                 _ultima_linha_largura = _gi_x_right - _gi_x_left
