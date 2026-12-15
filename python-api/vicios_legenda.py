@@ -21,7 +21,12 @@ REGRAS = (
     "- Sem travessões, sem listas de três, sem contraste do tipo 'não é X, é Y', sem perguntas em série.\n"
     "- Sem metáforas, sem dar voz a sentimentos ou ao cérebro, sem conectivos de redação e sem adjetivos empilhados.\n"
     "- Não repita o título, não anuncie o que vai dizer e não resuma no fim.\n"
-    "- Não generalize para todo mundo e não invente pacientes, pesquisas ou histórias.\n\n"
+    "- Não generalize para todo mundo e não invente pacientes, pesquisas ou histórias.\n"
+    "- Não anuncie sinceridade, não faça grande revelação, não use 'esse é o ponto', 'acontece que' nem 'sem isso, sem aquilo'.\n"
+    "- Não termine frases com gerúndio. Não enfileire frases curtas de efeito nem várias frases começando com 'E' ou 'Mas'.\n"
+    "- Nada de frase que soa profunda e diz pouco, palavra abstrata sem explicação concreta, a mesma ideia dita de novo ou 'talvez' repetido.\n"
+    "- Não comece com 'Em um mundo', 'Vivemos em' ou 'Na sociedade atual'. Não simule conversa com o leitor.\n"
+    "- Não banalize termos de terapia (gatilho, processo, cura, ressignificação, autoconhecimento, regulação, trauma).\n\n"
 )
 
 # sorteado a cada legenda, para os textos não saírem com o mesmo formato

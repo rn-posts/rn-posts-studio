@@ -114,6 +114,14 @@ Use este modelo ao finalizar cada tarefa:
 - **Causa:** a correção local só era mantida quando a nota geral subia; uma melhoria de integração podia ser descartada porque outro critério ainda estava ruim.
 - **Correção:** a correção agora é mantida quando melhora o critério específico reprovado; o piso secundário foi elevado para 72px; a correção por linha passou a agir também em pequenas palavras; o escurecimento/limpeza da área do título ficou mais forte e remove detalhe reconhecível de plantas e cortinas.
 
+### 2026-12-14 — legendas com cara de IA e -palavra sem fundo no título
+
+- **Problema:** legendas em tom de autoajuda, previsíveis e rasas (lista de 36 vícios a evitar); `-palavra` no meio da linha saía escrita no card, sem fundo.
+- **Causa:** o prompt pedia tom coloquial e cenas do dia a dia; ao condensar as regras, parte dos 36 vícios ficou fora do prompt. No título com várias linhas só o símbolo do início da linha era lido.
+- **Correção:** `python-api/vicios_legenda.py` (regras no prompt e revisão com até 2 reescritas); prompt em `main.py` ajustado; sem cenas do cotidiano; símbolos no meio da linha passaram a valer.
+- **Teste:** só local (leitura dos símbolos, desenho com fonte substituta, detecção em texto de exemplo). Não testado com Groq/Gemini nem no Render.
+- **Não repetir:** acumular só proibições não melhora o texto; a revisão por código não cobre falsa profundidade, abstração nem repetição de ideia.
+
 ## Itens pendentes de confirmação
 
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.
