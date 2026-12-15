@@ -479,18 +479,18 @@ import vicios_legenda as _vicios
 PROMPT_LEGENDA = (
     "Escreva uma legenda para um post de Instagram sobre o tema: '{tema}'.\n\n"
     "VARIAR O ESTILO A CADA VEZ! ESCOLHA UMA DAS OPÇÕES ABAIXO (ALEATORIAMENTE) PARA ABRIR E ENCERRAR:\n"
-    "Opção 1: abrir com uma cena do cotidiano e encerrar no próprio detalhe da cena\n"
-    "Opção 2: abrir com uma opinião direta sobre o tema e encerrar com uma consequência prática\n"
-    "Opção 3: abrir com um comportamento que as pessoas reconhecem e encerrar com uma observação específica\n"
-    "Opção 4: abrir pelo meio do assunto, sem introdução, e encerrar sem conclusão\n"
-    "Opção 5: abrir com uma afirmação simples e encerrar com uma única pergunta (apenas às vezes)\n\n"
+    "Opção 1: abrir com a tese, sem introdução, e encerrar na consequência dela\n"
+    "Opção 2: abrir por uma ideia comum que está errada e encerrar na explicação correta\n"
+    "Opção 3: abrir por um comportamento específico e encerrar no que ele revela\n"
+    "Opção 4: abrir por uma distinção que o leigo não faz e encerrar sem conclusão\n"
+    "Opção 5: abrir com uma afirmação que contraria o esperado e encerrar com uma única pergunta (apenas às vezes)\n\n"
     "TOM DE VOZ E ESTRUTURA (NÃO COPIE FRASES — SIGA OS PADRÕES):\n"
     "1. **VOZ**: Escreva como Ronilson Nogueira, psicólogo especialista em autismo e TDAH — com empatia, autoridade sem arrogância.\n"
     "2. **PÚBLICO**: Fale diretamente com adolescentes, jovens e adultos (+12) — NÃO fale sobre crianças ou pais.\n"
     "3. **DETALHES**:\n"
-    "   - Use linguagem coloquial, natural, como se estivesse conversando.\n"
-    "   - Fique APENAS no tema principal — NÃO adicione conceitos, termos ou histórias que não tenham conexão DIRETA com o tema.\n"
-    "   - Use 1 a 3 emojis relevantes por legenda (não mais que isso).\n"
+    "   - Português claro e preciso, de quem estuda o assunto e explica sem jargão. Nada de tom de autoajuda, blog ou coach.\n"
+    "   - Fique no tema principal e aprofunde com o conhecimento da psicologia sobre ele. Sem histórias nem assuntos paralelos.\n"
+    "   - No máximo 1 emoji, ou nenhum.\n"
     "   - DIVERSIFIQUE AS FRASES! NÃO repita 'Isso me', 'No meu', 'vejo' várias vezes na mesma legenda.\n\n"
     "REGRAS ABSOLUTAS (NÃO VIOLAR NENHUMA):\n"
     "- NÃO copie frases prontas de nenhum lugar — crie frases originais.\n"
@@ -520,8 +520,8 @@ def _groq_legenda(tema, extra=""):
             corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema) + extra}], "max_tokens": 400, "temperature": 1.0, "top_p": 0.95, "seed": seed}
             if m.startswith("openai/gpt-oss"):
                 # v47: modelos de raciocinio gastam tokens "pensando" — mais folga e raciocinio curto
-                corpo["max_tokens"] = 1500
-                corpo["reasoning_effort"] = "low"
+                corpo["max_tokens"] = 3000
+                corpo["reasoning_effort"] = "medium"
             r = requests.post(GROQ_URL,
                 headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
                 json=corpo,

@@ -1,44 +1,38 @@
 """Regras contra vícios de texto de IA nas legendas automáticas.
 
 REGRAS entra no prompt; revisar() confere o que dá para detectar por código.
-Tudo local, sem custo extra além de uma possível segunda chamada à IA.
+Tudo local, sem custo extra além de possíveis reescritas pela IA.
 """
+import random
 import re
 
 REGRAS = (
-    "VÍCIOS DE ESCRITA PROIBIDOS:\n"
-    "Estrutura:\n"
-    "- Não construa ideias por contraste ou oposição ('não é X, é Y', 'não significa X, significa Y', 'sem isso, sem aquilo').\n"
-    "- Não anuncie o que vem depois, não faça grande revelação e não use 'esse é o ponto' nem 'acontece que'.\n"
-    "- Não faça perguntas em série, não agrupe itens de três em três e não encerre com três verbos ou conceitos.\n"
-    "- Não siga o esqueleto contexto, desenvolvimento, validação, frase de impacto e conclusão inspiradora.\n"
-    "- Não enfileire frases curtas com cara de citação.\n"
-    "Abertura e fechamento:\n"
-    "- Não repita o título/tema como frase. Não comece com 'Em um mundo', 'Vivemos em' ou 'Na sociedade atual'.\n"
-    "- Não termine com lição, mensagem de superação, esperança ou resumo ('no fim das contas'). Pare quando o assunto acabar.\n"
-    "- Não explique de novo o que já foi dito nem repita a ideia com outras palavras.\n"
-    "Frase e vocabulário:\n"
-    "- Não use travessões. Não termine frases com gerúndio.\n"
-    "- Não use 'nesse sentido', 'diante desse cenário', 'vale ressaltar', 'cabe destacar', 'é importante compreender'.\n"
-    "- Não anuncie sinceridade ('a verdade é', 'sinceramente', 'na verdade').\n"
-    "- Não empilhe adjetivos (transformador, profundo, potente, significativo, essencial, genuíno).\n"
-    "- Não banalize 'gatilho', 'processo', 'cura', 'ressignificação', 'autoconhecimento', 'regulação', 'trauma'.\n"
-    "- Evite 'talvez' e várias frases começando com 'E' ou 'Mas'.\n"
-    "Conteúdo:\n"
-    "- Não valide por fórmula ('está tudo bem', 'não há nada de errado', 'você não está sozinho').\n"
-    "- Não simule conversa ('talvez você esteja pensando', 'se você chegou até aqui').\n"
-    "- Não generalize ('todos nós', 'todo ser humano') nem atribua uma causa psicológica única a quem sente algo.\n"
-    "- Não use metáforas de jornada, caminho, ponte, semente ou flor. Não dê voz a sentimentos ('a ansiedade grita').\n"
-    "- Não escreva frases vagas que soam profundas.\n"
-    "O QUE FAZER:\n"
-    "- Escolha um ponto só e tome posição sobre ele.\n"
-    "- Mostre uma situação concreta do cotidiano ligada ao tema. Não invente pacientes, atendimentos ou histórias pessoais.\n"
-    "- Deixe o texto irregular: frases de tamanhos diferentes, sem simetria.\n"
-    "- Leia o tema como está escrito, sem trocar o sentido. Cada frase precisa fazer sentido ao pé da letra.\n"
-    "- Não abra com 'Você chega', 'Você já' ou 'Sabe quando'.\n"
-    "- Não explique o mecanismo ('essa sensação costuma aparecer quando', 'o cérebro sobrecarrega').\n"
-    "- Não termine com conselho, tarefa ('reserve', 'experimente', 'tente') nem promessa ('você vai notar').\n\n"
+    "VOZ:\n"
+    "- Simples e inteligente: palavras do dia a dia, curiosidade e leveza, sem pose de especialista. Nem maçante, nem rasa.\n"
+    "- Não crie cenas nem exemplos do cotidiano (fila, celular, agenda, fim do dia). Vá direto à leitura psicológica do tema.\n"
+    "- Não invente senso comum: nada de afirmar como as pessoas vivem, o que todo mundo faz ou o que a sociedade acha.\n\n"
+    "NÍVEL DO TEXTO:\n"
+    "- Quem assina é um psicólogo. O leitor precisa sair com uma distinção ou explicação que não teria feito sozinho.\n"
+    "- Antes de escrever, decida em silêncio: que função esse comportamento cumpre, o que o mantém, o que ele custa e qual ideia comum sobre ele está errada. Escolha UMA dessas respostas como tese.\n"
+    "- Sustente a tese até o fim, com precisão. Não se alongue descrevendo a rotina.\n"
+    "- Sem autoajuda: nada de conselho, tarefa, promessa, consolo, lição ou frase inspiradora no final.\n"
+    "- Leia o tema como está escrito, sem trocar o sentido. Cada frase precisa fazer sentido ao pé da letra.\n\n"
+    "ESCRITA:\n"
+    "- Sem travessões, sem listas de três, sem contraste do tipo 'não é X, é Y', sem perguntas em série.\n"
+    "- Sem metáforas, sem dar voz a sentimentos ou ao cérebro, sem conectivos de redação e sem adjetivos empilhados.\n"
+    "- Não repita o título, não anuncie o que vai dizer e não resuma no fim.\n"
+    "- Não generalize para todo mundo e não invente pacientes, pesquisas ou histórias.\n\n"
 )
+
+# sorteado a cada legenda, para os textos não saírem com o mesmo formato
+ANGULOS = [
+    "o que esse comportamento evita que a pessoa sinta ou perceba",
+    "o que a pessoa ganha a curto prazo e por isso repete",
+    "uma ideia comum sobre o tema que a psicologia não confirma",
+    "a diferença entre duas experiências que costumam ser confundidas",
+    "o que muda na relação com as outras pessoas",
+    "o que isso faz com a percepção que a pessoa tem de si",
+]
 
 # (nome mostrado à IA na segunda tentativa, expressão)
 _PADROES = [
@@ -60,6 +54,10 @@ _PADROES = [
     ("conselho ou tarefa no final", r"(?:^|[.!?]\s+|\n)(reserve|experimente|tente|permita-se|comece|lembre-se|respire|procure|que tal)\b"),
     ("promessa de resultado", r"\bvocê vai (notar|perceber|sentir|ver)\b"),
     ("explicação psicológica genérica", r"\b(essa sensação|esse sentimento|isso)\b[^.!?\n]{0,70}\bcostuma\b|\bo (cérebro|corpo) (começa a|pede|avisa|grita)\b|\ba energia se esvai\b"),
+    ("abertura genérica", r"^\W*(a gente|acho que a correria|no dia a dia|na correria)\b"),
+    ("clichê de autoajuda", r"\b(vira (luxo|culpa)|ruído de fundo|espaço (para|de) (respirar|recarga)|passa(r)? despercebido|modo automático|suspiro de alívio|lacuna silenciosa|é sinal de que)\b"),
+    ("cérebro personificado", r"\bo cérebro\b[^.!?\n]{0,40}\b(tenta|entra|começa|procura|pede|sinaliza)\b"),
+    ("fechamento 'no fim'", r"(?:^|[.!?]\s+|\n)no (fim|final)( do dia)?\b"),
     ("lista de três cenas", r"\b(um|uma) [^,.!?\n]{3,35}, (um|uma) [^,.!?\n]{3,35} (ou|e) (um|uma) \w+"),
 ]
 
@@ -103,13 +101,14 @@ def revisar(texto, tema=""):
 
 def gerar_revisada(fn, tema):
     """Gera com fn(tema, extra); se houver vício, pede até 2 reescritas e fica com a melhor."""
-    texto = limpar(fn(tema))
+    angulo = "\n\nÂNGULO DESTA LEGENDA: " + random.choice(ANGULOS) + "."
+    texto = limpar(fn(tema, angulo))
     achados = revisar(texto, tema)
     if not achados:
         return texto
     print(f"[legenda] vicios na 1a versao: {achados}")
     for tentativa in (2, 3):
-        extra = ("\n\nEste rascunho soa como texto de IA:\n" + texto
+        extra = (angulo + "\n\nEste rascunho soa como texto de IA:\n" + texto
                  + "\n\nProblemas encontrados: " + "; ".join(achados)
                  + ". Escreva outra legenda, do zero, com outra abertura e outra estrutura.")
         try:
