@@ -474,14 +474,16 @@ ASSINATURA = (
     "\U0001f9e9 Referência em Autismo e TDAH\n"
     "CRP 04/57327"
 )
+import vicios_legenda as _vicios
+
 PROMPT_LEGENDA = (
     "Escreva uma legenda para um post de Instagram sobre o tema: '{tema}'.\n\n"
     "VARIAR O ESTILO A CADA VEZ! ESCOLHA UMA DAS OPÇÕES ABAIXO (ALEATORIAMENTE) PARA ABRIR E ENCERRAR:\n"
-    "Opção 1: Observação do dia a dia profissional → Afirmação reflexiva final\n"
-    "Opção 2: Questionamento sobre uma crença comum → Insight final\n"
-    "Opção 3: Contraponto a um equívoco comum → Frase de impacto final\n"
-    "Opção 4: Reflexão sobre uma tendência → Reflexão final\n"
-    "Opção 5: Insight sobre o tema → Pergunta (apenas às vezes)\n\n"
+    "Opção 1: abrir com uma cena do cotidiano e encerrar no próprio detalhe da cena\n"
+    "Opção 2: abrir com uma opinião direta sobre o tema e encerrar com uma consequência prática\n"
+    "Opção 3: abrir com um comportamento que as pessoas reconhecem e encerrar com uma observação específica\n"
+    "Opção 4: abrir pelo meio do assunto, sem introdução, e encerrar sem conclusão\n"
+    "Opção 5: abrir com uma afirmação simples e encerrar com uma única pergunta (apenas às vezes)\n\n"
     "TOM DE VOZ E ESTRUTURA (NÃO COPIE FRASES — SIGA OS PADRÕES):\n"
     "1. **VOZ**: Escreva como Ronilson Nogueira, psicólogo especialista em autismo e TDAH — com empatia, autoridade sem arrogância.\n"
     "2. **PÚBLICO**: Fale diretamente com adolescentes, jovens e adultos (+12) — NÃO fale sobre crianças ou pais.\n"
@@ -500,6 +502,7 @@ PROMPT_LEGENDA = (
     "- NÃO use saudações, hashtags ou marketing.\n"
     "- NÃO adicione a assinatura (ela é adicionada automaticamente).\n"
     "- NÃO forçe termos técnicos ou conceitos que não cabem no tema.\n\n"
+    + _vicios.REGRAS +
     "TAMANHO: 80-150 palavras.\n"
     "RETORNE APENAS A LEGENDA, SEM NADA MAIS."
 )
@@ -507,14 +510,14 @@ PROMPT_LEGENDA = (
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
 GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "llama-4-scout"]
 
-def _groq_legenda(tema):
+def _groq_legenda(tema, extra=""):
     if not GROQ_API_KEY: raise Exception("GROQ_API_KEY nao configurada")
     ultimo = None
     import random
     seed = random.randint(0, 1000000)
     for m in GROQ_MODELOS:
         try:
-            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema)}], "max_tokens": 400, "temperature": 1.0, "top_p": 0.95, "seed": seed}
+            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema) + extra}], "max_tokens": 400, "temperature": 1.0, "top_p": 0.95, "seed": seed}
             if m.startswith("openai/gpt-oss"):
                 # v47: modelos de raciocinio gastam tokens "pensando" — mais folga e raciocinio curto
                 corpo["max_tokens"] = 1500
@@ -530,16 +533,16 @@ def _groq_legenda(tema):
         except Exception as e: ultimo = e
     raise Exception(f"Groq falhou: {ultimo}")
 
-def _gemini_legenda(tema):
+def _gemini_legenda(tema, extra=""):
     if not GEMINI_API_KEY: raise Exception("GEMINI_API_KEY nao configurada")
     import random
     seed = random.randint(0, 1000000)
     ultimo = None
     # v47: gemini-2.0-flash foi desligado em 01/06/2026; usa os modelos atuais.
-    for modelo in ("gemini-3.5-flash", "gemini-2.5-flash"):
+    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema)}]}], "generationConfig": {"temperature": 1.0, "topP": 0.95, "seed": seed}}, timeout=25)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema) + extra}]}], "generationConfig": {"temperature": 1.0, "topP": 0.95, "seed": seed}}, timeout=25)
             if r.status_code == 429: raise Exception(f"{modelo} 429")
             r.raise_for_status()
             partes = r.json()["candidates"][0]["content"]["parts"]
@@ -552,7 +555,7 @@ def _gemini_legenda(tema):
 def gerar_legenda_ia(tema):
     erros = []
     for fn in [_groq_legenda, _gemini_legenda]:
-        try: return fn(tema) + ASSINATURA
+        try: return _vicios.gerar_revisada(fn, tema) + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
 
@@ -1091,13 +1094,10 @@ def _tem_rosto_na_foto(img):
         return False
 
 GEMINI_IMAGE_MODELOS = (
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-preview",
-    "gemini-3.0-flash",
-    "gemini-3.1-flash-image",
-    "gemini-3.1-flash-image-preview",
     "gemini-2.5-flash-image",
+    "gemini-3.1-flash-image-preview",
     "gemini-2.5-flash",
+    "gemini-2.0-flash-exp-image-generation",
 )
 
 _CENA_POR_TEMA = (
@@ -1142,14 +1142,13 @@ def _prompt_fundo_ia(tema, seed, para_pessoa):
     tema_limpo = _texto_tema_limpo(tema) or "cuidado emocional e recomeço"
     composicao = (
         "Vertical 4:5 Instagram portrait. The RIGHT third is a clean, softly lit "
-        "empty area (plain wall, open air or gentle bokeh) reserved for compositing "
-        "a real person later. The LEFT half has richer atmosphere and stays darker/"
-        "muted so typography can sit there."
+        "empty area (plain wall, open air or gentle bokeh) kept empty and uncluttered. "
+        "The LEFT half has calmer atmosphere so typography can sit there cleanly."
         if para_pessoa else
         "Vertical 4:5 Instagram portrait. Keep a quiet, slightly darker region in "
         "the upper-left third for large typography. No busy pattern behind that zone."
     )
-    return (
+    p = (
         f"Photorealistic editorial photograph for AlvoreSer, a Brazilian psychology "
         f"clinic whose identity is dawn, hope and emotional care. Theme of this post: "
         f"\"{tema_limpo}\". Scene: {_cena_do_tema(tema)}. Lighting: {luz}. "
@@ -1161,6 +1160,11 @@ def _prompt_fundo_ia(tema, seed, para_pessoa):
         f"no watermarks, no UI. Shot on 35mm, shallow depth, high detail. "
         f"Variation {rng.randint(1, 99)}."
     )
+    try:
+        import identidade_visual_v98 as _idv98
+        return p + _idv98.texto_prompt(com_pessoa=para_pessoa)
+    except Exception:
+        return p
 
 def _bytes_imagem_gemini(data):
     for cand in data.get("candidates") or []:
@@ -1259,7 +1263,14 @@ def tratar_foto_editorial(img, cor_paleta, seed):
 
 def compor_pessoa(pessoa_rgba, fundo_rgb):
     """Composição limpa e profissional da pessoa sobre o fundo.
-    Usa sombra sutil e realista (sem halo difuso de 45px)."""
+    Corta margens transparentes antes de ajustar à base do card para nunca flutuar."""
+    try:
+        a_arr = np.array(pessoa_rgba.split()[3])
+        ys, xs = np.where(a_arr > 25)
+        if len(ys) > 0 and len(xs) > 0:
+            pessoa_rgba = pessoa_rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    except Exception:
+        pass
     pw, ph = pessoa_rgba.size
     nw     = int(pw * H / ph)
     pessoa_rgba = pessoa_rgba.resize((nw, H), Image.Resampling.LANCZOS)
@@ -1941,17 +1952,13 @@ def _fonte_agilera_est_garantida(tam):
 
 def _fonte_agilera_para_modo(modo, tam):
     """
-    Para blocos 'normal': varia pelo modo tipográfico.
-    Modos 3/4/5 tentam usar fonte estilizada.
+    Para blocos 'normal': mantém Agilera limpa e editorial (como no Manual IDV),
+    reservando floreios/ligaturas (+aalt/+liga) para blocos '*agilera_est'.
     """
-    if modo in (3, 4, 5):
-        return _fonte_agilera_est_garantida(tam)
     return f_display(tam), False
 
 def _texto_para_modo(modo, texto):
-    """Aplica ligaturas ao texto se o modo suporta."""
-    if modo in (3, 4, 5) and _LIGA_SUBST:
-        return _aplicar_ligaturas(texto)
+    """Mantém o texto limpo nos blocos normais (sem substituir glifos por floreios)."""
     return texto
 
 def _renderizar_linha_agilera(draw, img_rgba, x, y, texto, fonte, cor, sp,
@@ -2012,6 +2019,15 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
     MARGIN   = int(x_texto) if x_texto else SAFE_MARGIN  # v68: origem do texto (padrao inalterado)
     _TL.info = None  # v76
     _TL.palavras = dict(palavras_estilo) if palavras_estilo else {}  # v78: cor/tamanho por palavra (editor)
+    if not _TL.palavras:  # v98: 1ª tentativa já destaca uma palavra (não espera o portão reprovar)
+        try:
+            import identidade_visual_v98 as _idv98
+            _hero = _idv98.hero_do_tema(tema)
+            if _hero:
+                _TL.palavras = _hero
+                print(f"[titulo] hero automatico: {list(_hero)[0]}")
+        except Exception as _ehero:
+            print(f"[titulo] hero automatico ignorado: {_ehero}")
     _TL.fundo_pendente = False
     _TL.linhas_pos = []  # v79: onde cada palavra foi desenhada (editor local do título)
     # Para fotos com pessoa: texto estritamente restrito à coluna esquerda livre (40% da largura)
@@ -2201,29 +2217,31 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
     max_px_fonte = MAX_PX
 
     if layout == 2:
-        tam_ag = 148 if n <= 8 else 128 if n <= 14 else 108 if n <= 20 else 88 if n <= 28 else 72
+        tam_ag = 168 if n <= 8 else 144 if n <= 14 else 122 if n <= 20 else 100 if n <= 28 else 86
     elif layout == 4:
-        tam_ag = 100 if n <= 10 else 86 if n <= 16 else 74 if n <= 24 else 62
+        tam_ag = 118 if n <= 10 else 102 if n <= 16 else 88 if n <= 24 else 76
     else:
-        tam_ag = 132 if n <= 6 else 112 if n <= 10 else 96 if n <= 16 else 82 if n <= 24 else 68 if n <= 34 else 56
+        tam_ag = 152 if n <= 6 else 128 if n <= 10 else 110 if n <= 16 else 94 if n <= 24 else 82 if n <= 34 else 72
 
-    # Quando pessoa está presente, reduz fonte para caber na metade esquerda
+    # Quando pessoa está presente, garante presença visual forte sem encolher demais
     if tem_pessoa:
-        tam_ag = max(44, int(tam_ag * escala_pessoa))
+        tam_ag = max(86, int(tam_ag * escala_pessoa))
     if escala_fonte and abs(float(escala_fonte) - 1.0) > 0.005:  # v76: tamanho escolhido no editor
         tam_ag = max(28, int(tam_ag * float(escala_fonte)))
 
-    # agilera_est é 20% maior — garante destaque claro sobre normal
-    # malgun é 52% de tam_ag — hierarquia clara
-    tam_ml = max(36, int(tam_ag * 0.52))
+    # agilera_est é 25-30% maior — garante destaque claro sobre normal
+    # malgun é ~50% de tam_ag — hierarquia clara (2:1)
+    tam_ml = max(44, int(tam_ag * 0.50))
     _ml_piso = 0
-    if altura_min_sub:  # v87: piso da linha secundária (MALGUN), medido igual ao portão de qualidade (altura de "Ag")
+    if altura_min_sub:  # v87/v99: piso da linha secundária (MALGUN), medido igual ao portão de qualidade (altura de "Ag")
         try:
             _t_ml = tam_ml
-            while _t_ml < 96 and _altura_linha(f_bold(_t_ml)) < float(altura_min_sub):
+            while _t_ml < 84 and _altura_linha(f_bold(_t_ml)) < float(altura_min_sub):
                 _t_ml += 2
             _ml_piso = _t_ml
             tam_ml = max(tam_ml, _t_ml)
+            if not (escala_fonte and float(escala_fonte) < 0.99):
+                tam_ag = max(tam_ag, int(tam_ml * 1.68))
         except Exception as _eml:
             print(f"[titulo] piso da linha secundaria ignorado: {_eml}")
     # O bloco "fundo" (-palavra) usa o mesmo tamanho-base do título. A fonte
@@ -2344,6 +2362,7 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
 
     # Monta lista de (linhas[], fonte, cor, sp, estilo, cor_rect)
     blocos_render = []
+    _piso_ag = max(92, int(tam_ag * 0.84)) if not (escala_fonte and float(escala_fonte) < 0.99) else max(48, int(tam_ag * 0.80))
     for idx_b, bloco in enumerate(blocos):
         txt = bloco["texto"].strip()
         est = bloco["estilo"]
@@ -2356,17 +2375,17 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
                 cor_b = cor_dest
 
         if est == "agilera_est":
-            # agilera_est (*palavra): sempre maior que normal (1.30x)
+            # agilera_est (*palavra): sempre maior que normal (1.28x)
             # e tracking varia por bloco para criar diversidade visual
-            tam_est = int(tam_ag * 1.30)  # 30% maior — diferença clara
+            tam_est = int(tam_ag * 1.28)
             sub_modo = (modo + idx_b) % 3
             sp_est   = _sp_para_modo(sub_modo, tam_est)
             fa_est, tem_liga_est = _fonte_agilera_est_garantida(tam_est)
             txt_out = _aplicar_ligaturas(txt) if tem_liga_est and _LIGA_SUBST else txt
             lns     = _quebrar(txt_out, fa_est, MAX_PX, sp_est)
-            if len(lns) > 1 and len(txt) <= 34:  # v75: a linha do usuario fica em UMA linha (reduz a fonte antes de quebrar)
-                for _kf in (0.92, 0.85, 0.78, 0.72, 0.66, 0.60):
-                    _t = max(30, int(tam_est * _kf))
+            if len(lns) > 1 and len(txt) <= 26:  # v99: só ajusta leve para caber em 1 linha; senão quebra com fonte grande
+                for _kf in (0.92, 0.86):
+                    _t = max(_piso_ag, int(tam_est * _kf))
                     _f, _tl = _fonte_agilera_est_garantida(_t)
                     _sp = _sp_para_modo(sub_modo, _t)
                     _tx = _aplicar_ligaturas(txt) if _tl and _LIGA_SUBST else txt
@@ -2379,22 +2398,15 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
         elif est == "malgun":
             lum_b  = _LUM_COR.get(cor_b, 0.5)
             cor_ml = cor_b if (lum_b > 0.42 or cor_forcada) else BRANCO  # v76
-            # v29: valida a cor do MALGUN individualmente contra o fundo real
-            # — antes so o par principal (_cor_principal/_cor_sec) passava
-            # pela guarda de contraste; um bloco malgun especifico (ex.
-            # "pouco se fala") herdava a cor sem checagem propria e podia
-            # cair em branco-no-branco/verde-no-verde quando aquele bloco
-            # caia sobre uma parte da foto (camisa, parede) diferente da
-            # zona amostrada pro par principal.
             if not cor_forcada and not _contraste_real_ok(cor_ml):  # v76
                 for _cand in (BRANCO, MARINHO, AMARELO, TEAL, PETROLEO):
                     if _contraste_real_ok(_cand):
                         cor_ml = _cand
                         break
             _lns_ml, _fb_blk = _quebrar(txt, fb, MAX_PX), fb
-            if len(_lns_ml) > 1 and len(txt) <= 40:  # v75: uma linha do usuario = uma linha no card (reduz antes de quebrar)
-                for _kf in (0.92, 0.85, 0.78, 0.72, 0.66, 0.60):
-                    _t = max(24, _ml_piso, int(tam_ml * _kf))  # v87: nunca abaixo do piso da linha secundária
+            if len(_lns_ml) > 1 and len(txt) <= 32:  # v99: nunca encolhe abaixo do piso legível; prefere quebrar em 2 linhas
+                for _kf in (0.92, 0.86):
+                    _t = max(48, _ml_piso, int(tam_ml * _kf))
                     _f = (f_bold(_t) if estrategia_leg == "peso_fonte"
                           else [f_bold, f_corpo, f_light][(seed // 6) % 3](_t))
                     _l = _quebrar(txt, _f, MAX_PX)
@@ -2409,11 +2421,10 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
             cor_txt_f  = CORES_FUNDO_TEXTO.get(cor_rect_f, MARINHO)
             lns = _quebrar(txt, f_fundo, MAX_PX - 20)
             f_fundo_blk = f_fundo
-            # v66: destaque curto (ex.: "so aparecer") fica em UMA linha: reduz a fonte (ate 72%) antes de quebrar
-            if len(lns) > 1 and len(txt.split()) <= 6:
-                for _kf in (0.92, 0.85, 0.78, 0.72, 0.66, 0.60):
+            if len(lns) > 1 and len(txt.split()) <= 4:
+                for _kf in (0.92, 0.86):
                     try:
-                        _f_try = _fonte_agilera_para_modo(modo, max(30, int(tam_ag * _kf)))[0]
+                        _f_try = _fonte_agilera_para_modo(modo, max(_piso_ag, int(tam_ag * _kf)))[0]
                     except Exception:
                         break
                     _lns_try = _quebrar(txt, _f_try, MAX_PX - 20)
@@ -2426,9 +2437,9 @@ def desenhar_titulo(img, tema, seed, cor_dest=None, cor_fundo_txt=None,
             txt_out = _texto_para_modo(modo, txt)
             lns     = _quebrar(txt_out, fa, MAX_PX, ag_sp)
             _fa_blk, _liga_blk, _sp_blk = fa, tem_liga_base, ag_sp
-            if len(lns) > 1 and len(txt) <= 34:  # v75: uma linha do usuario = uma linha no card
-                for _kf in (0.92, 0.85, 0.78, 0.72, 0.66, 0.60):
-                    _t = max(30, int(tam_ag * _kf))
+            if len(lns) > 1 and len(txt) <= 26:  # v99: mantém tamanho dominante; se precisar, quebra em 2 linhas
+                for _kf in (0.92, 0.86):
+                    _t = max(_piso_ag, int(tam_ag * _kf))
                     _f, _tl = _fonte_agilera_para_modo(modo, _t)
                     _sp = _sp_para_modo(modo, _t)
                     _l = _quebrar(_texto_para_modo(modo, txt), _f, MAX_PX, _sp)
@@ -3152,13 +3163,30 @@ def gerar_card_imagem(tema, legenda, imagem_url, pid="", seed=None):
     # especulativa em cima de algo que ja se mostrou pior.
     cor_ov_usada = None
 
+    foto_rel = None
+    try:  # v99: avalia e corrige localmente a foto/cenário com a identidade AlvoreSer mesmo sem Ronilson
+        import qualidade_v84 as _v84
+        import sys as _sys
+        _mod = _sys.modules[__name__]
+        foto_rel = _v84.revisar_foto(_mod, base, tema, "auto", com_pessoa=tem_pessoa)
+        if foto_rel and not foto_rel.get("ok"):
+            _xe = cabeca_bbox[0] if cabeca_bbox else int(W * 0.50)
+            _xd = cabeca_bbox[2] if cabeca_bbox else int(W * 0.50)
+            _lado = "esq" if (cabeca_bbox and cabeca_bbox[0] < W * 0.35) else "dir"
+            base, foto_rel, _ = _v84.corrigir_foto_local(
+                _mod, base, foto_rel, tema, "auto", _lado, _xe, _xd, com_pessoa=tem_pessoa
+            )
+    except Exception as _efq:
+        print(f"[qa-foto] revisao no modo automatico ignorada: {_efq}")
+
     try:  # v76: portão de qualidade (se falhar, segue exatamente como antes)
         import qualidade_card as _qa
         import sys as _sys
         return _qa.renderizar_titulo(
             _sys.modules[__name__], base, tema, seed,
             dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt, cor_overlay=cor_ov_usada,
-                 tem_pessoa=tem_pessoa, em_pe=em_pe, cabeca_bbox=cabeca_bbox))
+                 tem_pessoa=tem_pessoa, em_pe=em_pe, cabeca_bbox=cabeca_bbox),
+            foto_rel=foto_rel)
     except Exception as _eqa:
         print(f"[qa] portao de qualidade indisponivel, seguindo sem ele: {_eqa}")
     base, _ = desenhar_titulo(base, tema, seed,
@@ -3220,7 +3248,7 @@ def health():
                 for fn in ["AGILERA.OTF", "MALGUN.TTF", "MALGUNBD.TTF", "MALGUNSL.TTF"]}
     caminhos = {fn: _resolve_font_path(fn) or "FALTANDO"
                 for fn in ["AGILERA.OTF", "MALGUN.TTF", "MALGUNBD.TTF", "MALGUNSL.TTF"]}
-    return jsonify({"status": "ok", "dimensoes": f"{W}x{H}",
+    return jsonify({"status": "ok", "versao": "v99-idv-qa", "dimensoes": f"{W}x{H}",
                     "fontes": fontes, "caminhos": caminhos,
                     "raqm": _RAQM_OK,
                     "liga_count": len(_LIGA_SUBST),

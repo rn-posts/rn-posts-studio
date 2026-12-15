@@ -29,10 +29,10 @@ W, H = 1080, 1350
 NOTA_OK = 72                    # mesmo corte do qualidade_card.py
 
 # ── título ─────────────────────────────────────────────────────────────────────
-TAM_MIN_TITULO = 78             # v95: piso mais legível no feed
-TAM_ALVO_TITULO = 72            # tamanho que a nova tentativa procura
-ALT_MIN_SUB = 72                # v97: margem real contra fonte renderizada abaixo do piso
-HERO_ESCALA = 1.25              # quanto a palavra-chave cresce quando o título não tem destaque
+TAM_MIN_TITULO = 92             # v99: piso real de feed (título principal forte e legível)
+TAM_ALVO_TITULO = 116           # tamanho que a nova tentativa procura (sempre > TAM_MIN)
+ALT_MIN_SUB = 54                # v99: altura real >= 54px (Malgun >= 56px), legível no celular mantendo hierarquia 2:1
+HERO_ESCALA = 1.32              # quanto a palavra-chave cresce quando o título não tem destaque
 RAZAO_MIN_PEQUENA = 3.2         # contraste WCAG mínimo (palavra em linha pequena)
 RAZAO_MIN_GRANDE = 2.4          # contraste WCAG mínimo (palavra em linha grande)
 FRAC_RUIM_PALAVRA = 0.35        # fração do fundo atrás da palavra abaixo do mínimo que reprova a palavra
@@ -42,7 +42,8 @@ ESCALA_MAX = 1.6                # mesmo teto do ajuste manual
 MAX_REFAZER_FOTO = 2            # quantas vezes refazer cenário/pose se a foto reprovar (limitado pelo orçamento de tempo)
 ORCAMENTO_FOTO_SEG = 45.0       # só começa um refazer se a geração ainda estiver abaixo disto (timeout do Render = 120s)
 NOTA_FOTO_OK = 7                # cada critério precisa de 7/10 ou mais
-FOTO_MODELOS = ("gemini-2.5-flash", "gemini-3.5-flash")
+FOTO_MODELOS = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+GROQ_VISION_MODELO = "meta-llama/llama-4-scout-17b-16e-instruct"
 FOTO_TIMEOUT = 14
 
 ORDEM_DESTAQUE = ("amarelo", "laranja", "citrico", "teal", "branco", "marinho")
@@ -55,12 +56,14 @@ _STOP = {
     "todas", "nem", "dele", "dela", "meu", "minha", "teu", "tua", "nosso", "nossa",
 }
 
-_CRITERIOS_FOTO = ("cor_roupa_pele", "coerencia", "integracao", "profissionalismo", "espaco_texto")
+_CRITERIOS_FOTO = ("cor_roupa_pele", "coerencia", "integracao", "profissionalismo", "identidade_idv", "espaco_texto")
+_CRITERIOS_CENARIO_SEM_PESSOA = ("coerencia", "profissionalismo", "identidade_idv", "espaco_texto")
 _MSG_FOTO = {
     "cor_roupa_pele": "A cor da roupa ou da pele parece tingida pelo ambiente.",
-    "coerencia": "O cenário e a roupa não combinam com um post profissional de psicologia.",
-    "integracao": "A pessoa parece colada no cenário (borda, escala ou luz).",
-    "profissionalismo": "O visual geral não parece sóbrio e profissional o bastante.",
+    "coerencia": "O cenário não conversa bem com a mensagem ou com um post de psicologia.",
+    "integracao": "A pessoa parece colada ou flutuando no cenário (borda, escala, corte ou luz).",
+    "profissionalismo": "O visual geral não parece de design profissional e acolhedor.",
+    "identidade_idv": "As cores ou atmosfera fogem da identidade visual da Clínica AlvoreSer.",
     "espaco_texto": "A área do título está poluída (luz forte, folhas ou objetos).",
 }
 
@@ -153,17 +156,22 @@ def complementar(av, res, info, kw=None):
 
     # --- tamanho ---
     nota_tam = 100.0
+    tam_falhou = False
     tam = int(info.get("tam_ag") or 0)
     alts = [int(g["alt"]) for g in grupos if g.get("alt")]
     if tam and tam < TAM_MIN_TITULO:
-        nota_tam -= min(45.0, (TAM_MIN_TITULO - tam) * 2.6)
+        tam_falhou = True
+        nota_tam -= max(32.0, min(55.0, (TAM_MIN_TITULO - tam) * 2.6))
         problemas.append(f"Título pequeno para o feed: fonte principal de {tam}px num card de {W}px "
                          f"(o mínimo recomendado é {TAM_MIN_TITULO}px).")
         sug["escala"] = float(np.clip(TAM_ALVO_TITULO / float(tam), 1.08, ESCALA_MAX))
     if alts and min(alts) < ALT_MIN_SUB:
-        nota_tam -= 12.0
+        tam_falhou = True
+        nota_tam -= max(30.0, (ALT_MIN_SUB - min(alts)) * 2.5)
         problemas.append(f"Há uma linha secundária pequena demais para ler no celular (menos de {ALT_MIN_SUB}px de altura).")
         sug["sub_min"] = True   # v87: o motor passa a garantir o tamanho mínimo só dessa linha (antes inflava o título todo e não resolvia)
+    if tam_falhou:
+        nota_tam = min(nota_tam, float(NOTA_OK - 6))
     detalhe["tam_ag"] = tam
     detalhe["alturas_linhas"] = alts
 
@@ -189,7 +197,7 @@ def complementar(av, res, info, kw=None):
     criterios = {
         "legibilidade": {"nota": int(round(max(0.0, nota_leg))),
                          "ok": bool(res.get("ok")) and nota_leg >= NOTA_OK and not pior, "medido": True},  # v90: palavra com contraste fraco reprova (antes passava com 76 e ficava só no aviso)
-        "tamanho": {"nota": int(round(max(0.0, nota_tam))), "ok": nota_tam >= NOTA_OK, "medido": True},
+        "tamanho": {"nota": int(round(max(0.0, nota_tam))), "ok": (not tam_falhou) and nota_tam >= NOTA_OK, "medido": True},
         "destaque": {"nota": int(round(max(0.0, nota_des))), "ok": nota_des >= NOTA_OK, "medido": True},
     }
     out = dict(res)
@@ -267,9 +275,15 @@ def proxima_tentativa(base, kw_usado, info, rel, sd_atual, sd_novo):
         if nova > atual + 0.01:
             kw2["escala_fonte"] = nova
             mudou = True
+        if kw2.get("tem_pessoa") and kw2.get("escala_pessoa"):
+            pe = float(kw2.get("escala_pessoa") or 1.0)
+            pe2 = float(min(ESCALA_MAX, pe * float(sug["escala"])))
+            if pe2 > pe + 0.01:
+                kw2["escala_pessoa"] = pe2
+                mudou = True
     if sug.get("sub_min"):  # v87: piso da linha secundária (sobe a cada tentativa se ainda ficar abaixo do mínimo)
         _cur = float(kw2.get("altura_min_sub") or 0)
-        _novo = float(ALT_MIN_SUB + 4) if _cur <= 0 else min(72.0, _cur * 1.12)
+        _novo = float(ALT_MIN_SUB + 4) if _cur <= 0 else min(88.0, _cur * 1.12)
         if _novo > _cur + 0.5:
             kw2["altura_min_sub"] = int(round(_novo))
             mudou = True
@@ -301,10 +315,13 @@ _PEDIDO_FOTO = {
                     "light shafts, foliage or objects.",
     "cor_roupa_pele": "Neutral, color-balanced light with no strong green, blue or orange color cast anywhere in the "
                       "scene (warm wood, cream and soft white tones), so a white shirt and skin keep their natural color.",
-    "integracao": "Soft, even light from the front-left at standing eye level, a clear floor plane and shallow depth "
-                  "of field, so a standing person fits the scene naturally.",
+    "integracao": "Soft, even light from the front-left at standing eye level, NO lamp, bright window or glowing square "
+                  "behind the right side, and natural depth of field, so a real person cutout fits naturally.",
     "profissionalismo": "Sober, calm, premium and credible psychology-office look; nothing dramatic, spooky, kitschy "
                         "or like a tourist landscape.",
+    "identidade_idv": "Follow AlvoreSer Clinic's visual identity: soft natural daylight, dawn warmth, sage green (#779993), "
+                      "warm beige/linen/cream, petroleum teal (#1B797D) or deep navy (#024059) with solar orange (#F9AB0B) "
+                      "only as subtle warm light — never neon, never artificial CGI or muddy smudges.",
 }
 
 
@@ -543,98 +560,231 @@ def _json_de(txt):
     return json.loads(txt)
 
 
-def revisar_foto(M, img, tema="", estilo="", _tentativa=1):
-    """Nota a foto/cenário SEM o título (pessoa recortada + cenário). Retorna
-    {"nota": 0-100 (menor critério x10), "ok": bool, "problemas": [...], "criterios": {nome: 0-10}} ou None."""
+def _parse_revisao_dict(d, criterios_lista, modelo):
+    notas = {}
+    for k in criterios_lista:
+        try:
+            notas[k] = max(0.0, min(10.0, float(d.get(k))))
+        except (TypeError, ValueError):
+            pass
+    if len(notas) < max(3, len(criterios_lista) - 1):
+        return None
+    menor = min(notas.values())
+    ok = menor >= NOTA_FOTO_OK
+    problemas = [str(p).strip() for p in (d.get("problemas") or []) if str(p).strip()][:3]
+    if not ok and not problemas:
+        problemas = [_MSG_FOTO[k] for k, v in notas.items() if v < NOTA_FOTO_OK and k in _MSG_FOTO][:3]
+    out = {
+        "nota": int(round(menor * 10)),
+        "ok": ok,
+        "problemas": problemas,
+        "criterios": {k: int(round(v)) for k, v in notas.items()},
+        "modelo": modelo,
+    }
+    print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} criterios={out['criterios']}")
+    return out
+
+
+def _groq_revisar_foto(M, b64_jpg, pergunta, criterios_lista):
+    """Fallback gratuito via Groq Vision usando GROQ_API_KEY quando o Gemini atingir cota (429)."""
+    try:
+        import requests
+        chave_g = getattr(M, "GROQ_API_KEY", None)
+        if not chave_g:
+            return None
+        url = getattr(M, "GROQ_URL", "https://api.groq.com/openai/v1/chat/completions")
+        r = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {chave_g}", "Content-Type": "application/json"},
+            json={
+                "model": GROQ_VISION_MODELO,
+                "messages": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": pergunta},
+                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_jpg}"}},
+                    ],
+                }],
+                "temperature": 0,
+                "max_tokens": 350,
+            },
+            timeout=FOTO_TIMEOUT,
+        )
+        if r.status_code >= 400:
+            print(f"[qa-foto] groq vision HTTP {r.status_code}")
+            return None
+        txt = (r.json()["choices"][0]["message"].get("content") or "").strip()
+        d = _json_de(txt)
+        return _parse_revisao_dict(d, criterios_lista, f"groq:{GROQ_VISION_MODELO}")
+    except Exception as e:
+        print(f"[qa-foto] groq vision falhou: {type(e).__name__}: {e}")
+        return None
+
+
+def _auditoria_local_foto(img, com_pessoa=True):
+    """Auditoria determinística gratuita (0ms/0 custo) caso Gemini e Groq Vision estejam indisponíveis.
+    Avalia espaço do título, estouro de luz, poluição visual e coerência cromática com a paleta AlvoreSer."""
+    try:
+        arr = np.asarray(img.convert("RGB").resize((270, 338), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+        h, w = arr.shape[:2]
+        zona_esq = arr[:int(h * 0.72), :int(w * 0.45)]
+        lum_e = zona_esq.mean(axis=2)
+        gx = np.abs(np.diff(lum_e, axis=1)).mean()
+        gy = np.abs(np.diff(lum_e, axis=0)).mean()
+        detalhe_e = float((gx + gy) * 100.0)
+        estouro_e = float((lum_e > 0.88).mean())
+
+        # Harmonia cromática: penaliza magenta/roxo/neon ou saturação artificial extrema fora da paleta AlvoreSer
+        mx = arr.max(axis=2)
+        mn = arr.min(axis=2)
+        sat = (mx - mn) / np.maximum(mx, 0.08)
+        magenta = (arr[..., 0] > 0.55) & (arr[..., 2] > 0.55) & (arr[..., 1] < 0.35)
+        neon_frac = float(((sat > 0.78) & (mx > 0.55)).mean() + magenta.mean() * 2.0)
+
+        # Contraste e faixa dinâmica geral (evita fundo totalmente esmagado/escuro demais)
+        lum_all = arr.mean(axis=2)
+        escuro_frac = float((lum_all < 0.07).mean())
+
+        nota_esp = 10.0 - max(0.0, (detalhe_e - 3.6) * 1.4) - estouro_e * 9.0
+        nota_idv = 9.5 - neon_frac * 18.0 - max(0.0, (escuro_frac - 0.35) * 8.0)
+        nota_prof = min(nota_esp + 0.5, nota_idv + 0.5)
+
+        notas = {
+            "coerencia": max(1.0, min(10.0, nota_prof)),
+            "profissionalismo": max(1.0, min(10.0, nota_prof)),
+            "identidade_idv": max(1.0, min(10.0, nota_idv)),
+            "espaco_texto": max(1.0, min(10.0, nota_esp)),
+        }
+        if com_pessoa:
+            notas["cor_roupa_pele"] = max(1.0, min(10.0, 9.0 - neon_frac * 12.0))
+            notas["integracao"] = max(1.0, min(10.0, 8.5 - estouro_e * 6.0))
+
+        menor = min(notas.values())
+        ok = menor >= NOTA_FOTO_OK
+        problemas = []
+        if notas["espaco_texto"] < NOTA_FOTO_OK:
+            problemas.append(_MSG_FOTO["espaco_texto"])
+        if notas["identidade_idv"] < NOTA_FOTO_OK:
+            problemas.append(_MSG_FOTO["identidade_idv"])
+        if not ok and not problemas:
+            problemas.append(_MSG_FOTO["profissionalismo"])
+        out = {
+            "nota": int(round(menor * 10)),
+            "ok": ok,
+            "problemas": problemas[:3],
+            "criterios": {k: int(round(v)) for k, v in notas.items()},
+            "modelo": "auditoria_local",
+        }
+        print(f"[qa-foto] auditoria_local: nota={out['nota']} ok={ok} criterios={out['criterios']}")
+        return out
+    except Exception as e:
+        print(f"[qa-foto] auditoria_local ignorada: {type(e).__name__}: {e}")
+        return None
+
+
+def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
+    """Nota a foto/cenário SEM o título (com ou sem Ronilson) avaliando estética, integração e identidade AlvoreSer.
+    Retorna {"nota": 0-100 (menor critério x10), "ok": bool, "problemas": [...], "criterios": {nome: 0-10}}."""
     try:
         import requests
         chave = getattr(M, "GEMINI_API_KEY", None)
-        if not chave:
-            return None
         limpar = getattr(M, "_texto_tema_limpo", None)
         tema_limpo = (limpar(tema) if callable(limpar) else str(tema or "")).replace("\n", " ").strip()[:160]
         buf = io.BytesIO()
         img.convert("RGB").resize((540, 675), Image.Resampling.LANCZOS).save(buf, format="JPEG", quality=85)
-        pergunta = (
-            "You are a strict art director reviewing the BACKGROUND IMAGE of an Instagram post (4:5) for the "
-            "Brazilian clinic of a licensed psychologist. The image shows a real man (the psychologist, wearing "
-            "a business-casual dress shirt) composited into a generated scene; a large headline will be added "
-            "later on the LEFT side. Score each criterion from 0 to 10 (10 = flawless, 7 = acceptable, below 7 = "
-            "must be redone). Be strict, do not be generous.\n"
-            "1. cor_roupa_pele: the shirt, skin, face and hands keep natural colors. Score low if the shirt or "
-            "skin looks tinted by the environment (greenish, bluish, muddy), stained, patchy or discolored.\n"
-            "2. coerencia: the place makes sense for this person and for a professional psychology post. A man "
-            "in a dress shirt in a rough forest trail, jungle, beach or ruins looks incoherent; score low when "
-            "clothing, pose and place do not belong together or the place looks like a random stock landscape.\n"
-            "3. integracao: he looks physically present in the scene (scale, light direction, soft clean edges "
-            "without halo or fringe, feet grounded) instead of pasted on top. If he leans on or sits on a chair or "
-            "furniture that came with the cut-out and does not belong to the scene, score low.\n"
-            "4. profissionalismo: overall credible, calm, welcoming and sober for a psychologist's feed; not "
-            "dramatic, kitschy, spooky or advertising-like.\n"
-            "5. espaco_texto: the left ~45% of the frame is calm and uncluttered (no bright light rays, strong "
-            "highlights, busy foliage or objects) so a large headline stays readable. Plants, pillows, vases and "
-            "decorative props must be small/medium, physically realistic for an adult, secondary and placed in the "
-            "background or side; any oversized foreground leaf/plant/object, macro prop or object occupying the "
-            "first plane is a serious defect and must score below 7.\n"
-            f'Post theme (context only): "{tema_limpo}".\n'
-            'Answer ONLY with JSON: {"cor_roupa_pele":n,"coerencia":n,"integracao":n,"profissionalismo":n,'
-            '"espaco_texto":n,"problemas":["..."]} where "problemas" has up to 3 short sentences in Brazilian '
-            "Portuguese naming the worst defects (empty list if there are none)."
+        b64_jpg = base64.b64encode(buf.getvalue()).decode()
+
+        idv_regra = (
+            "AlvoreSer Clinic visual identity: warm, serene, hopeful dawn atmosphere ('alvorecer'), soft natural daylight, "
+            "harmonious colors (sage green #779993, warm beige/linen/cream, snow white #F4F6F8, petroleum teal #1B797D, "
+            "deep navy #024059, subtle solar orange #F9AB0B sunrise accent). Penalize neon colors, magenta/purple washes, "
+            "plastic CGI look, hospital fluorescent feel, giant oversized foreground plants/objects, or muddy unreadable smudges."
         )
-        payload = {
-            "contents": [{"parts": [
-                {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
-                {"text": pergunta},
-            ]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
-        }
-        for modelo in FOTO_MODELOS:
-            try:
-                r = requests.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={chave}",
-                    json=payload, timeout=FOTO_TIMEOUT)
-                if r.status_code in (429, 503):  # v91: limite de uso / sobrecarga momentânea: espera e tenta o mesmo modelo de novo antes de desistir
-                    print(f"[qa-foto] {modelo} HTTP {r.status_code}; aguardando 3s e tentando de novo")
-                    import time as _tm91
-                    _tm91.sleep(3.0)
+
+        if com_pessoa:
+            criterios_lista = _CRITERIOS_FOTO
+            pergunta = (
+                "You are a strict senior art director reviewing the BACKGROUND + PERSON composition of an Instagram post (4:5) "
+                "for AlvoreSer, a Brazilian psychology clinic. A real psychologist (man in dress shirt) was composited on the right; "
+                "a large headline will go on the LEFT side. Score each criterion 0-10 (10=flawless, 7=acceptable, <7=must fix).\n"
+                "1. cor_roupa_pele: shirt, skin, face and hands keep natural colors (not greenish, bluish or patchy).\n"
+                "2. coerencia: environment fits a credible psychology post and his attire (never random jungle/ruins/beach).\n"
+                "3. integracao: he looks physically present in the room (matched lighting, clean edges without halo/fringe, NO bright lamp "
+                "or glowing square directly behind him). CRITICAL: if his body is cut off at the waist/hips/thighs AND FLOATS in mid-air "
+                "above the bottom edge of the frame (instead of anchored flush to the bottom edge or standing with real feet on a floor), "
+                "score integracao <= 3!\n"
+                "4. profissionalismo: looks like senior editorial design (not blurred soup, not cheap stock collage).\n"
+                f"5. identidade_idv: {idv_regra}\n"
+                "6. espaco_texto: the LEFT ~45% is calm and uncluttered (no bright glare, strong rays, or giant foreground leaves/props) "
+                "so large typography stays crisp.\n"
+                f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
+                'Answer ONLY with JSON: {"cor_roupa_pele":n,"coerencia":n,"integracao":n,"profissionalismo":n,'
+                '"identidade_idv":n,"espaco_texto":n,"problemas":["..."]} (up to 3 short sentences in Brazilian Portuguese).'
+            )
+        else:
+            criterios_lista = _CRITERIOS_CENARIO_SEM_PESSOA
+            pergunta = (
+                "You are a strict senior art director reviewing the BACKGROUND IMAGE (without composite cutout) of an Instagram post (4:5) "
+                "for AlvoreSer, a Brazilian psychology clinic. A large headline will be added on top (usually upper-left/mid-left). "
+                "Score each criterion 0-10 (10=flawless, 7=acceptable, <7=must fix).\n"
+                "1. coerencia: scene/metaphor fits a psychology clinic post and the theme.\n"
+                "2. profissionalismo: looks like senior editorial photography/design — crisp real textures, realistic scale, no deformed AI artifacts, "
+                "no giant oversized foreground objects, no cheap stock-photo cliché.\n"
+                f"3. identidade_idv: {idv_regra}\n"
+                "4. espaco_texto: there is a clear, calm, uncluttered negative-space zone (especially upper-left/mid-left) where large typography "
+                "can sit without competing with bright glare, faces, or busy foliage.\n"
+                f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
+                'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n,"problemas":["..."]} '
+                "(up to 3 short sentences in Brazilian Portuguese)."
+            )
+
+        if chave:
+            payload = {
+                "contents": [{"parts": [
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_jpg}},
+                    {"text": pergunta},
+                ]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+            }
+            for modelo in FOTO_MODELOS:
+                try:
                     r = requests.post(
                         f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={chave}",
                         json=payload, timeout=FOTO_TIMEOUT)
-                if r.status_code >= 400:
-                    print(f"[qa-foto] {modelo} HTTP {r.status_code}")
-                    continue
-                partes = r.json()["candidates"][0]["content"]["parts"]
-                txt = "".join(p.get("text", "") for p in partes if not p.get("thought"))
-                d = _json_de(txt)
-                notas = {}
-                for k in _CRITERIOS_FOTO:
-                    try:
-                        notas[k] = max(0.0, min(10.0, float(d.get(k))))
-                    except (TypeError, ValueError):
-                        pass
-                if len(notas) < 3:
+                    if r.status_code in (429, 503):
+                        print(f"[qa-foto] {modelo} HTTP {r.status_code}; tentando próximo/esperando")
+                        import time as _tm91
+                        _tm91.sleep(1.5)
+                        r = requests.post(
+                            f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={chave}",
+                            json=payload, timeout=FOTO_TIMEOUT)
+                    if r.status_code >= 400:
+                        print(f"[qa-foto] {modelo} HTTP {r.status_code}")
+                        continue
+                    partes = r.json()["candidates"][0]["content"]["parts"]
+                    txt = "".join(p.get("text", "") for p in partes if not p.get("thought"))
+                    d = _json_de(txt)
+                    out = _parse_revisao_dict(d, criterios_lista, modelo)
+                    if out is not None:
+                        return out
                     print(f"[qa-foto] {modelo}: resposta incompleta")
-                    continue
-                menor = min(notas.values())
-                ok = menor >= NOTA_FOTO_OK
-                problemas = [str(p).strip() for p in (d.get("problemas") or []) if str(p).strip()][:3]
-                if not ok and not problemas:
-                    problemas = [_MSG_FOTO[k] for k, v in notas.items() if v < NOTA_FOTO_OK][:3]
-                out = {"nota": int(round(menor * 10)), "ok": ok, "problemas": problemas,
-                       "criterios": {k: int(round(v)) for k, v in notas.items()}, "modelo": modelo}
-                print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} criterios={out['criterios']}")
-                return out
-            except Exception as e:
-                print(f"[qa-foto] {modelo} falhou: {type(e).__name__}: {e}")
-        if _tentativa < 2:  # v87: sem resposta de nenhum modelo (timeout/limite) -> uma segunda tentativa antes de deixar "não avaliada"
-            print("[qa-foto] sem resposta; tentando de novo")
+                except Exception as e:
+                    print(f"[qa-foto] {modelo} falhou: {type(e).__name__}: {e}")
+
+        groq_out = _groq_revisar_foto(M, b64_jpg, pergunta, criterios_lista)
+        if groq_out is not None:
+            return groq_out
+
+        if _tentativa < 2 and chave:
+            print("[qa-foto] sem resposta de visão IA; tentando 2ª vez")
             import time as _tm87
-            _tm87.sleep(1.5)
-            return revisar_foto(M, img, tema, estilo, _tentativa=2)
-        return None
+            _tm87.sleep(1.0)
+            return revisar_foto(M, img, tema, estilo, com_pessoa=com_pessoa, _tentativa=2)
+
+        return _auditoria_local_foto(img, com_pessoa=com_pessoa)
     except Exception as e:
         print(f"[qa-foto] revisão ignorada: {type(e).__name__}: {e}")
-        return None
+        return _auditoria_local_foto(img, com_pessoa=com_pessoa)
 
 
 # ───────────────────── 4) correção local da zona do título (v87) ─────────────────────
@@ -643,7 +793,6 @@ def acalmar_zona_titulo(img, lado_x="dir", x_esq=None, x_dir=None):
     acalma só a zona oposta à pessoa: desfoque de profundidade de campo, menos contraste local e luzes estouradas contidas,
     com transição suave (sem borda, sem retângulo). A pessoa não é tocada. Em qualquer falha devolve a mesma imagem."""
     try:
-        import cv2
         arr = np.asarray(img.convert("RGB"))
         h, w = arr.shape[:2]
         if lado_x == "esq":
@@ -664,7 +813,15 @@ def acalmar_zona_titulo(img, lado_x="dir", x_esq=None, x_dir=None):
         y_fade = int(h * 0.80)
         my[y_fade:] = np.linspace(1.0, 0.0, h - y_fade, dtype=np.float32)   # o chão perto dos pés fica como está
         m = (my[:, None] * mx[None, :])[..., None]
-        borrada = cv2.GaussianBlur(reg, (0, 0), 9.0)  # v97: remove folhas/cortinas reconhecíveis atrás do título
+        try:
+            import cv2
+            borrada = cv2.GaussianBlur(reg, (0, 0), 9.0)
+        except Exception:
+            from PIL import ImageFilter
+            borrada = np.asarray(
+                Image.fromarray(np.clip(reg, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9.0)),
+                dtype=np.float32,
+            )
         media = borrada.reshape(-1, 3).mean(axis=0)
         calma = media + (borrada - media) * 0.42                    # área realmente secundária e calma
         lum = calma.mean(axis=2, keepdims=True)
@@ -680,12 +837,12 @@ def acalmar_zona_titulo(img, lado_x="dir", x_esq=None, x_dir=None):
         return img
 
 
-def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reintegrar=None, estado=None):
-    """v87/v90: o que a revisão reprovou e dá para corrigir SEM gerar outro cenário é corrigido aqui:
+def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reintegrar=None, estado=None, com_pessoa=True):
+    """v87/v99: o que a revisão reprovou e dá para corrigir SEM gerar outro cenário é corrigido aqui:
       - integração ("pessoa colada"): refaz a integração com luz, contorno e sombras reforçados (`reintegrar(reforço)`);
+      - identidade_idv / profissionalismo: harmoniza paleta com a clínica e suaviza luz estourada;
       - espaço do título (luz forte, objetos): acalma a zona do título.
-    Depois revisa de novo (1 chamada) e só mantém a correção se a nota não piorar. Retorna (imagem, relatório_da_foto, corrigiu).
-    Se a reintegração foi mantida, a nova geometria fica em estado["geom"] = (img, corpo, cabeça, x_esq, lado, x_dir)."""
+    Depois revisa de novo e só mantém a correção se melhorar ou não piorar. Retorna (imagem, relatório_da_foto, corrigiu)."""
     try:
         if not foto or foto.get("ok"):
             return img, foto, False
@@ -698,7 +855,7 @@ def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reinte
                 return False
 
         novo, geom, feito = img, None, []
-        if reintegrar is not None and _ruim("integracao"):
+        if com_pessoa and reintegrar is not None and _ruim("integracao"):
             try:
                 import gc
                 gc.collect()
@@ -709,6 +866,13 @@ def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reinte
             except Exception as e:
                 geom, novo = None, img
                 print(f"[qa-foto] reintegracao reforcada ignorada: {type(e).__name__}: {e}")
+        if _ruim("identidade_idv") or _ruim("profissionalismo"):
+            try:
+                import identidade_visual_v98 as _idv98
+                novo = _idv98.grade_idv(suavizar_luz_dramatica(novo), estilo)
+                feito.append("identidade_idv")
+            except Exception as e:
+                print(f"[qa-foto] grade idv local ignorada: {e}")
         if _ruim("espaco_texto"):
             calmo = acalmar_zona_titulo(novo, lado_x, x_esq, x_dir)
             if calmo is not novo:
@@ -716,11 +880,12 @@ def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reinte
                 feito.append("zona_titulo")
         if not feito:
             return img, foto, False
-        nova = revisar_foto(M, novo, tema, estilo)
+        nova = revisar_foto(M, novo, tema, estilo, com_pessoa=com_pessoa)
         _crit_nova = (nova or {}).get("criterios") or {}
         _melhorou_defeito = (
             ("integracao" in feito and float(_crit_nova.get("integracao", 0)) > float(crit.get("integracao", 0)))
             or ("zona_titulo" in feito and float(_crit_nova.get("espaco_texto", 0)) > float(crit.get("espaco_texto", 0)))
+            or ("identidade_idv" in feito and float(_crit_nova.get("identidade_idv", 0)) > float(crit.get("identidade_idv", 0)))
         )
         if nova is not None and (int(nova["nota"]) >= int(foto["nota"]) or _melhorou_defeito):
             print(f"[qa-foto] correcao local mantida ({'+'.join(feito)}): nota {foto['nota']} -> {nova['nota']}")

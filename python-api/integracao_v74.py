@@ -56,3 +56,37 @@ def pose_suspeita(img):
     except Exception as e:
         print(f"[ronilson] pose_suspeita ignorada: {e}")
         return False
+
+
+def eh_corte_meio_corpo(alpha_01):
+    """True se o recorte termina em corte reto horizontal (cintura, quadril ou coxas, sem pés).
+    Analisa os últimos 4% da altura sólida: se a largura na base for >= 34% da largura máxima
+    do corpo com preenchimento contínuo, é meio-corpo/3-quartos e NUNCA pode flutuar acima da borda."""
+    try:
+        m = np.asarray(alpha_01) > 0.35
+        ys = np.where(m.any(axis=1))[0]
+        if len(ys) < 20:
+            return False
+        y0, y1 = int(ys.min()), int(ys.max())
+        m = m[y0:y1 + 1]
+        h, w = m.shape
+        larg_linhas = m.sum(axis=1)
+        larg_max = float(np.percentile(larg_linhas, 92))
+        if larg_max <= 0:
+            return False
+        faixa_base = m[max(0, h - max(4, int(h * 0.04))):]
+        cols_base = faixa_base.any(axis=0)
+        larg_base = float(cols_base.sum())
+        xs_b = np.where(cols_base)[0]
+        span_base = float(xs_b.max() - xs_b.min() + 1) if len(xs_b) else 0.0
+        solidez = larg_base / max(span_base, 1.0)
+        # Dois pés separados têm baixa solidez contínua (< 0.68) e largura menor que o tronco;
+        # pernas cortadas juntas na coxa ou quadril têm solidez alta e largura >= 0.34 da largura máx.
+        corte = (larg_base / larg_max >= 0.34 and solidez >= 0.68) or (h / float(max(w, 1)) < 2.25)
+        if corte:
+            print(f"[ronilson] base com corte horizontal (meio-corpo/3-quartos): ratio={larg_base/larg_max:.2f} solidez={solidez:.2f}")
+        return corte
+    except Exception as e:
+        print(f"[ronilson] eh_corte_meio_corpo ignorado: {e}")
+        return False
+

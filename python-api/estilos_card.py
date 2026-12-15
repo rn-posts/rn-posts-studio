@@ -633,7 +633,7 @@ def _prompt(estilo, tema="", variante=None, seed=None):
             print(f"[v71] ignorado, usando prompt anterior: {_ex}")
             cena_txt, luz_txt = e["cena"], e["luz"]
 
-    return (
+    out = (
         "Photorealistic editorial photograph for AlvoreSer, a Brazilian psychology clinic "
         "whose identity is dawn, hope, emotional care, healing and transformation. "
         f"{contexto_tema}"
@@ -646,6 +646,12 @@ def _prompt(estilo, tema="", variante=None, seed=None):
         "No text, no letters, no typography, no words, no logos, no watermark, no borders, "
         "no artificial 3D look, no deformed elements, no extra limbs, high definition, authentic photography."
     )
+    try:
+        import identidade_visual_v98 as _idv98
+        return out + _idv98.texto_prompt(com_pessoa=False)
+    except Exception as _eidv:
+        print(f"[idv98] prompt ignorado: {_eidv}")
+        return out
 
 
 # ── IA de imagem: Gemini -> Cloudflare (opcional) ─────────────────────────────
@@ -801,14 +807,15 @@ def _grade_estilo(img, estilo):
     a = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
     lum = a.mean(axis=2, keepdims=True)
     if estilo == "cinematic":
-        # sombras levemente azul-petroleo, altas-luzes levemente quentes, contraste suave
-        a = a + np.array([0.00, 0.03, 0.05], dtype=np.float32) * (1 - lum) \
-              + np.array([0.04, 0.02, -0.02], dtype=np.float32) * lum
-        a = (a - 0.5) * 1.08 + 0.5
-        forca = 0.38
+        # v98: sombras sage/quente (IDV), não azul-petróleo; altas-luzes de alvorecer
+        a = a + np.array([-0.01, 0.025, 0.01], dtype=np.float32) * (1 - lum) \
+              + np.array([0.045, 0.022, -0.02], dtype=np.float32) * lum
+        a = (a - 0.5) * 1.06 + 0.5
+        forca = 0.28
     else:
         a = (a - 0.5) * 1.04 + 0.5
-        forca = 0.22
+        a = a + np.array([0.02, 0.015, -0.01], dtype=np.float32) * lum * 0.5
+        forca = 0.18
     h, w = a.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     d = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h * 0.45) / (h * 0.62)) ** 2)
@@ -921,6 +928,12 @@ def _base_cena(estilo, seed, tema="", variante_pedida=None):
         print(f"[estilo] Falha na imagem IA ({motivo}), usando gradiente da paleta")
         img = M._gerar_fundo_gradiente(M.MARINHO, M.PETROLEO, seed)
         aviso = f"A imagem por IA falhou ({motivo}); usei o gradiente da paleta."
+    else:
+        try:
+            import identidade_visual_v98 as _idv98
+            img = _idv98.grade_idv(img, estilo)
+        except Exception as _eg:
+            print(f"[idv98] grade da cena ignorada: {_eg}")
 
     # v55b: Cinematic/Showcase — só desloca a cena p/ liberar o topo (rosto não é alterado)
     if _AJUSTE_POSICAO_TEXTO and img is not None and aviso is None and estilo in _ESTILOS_COM_PESSOA:
@@ -954,8 +967,8 @@ _cache_recortes = {"t": 0.0, "lista": []}
 
 # desfoque do cenário (profundidade de campo) por estilo
 _BLUR_CENARIO = {
-    "cinematic": 3.2, "showcase": 2.0, "macro": 4.0, "auto": 1.8,
-    "gold": 2.4, "smoke": 2.2, "portal": 2.4, "ice": 2.2, "floating": 1.8, "museum": 2.0,
+    "cinematic": 6.5, "showcase": 5.5, "macro": 8.0, "auto": 5.0,
+    "gold": 5.8, "smoke": 5.5, "portal": 5.8, "ice": 5.5, "floating": 5.0, "museum": 5.2,
 }
 
 # v73: cenarios do Com Ronilson agora sao lugares em escala humana com foco profundo (cenario_ronilson_v73.py);
@@ -1133,6 +1146,12 @@ def _prompt_cenario_ronilson(estilo, tema, seed):
         "no logos, no watermark, no borders, high definition, authentic photographic texture."
         + _ESCALA_REAL_V89  # v89
     )
+    try:
+        import identidade_visual_v98 as _idv98
+        return _p + _idv98.texto_prompt(com_pessoa=True)
+    except Exception as _eidv:
+        print(f"[idv98] prompt cenario ignorado: {_eidv}")
+        return _p
 
 
 # v85: o Cinematic/Showcase/Automático pedem "luz dramática e volumétrica", que vira raios de luz e floresta; no Com Ronilson

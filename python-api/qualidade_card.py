@@ -239,7 +239,7 @@ def _info_motor(M):
     return dict(info) if info else None
 
 
-ALT_MAX_TITULO = 0.40  # v91: altura máxima do bloco do título (fração da altura do card) quando há pessoa: acima disso vira parede de texto
+ALT_MAX_TITULO = 0.58  # v99: aproveita melhor a coluna vertical livre sem espremer o título num cantinho
 
 
 def _fator_encaixe(info, H, tem_pessoa):
@@ -262,7 +262,7 @@ def _render(M, base, tema, seed, kw, encaixar=False):
     """Uma chamada ao motor de título. cor_dest/cor_fundo_txt acompanham a seed quando o chamador os passou.
     v91: encaixar=True (só na geração, não nos ajustes manuais) encolhe a fonte até o título caber."""
     kw2 = dict(kw)
-    kw2.setdefault("altura_min_sub", 46)  # v87: linha secundária nunca abaixo do mínimo de leitura no celular (já na 1ª tentativa)
+    kw2.setdefault("altura_min_sub", 56)  # v99: linha secundária legível no celular mantendo hierarquia 2:1
     kw2.setdefault("zona_livre", True)  # v87: com pessoa em pé, o título pode usar a área limpa do alto (a pontuação escolhe a zona)
     if kw2.get("cor_dest") is not None:
         kw2["cor_dest"], kw2["cor_fundo_txt"] = M._escolher_cor_destaque(seed)
@@ -344,7 +344,9 @@ def renderizar_titulo(M, base, tema, seed, kw, tentativas=MAX_TENTATIVAS, foto_r
         n += 1
         rel = av_i.avaliar(card, info, kw_usado)
         print(f"[qa] tentativa {n}: nota={rel['nota']} ok={rel['ok']} problemas={len(rel['problemas'])} t={time.time() - inicio:.1f}s")
-        if melhor is None or (rel["nota"] or 0) >= (melhor[1]["nota"] or 0) + 4:  # v89: só troca a 1ª tentativa por uma claramente melhor (antes: qualquer +1 mudava a composição toda)
+        _passou_agora = bool(rel.get("ok")) and (melhor is not None and not melhor[1].get("ok"))
+        _melhor_nota = melhor is not None and (rel["nota"] or 0) >= (melhor[1]["nota"] or 0) + (1 if not melhor[1].get("ok") else 4)
+        if melhor is None or _passou_agora or _melhor_nota:
             melhor = (card, rel, sd, kw_usado, info)
             melhor_base = base_i
         if rel["ok"] or rel["nota"] is None:
