@@ -630,7 +630,7 @@ def _prompt(estilo, tema="", variante=None, seed=None):
             _tr = None  # traducao psicologica do tema (se falhar, segue o fluxo anterior)
             try:
                 import traducao_psi as _tp
-                _tr = _tp.traduzir(M, estilo, e["rotulo"], _v71.ESTILOS_V71[estilo]["conceito"],
+                _tr = None if estilo in ("cinematic", "showcase") else _tp.traduzir(M, estilo, e["rotulo"], _v71.ESTILOS_V71[estilo]["conceito"],
                                    tema_limpo, seed, com_pessoa=bool(variante))
             except Exception as _etr:
                 print(f"[traducao_psi] ignorada: {_etr}")

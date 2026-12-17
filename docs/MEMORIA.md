@@ -136,6 +136,8 @@ Use este modelo ao finalizar cada tarefa:
 - **Observação:** o bloco fotográfico (lente, textura, tons) dos 20 estilos já existia desde a v88; o que faltava eram regras próprias.
 - **Teste:** só a estrutura do arquivo novo foi validada. Não testado gerando imagem nem com o Render.
 - **Pendência:** conferir nos logs do Render se aparece `[v99] ... nao carregado`; as pastas duplicadas `rn-posts-studio/` não foram alteradas.
+- **Correcao (mesmo dia):** Cinematic e Showcase são a referência de qualidade e NÃO devem ser alterados. Eu havia mexido: (1) reescrevi a descrição deles no editor e (2) a tradução psicológica valia para eles. Revertido: descrições originais restauradas e `estilos_card._prompt` não usa `traducao_psi` para `cinematic`/`showcase`. As descrições dos outros 28 estilos foram reescritas com 3+ linhas e leitura psicológica.
+- **Pendente (não feito):** o Showcase ainda escolhe a família por palavra-chave ("vazio" -> arco/parede vazia). Só mexer se pedido.
 
 ## Itens pendentes de confirmação
 
