@@ -724,7 +724,8 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     if traducao:  # a cena vem do sentido psicologico do tema, nao da palavra-chave
         sujeito = traducao["sujeito"]
         leitura = traducao["leitura"]
-        rotulo_suj = "MAIN SUBJECT (a psychological metaphor for the theme, in the visual language of this style; render exactly this, do not replace it with the literal object of the style)"
+        if "rotulo_sujeito" not in d:  # Cinematic/Showcase mantem o rotulo e a regra deles; so o assunto vira psicologico
+            rotulo_suj = "MAIN SUBJECT (a psychological metaphor for the theme, in the visual language of this style; render exactly this, do not replace it with the literal object of the style)"
 
     partes = [
         f"{rotulo_suj}: {sujeito}."
