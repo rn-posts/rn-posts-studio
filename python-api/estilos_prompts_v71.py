@@ -736,11 +736,11 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
             partes.append(f"{rotulo}: {banco[_baralho((estilo, eixo), len(banco))]}.")
     partes.append(f"Color story: {cor}.")
     partes.append(f"Emotional reading of the image: {leitura}.")
-    partes.append(d.get("regra", _REGRA_GERAL))
+    partes.append(_REGRA_GERAL if (traducao and estilo == "portal") else d.get("regra", _REGRA_GERAL))  # Portal: a porta deixa de ser obrigatoria quando ha traducao
     try:  # v99: regra propria do estilo, somada a regra geral
         from estilos_novos_v99 import REGRAS_ESTILOS as _R99
         if _R99.get(estilo):
-            partes.append(_R99[estilo])
+            partes.append(("Apply this only to elements that actually appear in the scene: " if traducao else "") + _R99[estilo])
     except Exception:
         pass
     partes.append(
@@ -748,6 +748,9 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     )
     print(f"[v71] estilo={estilo} grupo={grupo} familia={fam}")
     conceito = d["conceito"]
+    if traducao and "rotulo_sujeito" not in d:  # o estilo vira tratamento (luz, textura, clima); o assunto e a questao do tema
+        conceito = ("VISUAL TREATMENT (use only its mood, light, texture and palette; its signature material or object is optional "
+                    "and must NOT replace the subject described below): " + conceito)
     try:  # v88: bloco de acabamento fotografico detalhado (lente, profundidade, textura, tons, realismo), so acrescenta
         from estilos_acabamento_v88 import acabamento as _acab88
         _t88 = _acab88(estilo)
