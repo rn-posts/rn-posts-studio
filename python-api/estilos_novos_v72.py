@@ -612,3 +612,10 @@ ESTILOS_NOVOS = {
         },
     },
 }
+
+# v99: 6 estilos novos (Ondas, Labirinto, Tempo, Mesa, Conexoes, Limite) entram no mesmo catalogo
+try:
+    from estilos_novos_v99 import ESTILOS_V99 as _V99
+    ESTILOS_NOVOS.update(_V99)
+except Exception as _e99:
+    print(f"[v99] estilos novos nao carregados: {_e99}")

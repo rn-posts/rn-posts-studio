@@ -711,25 +711,37 @@ def _proxima_familia(estilo, grupo):
     return nomes[escolhida]
 
 
-def montar(estilo, grupo, leitura, seed):
-    """Retorna (cena_texto, luz_texto, enriquecimento_texto) para o prompt do estilo."""
+def montar(estilo, grupo, leitura, seed, traducao=None):
+    """Retorna (cena_texto, luz_texto, enriquecimento_texto) para o prompt do estilo.
+    traducao = {'leitura','sujeito'} vinda de traducao_psi: o sentido psicologico do tema manda no sujeito."""
     d = ESTILOS_V71[estilo]
     fam = _proxima_familia(estilo, grupo)
     sujeitos = d["familias"][fam]["s"]
     sujeito = sujeitos[_baralho((estilo, fam), len(sujeitos))]
     luz = d["luz"][_baralho((estilo, "luz"), len(d["luz"]))]
     cor = _COR[_baralho((estilo, "cor"), len(_COR))]
+    rotulo_suj = d.get('rotulo_sujeito', 'MAIN SUBJECT (render exactly this; do NOT replace it with the most obvious cliché of the style)')
+    if traducao:  # a cena vem do sentido psicologico do tema, nao da palavra-chave
+        sujeito = traducao["sujeito"]
+        leitura = traducao["leitura"]
+        rotulo_suj = "MAIN SUBJECT (a psychological metaphor for the theme, in the visual language of this style; render exactly this, do not replace it with the literal object of the style)"
 
     partes = [
-        f"{d.get('rotulo_sujeito', 'MAIN SUBJECT (render exactly this; do NOT replace it with the most obvious cliché of the style)')}: {sujeito}."
+        f"{rotulo_suj}: {sujeito}."
     ]
     for eixo, rotulo in _ROTULOS:
         banco = d.get(eixo)
-        if banco:
+        if banco and not (traducao and eixo in ("onde", "fora")):
             partes.append(f"{rotulo}: {banco[_baralho((estilo, eixo), len(banco))]}.")
     partes.append(f"Color story: {cor}.")
     partes.append(f"Emotional reading of the image: {leitura}.")
     partes.append(d.get("regra", _REGRA_GERAL))
+    try:  # v99: regra propria do estilo, somada a regra geral
+        from estilos_novos_v99 import REGRAS_ESTILOS as _R99
+        if _R99.get(estilo):
+            partes.append(_R99[estilo])
+    except Exception:
+        pass
     partes.append(
         f"Make this image clearly different from other generations of the same style (variation {int(seed) % 997})."
     )

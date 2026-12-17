@@ -140,6 +140,13 @@ AMBIENTES = {
     ),
 }
 
+# v99: cenarios humanos dos 6 estilos novos
+try:
+    from estilos_novos_v99 import AMBIENTES_NOVOS as _AMB99
+    AMBIENTES.update(_AMB99)
+except Exception as _e99:
+    print(f"[v99] cenarios dos estilos novos nao carregados: {_e99}")
+
 _fila = {}
 _ultimo = {}
 

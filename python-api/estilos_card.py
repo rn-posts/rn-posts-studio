@@ -627,7 +627,14 @@ def _prompt(estilo, tema="", variante=None, seed=None):
         try:
             import estilos_prompts_v71 as _v71
             _g = _grupo_psi(tema, random.Random(int(seed) * 104729 + 71))
-            cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed)
+            _tr = None  # traducao psicologica do tema (se falhar, segue o fluxo anterior)
+            try:
+                import traducao_psi as _tp
+                _tr = _tp.traduzir(M, estilo, e["rotulo"], _v71.ESTILOS_V71[estilo]["conceito"],
+                                   tema_limpo, seed, com_pessoa=bool(variante))
+            except Exception as _etr:
+                print(f"[traducao_psi] ignorada: {_etr}")
+            cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
         except Exception as _ex:
             print(f"[v71] ignorado, usando prompt anterior: {_ex}")

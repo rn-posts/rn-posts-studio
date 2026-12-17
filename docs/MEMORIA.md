@@ -121,6 +121,21 @@ Use este modelo ao finalizar cada tarefa:
 - **Correção:** `python-api/vicios_legenda.py` (regras no prompt e revisão com até 2 reescritas); prompt em `main.py` ajustado; sem cenas do cotidiano; símbolos no meio da linha passaram a valer.
 - **Teste:** só local (leitura dos símbolos, desenho com fonte substituta, detecção em texto de exemplo). Não testado com Groq/Gemini nem no Render.
 - **Não repetir:** acumular só proibições não melhora o texto; a revisão por código não cobre falsa profundidade, abstração nem repetição de ideia.
+### 2026-12-15 — imagens dos estilos literais (arco vazio no Showcase para "vazio de uma vida ocupada")
+
+- **Problema:** a cena era escolhida pela palavra-chave do tema ("vazio" virava comodo vazio) e o texto de leitura de "vazio" dizia o contrário do tema; as famílias de cada estilo eram objetos literais.
+- **Correção:** `python-api/traducao_psi.py` (nova) pede à IA de texto o sentido psicológico do tema e uma cena não literal na linguagem do estilo; `estilos_prompts_v71.montar` recebeu `traducao` (opcional) e `estilos_card._prompt` chama a tradução. Sem chave/erro, o fluxo antigo segue. Descrições dos 22 estilos em `src/components/PostEditor.jsx` reescritas.
+- **Fora do escopo:** o caminho "Com Ronilson" (`_prompt_cenario_ronilson`/v59/v73) não usa essa tradução. Pastas duplicadas `rn-posts-studio/` não foram alteradas.
+- **Teste:** só local (leitura da resposta da IA). Não testado com Groq nem gerando imagem.
+- **Observação:** no card de teste aparece uma cópia borrada do título atrás da primeira linha; não investigado.
+
+### 2026-12-16 — 6 estilos novos e regras por estilo
+
+- **Pedido:** dar a todos os estilos um prompt tão detalhado quanto Cinematic/Showcase e criar estilos que faltavam.
+- **Feito:** `python-api/estilos_novos_v99.py` (novo) com 6 estilos (Ondas `ripple`, Labirinto `maze`, Tempo `time`, Mesa `table`, Conexões `network`, Limite `boundary`: conceito, luz, famílias, acabamento, material e cenário do "Com Ronilson") e `REGRAS_ESTILOS` (regra própria dos 25 estilos, exceto Cinematic/Showcase/Portal que já tinham). Ligado em: `estilos_novos_v72.py` (catálogo), `estilos_acabamento_v88.py`, `cenario_ronilson_v73.py`, `estilos_prompts_v71.montar` (regra somada à geral) e `PostEditor.jsx` (6 botões).
+- **Observação:** o bloco fotográfico (lente, textura, tons) dos 20 estilos já existia desde a v88; o que faltava eram regras próprias.
+- **Teste:** só a estrutura do arquivo novo foi validada. Não testado gerando imagem nem com o Render.
+- **Pendência:** conferir nos logs do Render se aparece `[v99] ... nao carregado`; as pastas duplicadas `rn-posts-studio/` não foram alteradas.
 
 ## Itens pendentes de confirmação
 

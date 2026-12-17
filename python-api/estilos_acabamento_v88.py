@@ -199,3 +199,12 @@ def acabamento_ronilson(estilo):
     """Acabamento seguro para cenário-fundo de retrato (material + luz + escala real, sem macro). None se o estilo não tem."""
     mat = MATERIAL_RONILSON_V89.get(estilo)
     return (mat + ", " + _CAUDA_RONILSON_V89) if mat else None
+
+
+# v99: acabamento e material dos 6 estilos novos
+try:
+    from estilos_novos_v99 import ACABAMENTO_NOVOS as _AC99, MATERIAL_NOVOS as _MT99
+    ACABAMENTO_V88.update(_AC99)
+    MATERIAL_RONILSON_V89.update(_MT99)
+except Exception as _e99:
+    print(f"[v99] acabamento dos estilos novos nao carregado: {_e99}")
