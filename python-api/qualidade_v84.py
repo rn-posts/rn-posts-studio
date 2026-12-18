@@ -42,7 +42,7 @@ ESCALA_MAX = 1.6                # mesmo teto do ajuste manual
 MAX_REFAZER_FOTO = 2            # quantas vezes refazer cenário/pose se a foto reprovar (limitado pelo orçamento de tempo)
 ORCAMENTO_FOTO_SEG = 45.0       # só começa um refazer se a geração ainda estiver abaixo disto (timeout do Render = 120s)
 NOTA_FOTO_OK = 7                # cada critério precisa de 7/10 ou mais
-FOTO_MODELOS = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+FOTO_MODELOS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash")  # Flash Lite primeiro: 500/dia no plano gratuito
 GROQ_VISION_MODELO = "meta-llama/llama-4-scout-17b-16e-instruct"
 FOTO_TIMEOUT = 14
 
