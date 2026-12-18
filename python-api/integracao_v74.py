@@ -64,11 +64,10 @@ def eh_corte_meio_corpo(alpha_01):
     do corpo com preenchimento contínuo, é meio-corpo/3-quartos e NUNCA pode flutuar acima da borda."""
     try:
         m = np.asarray(alpha_01) > 0.35
-        ys = np.where(m.any(axis=1))[0]
+        ys, xs = np.where(m)
         if len(ys) < 20:
             return False
-        y0, y1 = int(ys.min()), int(ys.max())
-        m = m[y0:y1 + 1]
+        m = m[int(ys.min()):int(ys.max()) + 1, int(xs.min()):int(xs.max()) + 1]
         h, w = m.shape
         larg_linhas = m.sum(axis=1)
         larg_max = float(np.percentile(larg_linhas, 92))

@@ -94,9 +94,16 @@ class AvaliadorCard:
         """Mapa de detalhe fino da luminância (pixel - versão borrada). Fundo liso ~3-6; bokeh suave ~15-19;
         folhas/objetos nítidos 28+ (medido nos cards reais da clínica)."""
         if self._altfreq is None:
-            import cv2
-            g = cv2.cvtColor(self.base, cv2.COLOR_RGB2GRAY).astype(np.float32)
-            self._altfreq = g - cv2.GaussianBlur(g, (0, 0), 10)
+            try:
+                import cv2
+                g = cv2.cvtColor(self.base, cv2.COLOR_RGB2GRAY).astype(np.float32)
+                self._altfreq = g - cv2.GaussianBlur(g, (0, 0), 10)
+            except Exception:
+                from PIL import ImageFilter
+                gray_img = Image.fromarray(self.base).convert("L")
+                g = np.asarray(gray_img, dtype=np.float32)
+                blur = np.asarray(gray_img.filter(ImageFilter.GaussianBlur(10)), dtype=np.float32)
+                self._altfreq = g - blur
         return self._altfreq
 
     def rostos(self):

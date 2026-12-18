@@ -140,6 +140,8 @@ Use este modelo ao finalizar cada tarefa:
 - **Ajuste final (mesmo dia):** a palavra-chave pode continuar guiando, mas de forma psicológica. Cinematic e Showcase voltaram a usar `traducao_psi`, mantendo rótulo, regra, luz, composição e atmosfera deles; só o assunto/leitura vem da tradução. A descrição deles no editor segue a original.
 - **Diagnostico pelos logs (18/12):** a traducao funciona (`[traducao_psi]` aparece), mas o Gemini de imagem esta sem cota (429) e o gerador reserva Cloudflare FLUX.1 schnell so le o comeco do prompt; o assunto ficava depois do conceito longo do estilo e era ignorado. Correcao: `estilos_card._prompt` poe o assunto psicologico (+ ideia emocional + luz) no INICIO do prompt; `traducao_psi` proibe usar o objeto-simbolo do estilo como assunto (ex. tigela de kintsugi). Nao testado ainda gerando imagem.
 - **Observacao:** `[legenda]` chegou a 3 tentativas com 'frase terminando em gerundio' em todas; regex pode estar rigida demais.
+- **Segundo diagnostico (18/12):** com a traducao ativa (`traducao=sim`) as cenas ficaram genericas (objeto solitario ao lado de objetos arrumados) e sem identidade do estilo, porque o elemento-simbolo do estilo foi proibido. Correcao: `traducao_psi.py` reescrito: o simbolo do estilo vira VEICULO da ideia; a IA preenche mecanismo, relacao visual (muitos x um, dentro x fora, superficie x fundo...), leitura e sujeito, com 3 exemplos de nivel esperado; raciocinio medio. `estilos_prompts_v71`: prefixo 'VISUAL TREATMENT AND VEHICLE'. Nao testado ainda.
+- **Limite conhecido:** com a cota do Gemini de imagem estourada (429) o gerador e o FLUX.1 schnell (Cloudflare), de qualidade menor; avaliar os prompts so com o Gemini funcionando.
 
 ## Itens pendentes de confirmação
 

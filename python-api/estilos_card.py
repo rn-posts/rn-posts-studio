@@ -668,13 +668,10 @@ def _prompt(estilo, tema="", variante=None, seed=None):
 
 # ── IA de imagem: Gemini -> Cloudflare (opcional) ─────────────────────────────
 _GEMINI_IMAGE_EXTRA = (
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-preview",
-    "gemini-3.0-flash",
-    "gemini-3.1-flash-image",
-    "gemini-3.1-flash-image-preview",
     "gemini-2.5-flash-image",
+    "gemini-3.1-flash-image-preview",
     "gemini-2.5-flash",
+    "gemini-2.0-flash-exp-image-generation",
 )
 
 
@@ -875,7 +872,7 @@ def _cabeca_por_visao(img):
         ]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
     }
-    for modelo in ("gemini-2.5-flash", "gemini-3.5-flash"):
+    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
                    f"{modelo}:generateContent?key={chave}")
@@ -902,8 +899,8 @@ def _cabeca_por_visao(img):
     return None
 
 
-def _card_titulo_inteligente(M, base, tema, seed):
-    """Mesmo motor de titulo do gerar_card_imagem, mas com a cabeca real (perfil incluso)."""
+def _card_titulo_inteligente(M, base, tema, seed, foto_rel=None):
+    """Mesmo motor de titulo do gerar_card_imagem, com cabeca real (perfil incluso) e portão de qualidade."""
     cabeca = _cabeca_por_visao(base)
     cor1 = M.MARINHO
     try:
@@ -912,10 +909,15 @@ def _card_titulo_inteligente(M, base, tema, seed):
         print(f"[estilo] cores_fundo falhou: {e}")
     img = M.tratar_foto_editorial(base.convert("RGB"), cor1, seed)
     cor_dest, cor_fundo_txt = M._escolher_cor_destaque(seed)
-    out, _ = M.desenhar_titulo(img, tema, seed, cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt,
-                               cor_overlay=None, tem_pessoa=False, em_pe=True,
-                               cabeca_bbox=cabeca)
-    return out
+    kw = dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt,
+              cor_overlay=None, tem_pessoa=False, em_pe=True, cabeca_bbox=cabeca)
+    try:
+        import qualidade_card as _qa
+        return _qa.renderizar_titulo(M, img, tema, seed, kw, foto_rel=foto_rel)
+    except Exception as _eqa:
+        print(f"[qa] titulo inteligente sem portao: {_eqa}")
+        out, _ = M.desenhar_titulo(img, tema, seed, **kw)
+        return out
 
 
 def _base_cena(estilo, seed, tema="", variante_pedida=None):
@@ -979,8 +981,8 @@ _cache_recortes = {"t": 0.0, "lista": []}
 
 # desfoque do cenário (profundidade de campo) por estilo
 _BLUR_CENARIO = {
-    "cinematic": 6.5, "showcase": 5.5, "macro": 8.0, "auto": 5.0,
-    "gold": 5.8, "smoke": 5.5, "portal": 5.8, "ice": 5.5, "floating": 5.0, "museum": 5.2,
+    "cinematic": 2.6, "showcase": 2.2, "macro": 3.2, "auto": 2.0,
+    "gold": 2.2, "smoke": 2.2, "portal": 2.2, "ice": 2.2, "floating": 2.0, "museum": 2.0,
 }
 
 # v73: cenarios do Com Ronilson agora sao lugares em escala humana com foco profundo (cenario_ronilson_v73.py);
@@ -1141,7 +1143,7 @@ def _prompt_cenario_ronilson(estilo, tema, seed):
         except Exception as _exc:
             print(f"[v73] cenario humano ignorado: {_exc}")
     contexto = f' Concept / emotional theme of this post: "{tema_limpo}". ' if tema_limpo else " "
-    return (
+    _p = (
         "Photorealistic editorial photograph of an EMPTY environment (no people) for AlvoreSer, a Brazilian "
         "psychology clinic whose identity is dawn, hope, emotional care, healing and transformation."
         f"{contexto}"
@@ -1574,11 +1576,14 @@ def _recolorir_roupa(sub, a_f, protege, amb, seed, corpo):
         return sub
 
 
-def _integrar_v58(fundo, recorte, estilo, seed, reforco=1.0):
-    """Retorna (imagem RGB, corpo_inteiro, caixa_da_cabeca, x_esquerdo_do_corpo). v90: reforco > 1 intensifica luz, contorno e sombras (pessoa "colada"); 1.0 = como antes."""
+def _integrar_v58(fundo, recorte, estilo, seed, reforco=1.0, corpo_forcado=None):
+    """Retorna (imagem RGB, corpo_inteiro, caixa_da_cabeca, x_esquerdo_do_corpo). v99: nunca faz meio-corpo flutuar; integra com harmonizar_camadas."""
     import cv2
     rgb_r, a_r = _limpar_borda_v58(recorte)
-    ys, xs = np.where(a_r > 0.04)
+    # Usa alpha sólido (>0.35) para localizar o recorte real e ignorar sombras fracas na base
+    ys, xs = np.where(a_r > 0.35)
+    if len(ys) == 0:
+        ys, xs = np.where(a_r > 0.04)
     if len(ys) == 0:
         raise ErroEstilo("O recorte do Ronilson veio vazio.")
     rgb_r = rgb_r[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
@@ -1586,17 +1591,32 @@ def _integrar_v58(fundo, recorte, estilo, seed, reforco=1.0):
     ph, pw = a_r.shape
     prop = ph / pw
 
-    corpo = prop >= 2.2
-    if corpo:
-        alt = int(_H * 0.86)
+    corte_meio = False
+    try:
+        import integracao_v74 as _i74c
+        corte_meio = _i74c.eh_corte_meio_corpo(a_r)
+    except Exception:
+        pass
+    if corpo_forcado is False or corte_meio:
+        corpo = False
+    elif corpo_forcado is True:
+        corpo = prop >= 2.0
     else:
-        larg_alvo = int(_W * (0.50 if prop >= 1.35 else 0.54))
+        corpo = prop >= 2.30
+
+    if corpo:
+        alt = int(_H * 0.88)
+    else:
+        larg_alvo = int(_W * (0.52 if prop >= 1.35 else 0.56))
         alt = min(int(larg_alvo * prop), _H)
     nw = max(1, int(alt / prop))
     rgb_s = cv2.resize(rgb_r, (nw, alt), interpolation=cv2.INTER_AREA)
     a_s = cv2.resize(a_r, (nw, alt), interpolation=cv2.INTER_AREA)
+    # Para meio-corpo / 3-quartos, garante alpha sólido na base para encostar rente na borda inferior (y = _H)
+    if not corpo and alt >= 8:
+        a_s[-6:, :] = np.where(a_s[-12:-6, :].mean(axis=0, keepdims=True) > 0.35, 1.0, a_s[-6:, :])
     x0 = max(int(_W * 0.46), _W - nw - int(_W * 0.02))
-    y0 = int(_H * 0.975) - alt if corpo else _H - alt
+    y0 = int(_H * 0.965) - alt if corpo else (_H - alt)
     # v68: a sombra de estudio sob os sapatos (alpha parcial) aparece como "mancha": corta abaixo do ultimo pixel solido
     if corpo:
         try:
@@ -1727,6 +1747,13 @@ def _integrar_v58(fundo, recorte, estilo, seed, reforco=1.0):
     # rosto/mãos: pixels originais, sem nenhum ajuste
     sub = sub * (1 - protege) + orig * protege
 
+    try:  # v99: harmonização de camadas (nível de preto, temperatura na roupa, borda suave e contato)
+        import identidade_visual_v98 as _idv98h
+        sub, a_f, bg = _idv98h.harmonizar_camadas(sub, a_f, bg, protege[..., 0], corpo=corpo, lum=lum)
+        sub = sub * (1 - protege) + orig * protege
+    except Exception as _eharm:
+        print(f"[idv98] harmonizar_camadas ignorado: {_eharm}")
+
     # 4) sombras: projetada curta e suave + contato no chão (sem aura em volta)
     sil = cv2.GaussianBlur(a_f, (0, 0), 14)
     desloc = np.float32([[1, 0, -luz_x * 42], [0, 1, 12]])
@@ -1848,7 +1875,7 @@ def _gemini_tem_pessoa(img):
     except Exception as e:
         print(f"[cenario] visao Gemini (preparo) falhou: {e}")
         return None
-    for modelo in ("gemini-2.5-flash", "gemini-3.5-flash"):
+    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
                               f"?key={chave}", json=payload, timeout=20)
@@ -2331,8 +2358,52 @@ def _gemini_revisa_cenario_v95(img):
         return None
 
 
+def _gemini_inspecionar_cenario(img):
+    """Chamada única de visão no cenário vazio: detecta pessoa + escala + luz + espaço de título + identidade AlvoreSer.
+    Retorna (tem_pessoa: bool, visual_ok: bool|None)."""
+    M = _m()
+    chave = getattr(M, "GEMINI_API_KEY", None)
+    if not chave:
+        return False, None
+    try:
+        buf = io.BytesIO()
+        img.convert("RGB").resize((384, 480)).save(buf, "JPEG", quality=78)
+        pergunta = (
+            "Inspect ONLY this empty background image (before a person and headline are added) for AlvoreSer, "
+            "a Brazilian psychology clinic (dawn warmth, soft natural daylight, sage/beige/teal/navy/solar-orange harmony). "
+            "Return ONLY JSON: {\"tem_pessoa\":true_or_false,\"escala_objetos\":n,\"luz\":n,\"area_titulo\":n,"
+            "\"identidade_idv\":n,\"ok\":true_or_false} (scores 0-10). "
+            "tem_pessoa is true if ANY person, face, body part, hand or human silhouette appears. "
+            "escala_objetos < 7 if any plant, leaf, pillow or prop is oversized or fills the foreground. "
+            "luz < 7 for bright lamps, glowing rectangles, blown glare behind the right side or harsh rays. "
+            "area_titulo < 7 if the LEFT 45% has clutter/foliage/glare. "
+            "identidade_idv < 7 if neon, hospital-cold, spooky, or plastic CGI. "
+            "ok is true ONLY when tem_pessoa is false and all scores >= 7."
+        )
+        payload = {"contents": [{"parts": [
+            {"text": pergunta},
+            {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+        ]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+                          f"?key={chave}", json=payload, timeout=14)
+        if r.status_code >= 400:
+            return False, None
+        partes = r.json()["candidates"][0]["content"]["parts"]
+        txt = "".join(p.get("text", "") for p in partes if not p.get("thought"))
+        i, j = txt.find("{"), txt.rfind("}")
+        d = json.loads(txt[i:j + 1]) if i >= 0 and j > i else {}
+        tem_p = bool(d.get("tem_pessoa"))
+        notas = [float(d.get(k, 0)) for k in ("escala_objetos", "luz", "area_titulo", "identidade_idv")]
+        ok = (not tem_p) and bool(d.get("ok")) and min(notas) >= 7
+        print(f"[cenario] inspeção única: tem_pessoa={tem_p} notas={[round(n, 1) for n in notas]} ok={ok}")
+        return tem_p, ok
+    except Exception as e:
+        print(f"[cenario] inspeção única ignorada: {type(e).__name__}: {e}")
+        return False, None
+
+
 def _cenario_ronilson_v60(estilo, tema, seed):
-    """Cenário validado com o MÍNIMO de chamadas: refaz (1x) só se vier pessoa ou poluição extrema."""
+    """Cenário validado com o MÍNIMO de chamadas: refaz (1x) só se vier pessoa ou reprovação visual/IDV."""
     M = _m()
     t0 = time.time()
     melhor = None
@@ -2344,10 +2415,12 @@ def _cenario_ronilson_v60(estilo, tema, seed):
             print(f"[cenario] IA falhou ({motivo})")
             break
         pessoa = _tem_rosto_haar(img)
+        visual_ok = None
         if not pessoa:
-            pessoa = _gemini_tem_pessoa_v60(img) is True
+            pessoa, visual_ok = _gemini_inspecionar_cenario(img)
         score = _complexidade_cenario(img)
-        visual_ok = _gemini_revisa_cenario_v95(img) if not pessoa and score <= 70 else False
+        if score > 70:
+            visual_ok = False
         print(f"[cenario] tentativa {tentativa + 1}: pessoa={pessoa} poluicao={score:.1f} visual={visual_ok}")
         if not pessoa and score <= 70 and visual_ok is not False:
             return img, None
@@ -2619,18 +2692,21 @@ def _integrar_v60(fundo, recorte, estilo, seed):
     return img, corpo, cab, info
 
 
-# v68: poses com gesto solto (dedos levantados, dedo na testa, apontando) nao combinam com o tema -> sorteia outra foto
-_cache_pose = {}  # public_id -> True se a pose tem gesto
+# v68/v99: classifica gesto + se é corpo inteiro (com pés visíveis) na mesma chamada em cache
+_cache_pose = {}  # public_id -> {"gesto": bool, "inteiro": bool|None}
 
 
-def _pose_tem_gesto(img, pid):
-    """Visao do Gemini (1 chamada por foto, com cache em memoria). Falha/sem chave = considera neutra."""
-    if pid in _cache_pose:
-        return _cache_pose[pid]
+def _analisar_pose_cutout(img, pid):
+    """Visão do Gemini (1 chamada por foto, com cache em memória) para gesto/cadeira e corpo inteiro vs meio-corpo."""
+    cached = _cache_pose.get(pid)
+    if isinstance(cached, dict):
+        return cached
+    if isinstance(cached, bool):
+        return {"gesto": cached, "inteiro": None}
     M = _m()
     chave = getattr(M, "GEMINI_API_KEY", None)
     if not chave:
-        return False
+        return {"gesto": False, "inteiro": None}
     try:
         rgba = img.convert("RGBA")
         fundo_c = Image.new("RGB", rgba.size, (200, 200, 200))
@@ -2640,29 +2716,43 @@ def _pose_tem_gesto(img, pid):
         fundo_c.save(buf, "JPEG", quality=75)
         payload = {
             "contents": [{"parts": [
-                {"text": "Look only at the person's hands and arms. Answer with exactly one word: GESTO if a hand is "
-                         "raised, fingers are counting or pointing, a hand is raised to the forehead/temple, the palm is "
-                         "presented or waving; NEUTRO if the arms are down, crossed, in pockets, resting, the hand rests "
-                         "on the chin, or the person holds an object naturally (tablet, pen, glasses). "
-                         "BUT answer CADEIRA if the person is sitting, perched or leaning on anything, if the legs are "
-                         "crossed or lifted as if seated, or if any chair or furniture is visible in the image, even partially."},
+                {"text": "Analyze this person cutout and answer ONLY with JSON {\"pose\":\"...\",\"enquadramento\":\"...\"}:\n"
+                         "- pose: GESTO if a hand is raised, fingers counting/pointing, hand on forehead/temple, or waving; "
+                         "CADEIRA if sitting/perched/leaning on furniture or any chair/furniture is visible; "
+                         "NEUTRO if arms are down, crossed, in pockets, resting on chin or holding an object naturally.\n"
+                         "- enquadramento: INTEIRO ONLY if the person's feet/shoes are clearly visible standing at the bottom; "
+                         "MEIO if cut off at the waist, hips, thighs, knees or ankles."},
                 {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
             ]}],
-            "generationConfig": {"temperature": 0},
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
         }
         r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
                           f"?key={chave}", json=payload, timeout=12)
         if r.status_code >= 400:
-            return False
+            return {"gesto": False, "inteiro": None}
         partes = r.json()["candidates"][0]["content"]["parts"]
-        txt = "".join(p.get("text", "") for p in partes if not p.get("thought")).strip().upper()
-        resultado = txt.startswith("GESTO") or txt.startswith("CADEIRA")  # v69: sentado/apoiado/cadeira tambem descarta
-        _cache_pose[pid] = resultado
-        print(f"[ronilson] pose {pid}: {'GESTO' if resultado else 'neutra'}")
-        return resultado
+        txt = "".join(p.get("text", "") for p in partes if not p.get("thought")).strip()
+        i, j = txt.find("{"), txt.rfind("}")
+        d = json.loads(txt[i:j + 1]) if i >= 0 and j > i else {}
+        pose = str(d.get("pose") or "").upper()
+        enq = str(d.get("enquadramento") or "").upper()
+        gesto = pose.startswith("GESTO") or pose.startswith("CADEIRA")
+        inteiro = True if enq.startswith("INTEIRO") else (False if enq.startswith("MEIO") else None)
+        res = {"gesto": gesto, "inteiro": inteiro}
+        _cache_pose[pid] = res
+        print(f"[ronilson] pose {pid}: {'GESTO' if gesto else 'neutra'} | {'corpo_inteiro' if inteiro else 'meio_corpo'}")
+        return res
     except Exception as e:
         print(f"[ronilson] classificacao de pose ignorada: {e}")
-        return False
+        return {"gesto": False, "inteiro": None}
+
+
+def _pose_tem_gesto(img, pid):
+    return bool(_analisar_pose_cutout(img, pid).get("gesto"))
+
+
+def _pose_eh_corpo_inteiro(img, pid):
+    return _analisar_pose_cutout(img, pid).get("inteiro")
 
 
 def _carregar_recorte_neutro():
@@ -2711,17 +2801,19 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
         except Exception as _e90a:
             print(f"[cenario] suavizar luz ignorado: {type(_e90a).__name__}: {_e90a}")
         _ETAPA["v"] = "integrar o Ronilson ao cenario"
-        img, em_pe, cabeca, x_esq, lado_x, x_dir = _integrar_v58(fundo, recorte, estilo, seed)
+        _corpo_int = _pose_eh_corpo_inteiro(recorte, pid)
+        img, em_pe, cabeca, x_esq, lado_x, x_dir = _integrar_v58(fundo, recorte, estilo, seed, corpo_forcado=_corpo_int)
         foto_rel = None
-        try:  # v84: revisão da foto/cenário (visão do Gemini). Se reprovar, refaz pose + cenário (no máx. 1x e só se houver tempo)
+        try:  # v84/v99: revisão da foto/cenário + identidade AlvoreSer. Se reprovar, corrige ou refaz
             import qualidade_v84 as _v84
-            _f_atual = _v84.revisar_foto(M, img, tema, estilo)
-            try:  # v87/v90: integração ou espaço do título reprovados -> corrige localmente (rápido) antes de gastar outra geração de cenário
+            _f_atual = _v84.revisar_foto(M, img, tema, estilo, com_pessoa=True)
+            try:  # v87/v90: integração, identidade ou espaço do título reprovados -> corrige localmente antes de gastar outra geração
                 _est90 = {}
                 img, _f_atual, _ = _v84.corrigir_foto_local(
                     M, img, _f_atual, tema, estilo, lado_x, x_esq, x_dir,
-                    reintegrar=lambda _r: _integrar_v58(fundo, recorte, estilo, seed, reforco=_r), estado=_est90)
-                if _est90.get("geom"):  # reintegração reforçada mantida: a geometria (cabeça, corpo, lados) é a dela
+                    reintegrar=lambda _r: _integrar_v58(fundo, recorte, estilo, seed, reforco=_r, corpo_forcado=_corpo_int),
+                    estado=_est90, com_pessoa=True)
+                if _est90.get("geom"):
                     _g90 = _est90["geom"]
                     em_pe, cabeca, x_esq, lado_x, x_dir = _g90[1], _g90[2], _g90[3], _g90[4], _g90[5]
             except Exception as _e87a:
@@ -2735,7 +2827,8 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
                 _ETAPA["v"] = "refazer cenario/pose (revisao da foto)"
                 _sd2 = (int(seed) + 7919 * _n_f) % 999983
                 _rec2, _pid2 = _carregar_recorte_neutro()
-                try:  # v85: a revisão orienta o novo cenário (lugar clínico + o que ela reprovou)
+                _corpo2 = _pose_eh_corpo_inteiro(_rec2, _pid2)
+                try:
                     _ctx_v85.lugar = _v84.lugar_clinico(_n_f, getattr(_ctx_v85, "ultimo", None))
                     _ctx_v85.extra = _v84.instrucoes_da_revisao(_f_atual)
                     _fun2, _av2 = _cenario_ronilson(estilo, tema, _sd2)
@@ -2743,19 +2836,20 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
                     _ctx_v85.lugar = None
                     _ctx_v85.extra = ""
                 _fun2 = _clarear_cenario(_fun2)
-                try:  # v90: mesma suavização da luz dramática no cenário refeito
+                try:
                     _fun2 = _v84.suavizar_luz_dramatica(_fun2)
                 except Exception as _e90b:
                     print(f"[cenario] suavizar luz ignorado: {type(_e90b).__name__}: {_e90b}")
-                _r2 = _integrar_v58(_fun2, _rec2, estilo, _sd2)
-                _f2 = _v84.revisar_foto(M, _r2[0], tema, estilo)
+                _r2 = _integrar_v58(_fun2, _rec2, estilo, _sd2, corpo_forcado=_corpo2)
+                _f2 = _v84.revisar_foto(M, _r2[0], tema, estilo, com_pessoa=True)
                 if _f2 is None:
                     break
-                try:  # v87/v90: mesma correção local (integração e espaço do título) no cenário refeito
+                try:
                     _est2 = {}
                     _img2c, _f2c, _ok2c = _v84.corrigir_foto_local(
                         M, _r2[0], _f2, tema, estilo, _r2[4], _r2[3], _r2[5],
-                        reintegrar=lambda _r: _integrar_v58(_fun2, _rec2, estilo, _sd2, reforco=_r), estado=_est2)
+                        reintegrar=lambda _r: _integrar_v58(_fun2, _rec2, estilo, _sd2, reforco=_r, corpo_forcado=_corpo2),
+                        estado=_est2, com_pessoa=True)
                     if _ok2c:
                         _r2 = (_img2c,) + tuple((_est2.get("geom") or _r2)[1:])
                         _f2 = _f2c
@@ -2775,30 +2869,27 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
             print(f"[ronilson] Haar ignorado: {e}")
         _ETAPA["v"] = "montar o card (titulo/layout)"
         cor_dest, cor_fundo_txt = M._escolher_cor_destaque(seed)
-        # v67: tamanho do bloco do titulo normalizado (~44% da largura do card), com mais respiro entre linhas
         _margem = getattr(M, "SAFE_MARGIN", 80)
-        if lado_x == "esq":  # corpo encostado na esquerda: o titulo comeca depois dele
+        if lado_x == "esq":
             x_texto = int(min(_W * 0.62, x_dir + 36))
-            disponivel = int(max(300, _W - x_texto - 70))
+            disponivel = int(max(320, _W - x_texto - 70))
         else:
-            x_texto = int(_margem * 0.8)  # v69: texto um pouco mais a esquerda, cabe fonte maior
-            disponivel = int(max(300, x_esq - x_texto - 22))
-            if cabeca:  # v89: so o ROSTO limita o texto (o motor o protege); o titulo pode cobrir a camisa se ficar bom
-                disponivel = int(max(disponivel, min(_W * 0.66, _W - 110) - x_texto))
-        # v92: o título do Com Ronilson precisa dominar o card no feed;
-        # aumenta o espaço útil e a escala sem invadir o rosto protegido.
-        _teto_px = 700 if (cabeca and lado_x != "esq") else 620
-        max_px = int(max(340 if x_texto is None else 300, min(_teto_px, disponivel)))
-        escala = max(0.92, min(1.28, 0.86 * max_px / 352.0))  # v92: mais presença visual no feed
+            x_texto = int(_margem * 0.78)
+            disponivel = int(max(340, x_esq - x_texto - 18))
+            if cabeca:
+                disponivel = int(max(disponivel, min(_W * 0.68, _W - 100) - x_texto))
+        _teto_px = 720 if (cabeca and lado_x != "esq") else 640
+        max_px = int(max(340, min(_teto_px, disponivel)))
+        escala = max(1.00, min(1.38, 0.94 * max_px / 352.0))
         _kw = dict(cor_dest=cor_dest, cor_fundo_txt=cor_fundo_txt, cor_overlay=None, tem_pessoa=True,
-                   em_pe=em_pe, cabeca_bbox=cabeca, respiro=1.30, gap_fator=0.30, x_texto=x_texto,
-                   zona_teto=(None if em_pe else (int(_H * 0.42), int(_H * 0.68))),  # v69: mais respiro; sobe o titulo se caiu baixo
-                   zona_livre=True, altura_min_sub=72)  # v97: margem real para leitura no celular
-        try:  # passada de medicao: o motor desenha, medimos a largura real do bloco e corrigimos a escala
-            alvo = min(int(_W * (0.52 if (cabeca and lado_x != "esq") else 0.47)), disponivel)  # v69: 0.44 -> 0.47; v89: 0.52 com rosto conhecido
+                   em_pe=em_pe, cabeca_bbox=cabeca, respiro=1.24, gap_fator=0.22, x_texto=x_texto,
+                   zona_teto=(None if em_pe else (int(_H * 0.36), int(_H * 0.72))),
+                   zona_livre=True, altura_min_sub=56)
+        try:
+            alvo = min(int(_W * (0.54 if (cabeca and lado_x != "esq") else 0.50)), disponivel)
             teste, _ = M.desenhar_titulo(img, tema, seed, max_px_pessoa=max_px, escala_pessoa=escala, **_kw)
             _larg_txt = None
-            try:  # v89: mede SO O TEXTO (palavras realmente desenhadas), nao o retangulo do destaque (-palavra) nem a faixa da zona
+            try:
                 _lp = (getattr(getattr(M, "_TL", None), "info", None) or {}).get("linhas_pos") or []
                 _x0s = [p["x0"] for _l in _lp for p in _l["palavras"]]
                 _x1s = [p["x1"] for _l in _lp for p in _l["palavras"]]
@@ -2809,24 +2900,24 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
             dif = np.abs(np.asarray(teste.convert("RGB"), dtype=np.int16)
                          - np.asarray(img.convert("RGB"), dtype=np.int16)).max(axis=2) > 45
             if lado_x == "esq":
-                dif[:, :max(0, x_texto - 10)] = False  # so a area do texto (a direita), nunca o corpo
+                dif[:, :max(0, x_texto - 10)] = False
             else:
-                dif[:, max(0, x_esq - 10):] = False  # so a area do texto, nunca o corpo
+                dif[:, max(0, x_esq - 10):] = False
             cols = np.where(dif.any(axis=0))[0]
             del teste, dif
             if _larg_txt or len(cols) > 20:
                 largura = int(_larg_txt) if _larg_txt else int(cols.max() - cols.min())
                 fator = alvo / max(largura, 1)
-                try:  # v91: título que já está alto demais não cresce (texto longo quebra em mais linhas ao crescer, não fica mais largo)
+                try:
                     _inf91 = getattr(getattr(M, "_TL", None), "info", None) or {}
                     _h91 = int(_inf91.get("y_fim") or 0) - int(_inf91.get("y") or 0)
-                    if _h91 > 0.40 * _H:
-                        fator = min(fator, 0.40 * _H / _h91)
+                    if _h91 > 0.58 * _H:
+                        fator = min(fator, 0.58 * _H / _h91)
                 except Exception:
                     pass
-                if fator < 0.88 or fator > 1.10:
-                    escala = float(np.clip(escala * fator, 0.55, 1.30 if (cabeca and lado_x != "esq") else 1.12))
-                    max_px = int(min(disponivel, max(300, alvo + 40)))
+                if fator < 0.88 or fator > 1.08:
+                    escala = float(np.clip(escala * fator, 0.65, 1.40 if (cabeca and lado_x != "esq") else 1.24))
+                    max_px = int(min(disponivel, max(320, alvo + 40)))
                     print(f"[titulo] bloco {largura}px -> alvo {alvo}px; escala {escala:.2f}")
         except Exception as e:
             print(f"[titulo] normalizacao ignorada: {e}")
@@ -2910,8 +3001,30 @@ def rota_preview_card_estilo():
 
     tmp_pid = ""
     _ETAPA["v"] = "gerar imagem-base"
+    _t_est0 = time.time()
     try:
         base, aviso = _base_cena(estilo, seed, tema, data.get("variante"))
+        foto_rel = None
+        try:  # v99: avalia e corrige cenário sem Ronilson contra a identidade AlvoreSer e legibilidade
+            import qualidade_v84 as _v84
+            foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False)
+            if foto_rel and not foto_rel.get("ok"):
+                base, foto_rel, _ = _v84.corrigir_foto_local(
+                    M, base, foto_rel, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False
+                )
+            if (foto_rel and not foto_rel.get("ok") and int(foto_rel.get("nota") or 0) < 65
+                    and time.time() - _t_est0 < 35.0 and aviso is None):
+                print(f"[qa-foto] cenário sem Ronilson reprovado (nota {foto_rel.get('nota')}): regenerando 1x")
+                _base2, _av2 = _base_cena(estilo, (int(seed) + 7919) % 999983, tema, data.get("variante"))
+                _f2 = _v84.revisar_foto(M, _base2, tema, estilo, com_pessoa=False)
+                if _f2 and not _f2.get("ok"):
+                    _base2, _f2, _ = _v84.corrigir_foto_local(
+                        M, _base2, _f2, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False
+                    )
+                if _f2 and int(_f2.get("nota") or 0) >= int(foto_rel.get("nota") or 0):
+                    base, aviso, foto_rel = _base2, _av2, _f2
+        except Exception as _ef_est:
+            print(f"[qa-foto] revisao estilo sem Ronilson ignorada: {_ef_est}")
 
         # Envia a base como arquivo temporário no Cloudinary para usar o motor de tipografia
         _ETAPA["v"] = "upload temporario no Cloudinary"
@@ -2933,12 +3046,12 @@ def rota_preview_card_estilo():
         card = None
         if _TITULO_INTELIGENTE and estilo in _ESTILOS_COM_PESSOA:
             try:
-                card = _card_titulo_inteligente(M, base, tema, seed)
+                card = _card_titulo_inteligente(M, base, tema, seed, foto_rel=foto_rel)
             except Exception as e:
                 print(f"[estilo] titulo inteligente falhou, usando o caminho padrao: {e}")
                 card = None
         if card is None:
-            card = M.gerar_card_imagem(tema, legenda, url_tmp, tmp_pid, seed=seed)
+            card = M.gerar_card_imagem(tema, legenda, url_tmp, tmp_pid, seed=seed, foto_rel=foto_rel)
 
         card_id = f"preview_{uuid.uuid4().hex[:10]}"
         saida = io.BytesIO()
@@ -2952,12 +3065,14 @@ def rota_preview_card_estilo():
             "pid_fundo": f"estilo:{estilo}",
             "card_bytes": card_bytes,
         }
-        try:  # v76 (cards do titulo inteligente nao tem geometria registrada: registrar devolve None)
+        try:
             import qualidade_card as _qa
             _qa_resp = _qa.registrar(card_id, card)
         except Exception as _eqa:
             _qa_resp = None
             print(f"[qa] registro ignorado: {_eqa}")
+        if _qa_resp and card_id in M._cards_pendentes:
+            M._cards_pendentes[card_id]["qa"] = _qa_resp.get("qa")
     except ErroEstilo as e:
         return jsonify({"erro": f"Estilo {ESTILOS[estilo]['rotulo']}: {e}"}), 502
     except Exception as e:

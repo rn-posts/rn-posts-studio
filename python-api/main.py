@@ -3149,7 +3149,7 @@ def _seed_variavel(tema, seed_externo=None):
     return (h + ms) % 999983  # primo grande para boa distribuição
 
 # ── Geração principal ─────────────────────────────────────────────────────────
-def gerar_card_imagem(tema, legenda, imagem_url, pid="", seed=None):
+def gerar_card_imagem(tema, legenda, imagem_url, pid="", seed=None, foto_rel=None):
     seed = _seed_variavel(tema, seed)
     print(f"[card] seed={seed} layout={seed % 5}")
 
@@ -3195,21 +3195,21 @@ def gerar_card_imagem(tema, legenda, imagem_url, pid="", seed=None):
     # especulativa em cima de algo que ja se mostrou pior.
     cor_ov_usada = None
 
-    foto_rel = None
-    try:  # v99: avalia e corrige localmente a foto/cenário com a identidade AlvoreSer mesmo sem Ronilson
-        import qualidade_v84 as _v84
-        import sys as _sys
-        _mod = _sys.modules[__name__]
-        foto_rel = _v84.revisar_foto(_mod, base, tema, "auto", com_pessoa=tem_pessoa)
-        if foto_rel and not foto_rel.get("ok"):
-            _xe = cabeca_bbox[0] if cabeca_bbox else int(W * 0.50)
-            _xd = cabeca_bbox[2] if cabeca_bbox else int(W * 0.50)
-            _lado = "esq" if (cabeca_bbox and cabeca_bbox[0] < W * 0.35) else "dir"
-            base, foto_rel, _ = _v84.corrigir_foto_local(
-                _mod, base, foto_rel, tema, "auto", _lado, _xe, _xd, com_pessoa=tem_pessoa
-            )
-    except Exception as _efq:
-        print(f"[qa-foto] revisao no modo automatico ignorada: {_efq}")
+    if foto_rel is None:
+        try:  # v99: avalia e corrige localmente a foto/cenário com a identidade AlvoreSer mesmo sem Ronilson
+            import qualidade_v84 as _v84
+            import sys as _sys
+            _mod = _sys.modules[__name__]
+            foto_rel = _v84.revisar_foto(_mod, base, tema, "auto", com_pessoa=tem_pessoa)
+            if foto_rel and not foto_rel.get("ok"):
+                _xe = cabeca_bbox[0] if cabeca_bbox else int(W * 0.50)
+                _xd = cabeca_bbox[2] if cabeca_bbox else int(W * 0.50)
+                _lado = "esq" if (cabeca_bbox and cabeca_bbox[0] < W * 0.35) else "dir"
+                base, foto_rel, _ = _v84.corrigir_foto_local(
+                    _mod, base, foto_rel, tema, "auto", _lado, _xe, _xd, com_pessoa=tem_pessoa
+                )
+        except Exception as _efq:
+            print(f"[qa-foto] revisao no modo automatico ignorada: {_efq}")
 
     try:  # v76: portão de qualidade (se falhar, segue exatamente como antes)
         import qualidade_card as _qa
@@ -3438,6 +3438,8 @@ def rota_preview_card():
         except Exception as _eqa:
             _qa_resp = None
             print(f"[qa] registro ignorado: {_eqa}")
+        if _qa_resp and card_id in _cards_pendentes:
+            _cards_pendentes[card_id]["qa"] = _qa_resp.get("qa")
     except Exception as e:
         import traceback; traceback.print_exc()
         return jsonify({"erro": f"Erro ao gerar card: {e}"}), 500

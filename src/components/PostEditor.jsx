@@ -684,6 +684,18 @@ export default function PostEditor({ post, onClose, onNotify }) {
                         </span>
                       );
                     })}
+                    {qa.criterios.foto?.itens?.identidade_idv != null && (() => {
+                      const idv = Number(qa.criterios.foto.itens.identidade_idv) * 10;
+                      const okIdv = idv >= 70;
+                      return (
+                        <span style={{
+                          fontSize: "0.7rem", padding: "1px 8px", borderRadius: 999, fontWeight: 600,
+                          background: okIdv ? "rgba(46,125,50,0.15)" : "rgba(249,171,11,0.25)",
+                        }}>
+                          Identidade IDV: {idv} {okIdv ? "✓" : "⚠"}
+                        </span>
+                      );
+                    })()}
                   </div>
                 )}
                 {qa.problemas && qa.problemas.length > 0 && (

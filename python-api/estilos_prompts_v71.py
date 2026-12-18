@@ -749,8 +749,8 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     print(f"[v71] estilo={estilo} grupo={grupo} familia={fam} traducao={'sim' if traducao else 'NAO (fluxo antigo)'}")
     conceito = d["conceito"]
     if traducao and "rotulo_sujeito" not in d:  # o estilo vira tratamento (luz, textura, clima); o assunto e a questao do tema
-        conceito = ("VISUAL TREATMENT (use only its mood, light, texture and palette; its signature material or object is optional "
-                    "and must NOT replace the subject described below): " + conceito)
+        conceito = ("VISUAL TREATMENT AND VEHICLE (its mood, light, texture and palette apply; its signature material or object appears "
+                    "only as the carrier of the idea described in the subject below, never as decoration or as the whole subject): " + conceito)
     try:  # v88: bloco de acabamento fotografico detalhado (lente, profundidade, textura, tons, realismo), so acrescenta
         from estilos_acabamento_v88 import acabamento as _acab88
         _t88 = _acab88(estilo)

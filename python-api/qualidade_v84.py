@@ -540,7 +540,8 @@ def mesclar_foto(rel, foto):
         rel["parcial"] = True
     else:
         crit["foto"] = {"nota": int(foto["nota"]), "ok": bool(foto["ok"]), "medido": True,
-                        "itens": dict(foto.get("criterios") or {})}
+                        "itens": dict(foto.get("criterios") or {}),
+                        "modelo": foto.get("modelo") or ""}
         rel["parcial"] = False
         rel["problemas"] = list(rel.get("problemas") or []) + \
             [f"Foto e cenário: {p}" for p in (foto.get("problemas") or [])]
