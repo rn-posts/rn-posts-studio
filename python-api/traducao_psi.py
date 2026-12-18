@@ -19,8 +19,9 @@ _PROMPT = (
     "ONE image idea that carries its PSYCHOLOGICAL meaning, never its literal keywords.\n\n"
     "THEME (Portuguese, read it exactly as written and keep its meaning): \"{tema}\"\n"
     "VISUAL STYLE (a treatment, not a subject): {rotulo}. Its feel: {conceito}\n"
-    "Use the style for light, texture, palette and mood. Its signature material or object is optional: show it only when it truly "
-    "serves the idea, and never force it. The idea always comes first.\n\n"
+    "Do NOT use the style's signature material or object as the subject (kintsugi bowl or gold seams, smoke, ice cube, thread, "
+    "door, mirror, stones...) unless the theme itself is about that very process (repair, dissolving, thawing, tying, crossing...). "
+    "Otherwise the style only changes light, texture and mood, and the subject comes from the idea.\n\n"
     "Do this:\n"
     "1. leitura: one sentence stating the emotional, psychological or social idea of the theme (what the person feels, how the mind works in it, or what others and society expect of them, and what the "
     "image must make the viewer feel). Do not flip the meaning: a theme about emptiness inside a busy life is about "
@@ -69,6 +70,7 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
         return _CACHE[chave]
     api_key = getattr(M, "GROQ_API_KEY", None)
     if not api_key:
+        print("[traducao_psi] GROQ_API_KEY ausente no servidor: usando o fluxo antigo")
         return None
     pessoas = ("A person may be added later by another step: describe only the setting, props and light, never a person."
                if com_pessoa else "No people, faces, hands, silhouettes or body parts.")
@@ -84,7 +86,10 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
                               headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                               json=corpo, timeout=25)
             r.raise_for_status()
-            res = _extrair(r.json()["choices"][0]["message"].get("content") or "")
+            _txt = r.json()["choices"][0]["message"].get("content") or ""
+            res = _extrair(_txt)
+            if not res:
+                print(f"[traducao_psi] {modelo}: resposta fora do formato: {_txt[:160]!r}")
             if res:
                 print(f"[traducao_psi] {estilo}: {res['sujeito'][:90]}")
                 if len(_CACHE) > 200:

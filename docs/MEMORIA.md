@@ -138,6 +138,8 @@ Use este modelo ao finalizar cada tarefa:
 - **Pendência:** conferir nos logs do Render se aparece `[v99] ... nao carregado`; as pastas duplicadas `rn-posts-studio/` não foram alteradas.
 - **Correcao (mesmo dia):** Cinematic e Showcase são a referência de qualidade e NÃO devem ser alterados. Eu havia mexido: (1) reescrevi a descrição deles no editor e (2) a tradução psicológica valia para eles. Revertido: descrições originais restauradas e `estilos_card._prompt` não usa `traducao_psi` para `cinematic`/`showcase`. As descrições dos outros 28 estilos foram reescritas com 3+ linhas e leitura psicológica.
 - **Ajuste final (mesmo dia):** a palavra-chave pode continuar guiando, mas de forma psicológica. Cinematic e Showcase voltaram a usar `traducao_psi`, mantendo rótulo, regra, luz, composição e atmosfera deles; só o assunto/leitura vem da tradução. A descrição deles no editor segue a original.
+- **Diagnostico pelos logs (18/12):** a traducao funciona (`[traducao_psi]` aparece), mas o Gemini de imagem esta sem cota (429) e o gerador reserva Cloudflare FLUX.1 schnell so le o comeco do prompt; o assunto ficava depois do conceito longo do estilo e era ignorado. Correcao: `estilos_card._prompt` poe o assunto psicologico (+ ideia emocional + luz) no INICIO do prompt; `traducao_psi` proibe usar o objeto-simbolo do estilo como assunto (ex. tigela de kintsugi). Nao testado ainda gerando imagem.
+- **Observacao:** `[legenda]` chegou a 3 tentativas com 'frase terminando em gerundio' em todas; regex pode estar rigida demais.
 
 ## Itens pendentes de confirmação
 

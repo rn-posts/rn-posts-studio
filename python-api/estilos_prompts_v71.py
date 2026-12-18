@@ -746,7 +746,7 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     partes.append(
         f"Make this image clearly different from other generations of the same style (variation {int(seed) % 997})."
     )
-    print(f"[v71] estilo={estilo} grupo={grupo} familia={fam}")
+    print(f"[v71] estilo={estilo} grupo={grupo} familia={fam} traducao={'sim' if traducao else 'NAO (fluxo antigo)'}")
     conceito = d["conceito"]
     if traducao and "rotulo_sujeito" not in d:  # o estilo vira tratamento (luz, textura, clima); o assunto e a questao do tema
         conceito = ("VISUAL TREATMENT (use only its mood, light, texture and palette; its signature material or object is optional "

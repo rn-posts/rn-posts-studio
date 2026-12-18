@@ -623,6 +623,7 @@ def _prompt(estilo, tema="", variante=None, seed=None):
     enriq = (_enriquecer(estilo, tema, seed) + " ") if seed is not None else ""  # v61
 
     cena_txt, luz_txt = e["cena"], e["luz"]
+    _sujeito_ini = ""
     if _PROMPTS_V71 and seed is not None and estilo in _ESTILOS_V71:  # v71
         try:
             import estilos_prompts_v71 as _v71
@@ -636,11 +637,15 @@ def _prompt(estilo, tema="", variante=None, seed=None):
                 print(f"[traducao_psi] ignorada: {_etr}")
             cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
+            if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o assunto psicologico vai primeiro
+                _sujeito_ini = (f"Photorealistic photograph of: {_tr['sujeito']}. "
+                                f"Emotional idea: {_tr['leitura']}. Light: {luz_txt}. ")
         except Exception as _ex:
             print(f"[v71] ignorado, usando prompt anterior: {_ex}")
             cena_txt, luz_txt = e["cena"], e["luz"]
 
     out = (
+        _sujeito_ini +
         "Photorealistic editorial photograph for AlvoreSer, a Brazilian psychology clinic "
         "whose identity is dawn, hope, emotional care, healing and transformation. "
         f"{contexto_tema}"
