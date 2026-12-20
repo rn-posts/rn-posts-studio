@@ -680,12 +680,13 @@ _GEMINI_IMAGE_EXTRA = (
     "gemini-3.1-flash-image-preview",
 )
 
-# v106: a mesma conta Cloudflare tem 3 geradores gratuitos e ativos; entram em rodizio
-# (so repete depois de passar por todos) para as imagens variarem sem trocar de servico.
+# v107: a cota gratis da Cloudflare e 10.000 neurons/dia COMPARTILHADOS por todos os modelos
+# da conta. O FLUX.1 schnell custa ~77 neurons por imagem (~130/dia); os Leonardo
+# phoenix/lucid-origin custam ~2.400 cada (~4/dia) e queimavam a cota do dia em poucas
+# geracoes. Por isso so o FLUX fica ligado. O rodizio ja suporta varios modelos: se a conta
+# um dia virar paga, basta reativar os Leonardo nesta tupla.
 _CLOUDFLARE_MODELOS = (
     "@cf/black-forest-labs/flux-1-schnell",
-    "@cf/leonardo/phoenix-1.0",
-    "@cf/leonardo/lucid-origin",
 )
 _cf_fila = []
 _cf_ultimo = None

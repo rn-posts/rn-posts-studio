@@ -506,9 +506,9 @@ PROMPT_LEGENDA = (
     "TAMANHO: 80-150 palavras.\n"
     "RETORNE APENAS A LEGENDA, SEM NADA MAIS."
 )
-# v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
-# os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
-GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "llama-4-scout"]
+# v107: os modelos llama-* (3.3-70b-versatile, 3.1-8b-instant, 4-scout) foram descontinuados na
+# Groq e respondiam 404; restam so os modelos ativos.
+GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 def _groq_legenda(tema, extra=""):
     if not GROQ_API_KEY: raise Exception("GROQ_API_KEY nao configurada")
