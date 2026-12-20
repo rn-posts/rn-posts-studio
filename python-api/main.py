@@ -3450,6 +3450,18 @@ def rota_preview_card():
     try:
         seed    = data.get("seed")
         card    = gerar_card_imagem(tema, legenda, url_img, pid, seed=seed)
+        # v104: orquestração dos 7 agentes — analisa e CORRIGE o card antes de entregar.
+        # Módulo aditivo: qualquer falha aqui é ignorada e o card sai exatamente como está (nunca 500).
+        _ag_rel = None
+        try:
+            import sys as _sys
+            import agentes_pensantes as _ag
+            card, _ag_rel = _ag.orquestrar(_sys.modules[__name__], card, tema=tema, legenda=legenda)
+            if _ag_rel and _ag_rel.get("legenda"):
+                legenda = _ag_rel["legenda"]
+        except Exception as _eag:
+            import traceback; traceback.print_exc()
+            print(f"[agentes] orquestracao ignorada: {_eag}")
         card_id = f"preview_{uuid.uuid4().hex[:10]}"
         buf     = io.BytesIO()
         card.save(buf, format="JPEG", quality=93)
@@ -3475,6 +3487,7 @@ def rota_preview_card():
             "legenda": legenda, "imagem_fundo": url_img}
     if erros_leg: resp["aviso_legenda"] = erros_leg
     if _qa_resp: resp.update(_qa_resp)  # v76
+    if _ag_rel: resp["agentes"] = _ag_rel  # v104: relatório dos 7 agentes
     return jsonify(resp)
 
 @app.route("/aprovar-card", methods=["POST"])

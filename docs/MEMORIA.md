@@ -1,5 +1,15 @@
 
 
+### 2026-12-20 — v104: os 7 agentes pensantes ATIVOS (analisam e corrigem)
+
+- **Pedido:** transformar os 7 papéis de `AGENTES.md` (que só guardavam dados) em agentes ativos, capazes de corrigir o card antes de entregá-lo.
+- **Alteração:** criado `python-api/agentes_pensantes.py` — orquestrador dos 7 agentes com laço de autocorreção. Roda logo depois de `gerar_card_imagem` em `rota_preview_card` e devolve o relatório em `resp["agentes"]`.
+- **Os 7 agentes:** Título e Hierarquia (IA, propõe correção), Portão de Qualidade (código, usa o avaliador real), Cenário e Foto (IA visão, só quando a foto não foi avaliada), Prompts e IA (código), Interface e Experiência (código), Verificador (código) e Guardião da Identidade (IA, pode vetar e reescrever a legenda). Só 2 usam IA de fato; os outros 5 são lógica sobre dados já medidos — economiza cota.
+- **Motor de IA em cascata (só camadas grátis):** texto `Groq -> Gemini -> OpenRouter`; visão `Gemini -> Groq -> OpenRouter`. Teto diário `AGENTES_MAX_CHAMADAS_DIA` (default 400) e chave liga/desliga `AGENTES_PENSANTES=0`.
+- **Correção aplicada:** a correção do agente de título é traduzida para os parâmetros reais do motor (`escala_fonte`, `palavras_estilo`) e re-renderizada com `qualidade_card.renderizar_titulo` (mesmo fundo, nova seed), reusando o portão de qualidade existente.
+- **Nunca 500:** todo o módulo é aditivo e embrulhado em try/except; qualquer falha é ignorada e o card sai exatamente como antes. Terceira camada (OpenRouter) é opcional — só ativa se `OPENROUTER_API_KEY` existir.
+- **Variáveis novas:** `OPENROUTER_API_KEY` (opcional) em `.env.example` e `render.env.example`.
+
 ### 2026-12-20 — Kintsugi renomeado para Emotion
 
 - **Pedido:** remover do prompt o trecho sobre laca dourada, brilho, objetos quebrados, texturas artesanais, luz de amanhecer e humanidade; substituir o nome exibido Kintsugi por Emotion.
