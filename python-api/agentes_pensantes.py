@@ -66,6 +66,23 @@ _LIMITE_DIA = int(os.getenv("AGENTES_MAX_CHAMADAS_DIA", "400") or "400")
 _ORC = {"dia": "", "n": 0}
 _ORC_LOCK = threading.Lock()
 
+# Teto de tempo da orquestração (protege o timeout do gunicorn/Render: o card é gerado antes, então
+# os agentes têm uma janela curta. Passou do teto, o que faltou é pulado e o card sai como está.)
+_ORCAMENTO_SEG = float(os.getenv("AGENTES_ORCAMENTO_SEG", "30") or "30")
+_TIMEOUT_TEXTO = {"groq": 25, "gemini": 20, "openrouter": 20}
+_TIMEOUT_VISAO = {"gemini": 25, "groq": 25, "openrouter": 20}
+
+
+def _timeout_restante(deadline, padrao):
+    """Timeout de UMA chamada: o menor entre o padrão do provedor e o tempo restante da orquestração.
+    Devolve None quando não há mais tempo (a chamada é pulada)."""
+    if deadline is None:
+        return float(padrao)
+    restante = deadline - time.time()
+    if restante < 4:
+        return None
+    return max(4.0, min(float(padrao), restante))
+
 
 def _orcamento_ok():
     """True se ainda há cota de agente hoje. Conta 1 chamada de IA quando permite."""
@@ -88,7 +105,7 @@ def orcamento_restante():
 
 
 # ───────────────────────────── motor de IA (cascata) ─────────────────────────────
-def _groq(system, user, img=None, modelos=None):
+def _groq(system, user, img=None, modelos=None, timeout=25):
     if not GROQ_API_KEY:
         raise RuntimeError("sem GROQ_API_KEY")
     ultimo = None
@@ -106,7 +123,7 @@ def _groq(system, user, img=None, modelos=None):
                 corpo["max_tokens"] = 1500
                 corpo["reasoning_effort"] = "low"
             r = requests.post(GROQ_URL, headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-                              json=corpo, timeout=30)
+                              json=corpo, timeout=timeout)
             r.raise_for_status()
             t = (r.json()["choices"][0]["message"].get("content") or "").strip()
             if not t:
@@ -117,7 +134,7 @@ def _groq(system, user, img=None, modelos=None):
     raise RuntimeError(f"groq: {ultimo}")
 
 
-def _gemini(system, user, img=None, modelos=None):
+def _gemini(system, user, img=None, modelos=None, timeout=20):
     if not GEMINI_API_KEY:
         raise RuntimeError("sem GEMINI_API_KEY")
     ultimo = None
@@ -129,7 +146,7 @@ def _gemini(system, user, img=None, modelos=None):
             url = GEMINI_URL.format(m=m, k=GEMINI_API_KEY)
             r = requests.post(url, json={"contents": [{"parts": partes}],
                                          "generationConfig": {"temperature": 0.35, "maxOutputTokens": 1024}},
-                              timeout=25)
+                              timeout=timeout)
             if r.status_code == 429:
                 raise RuntimeError(f"{m} 429")
             r.raise_for_status()
@@ -143,7 +160,7 @@ def _gemini(system, user, img=None, modelos=None):
     raise RuntimeError(f"gemini: {ultimo}")
 
 
-def _openrouter(system, user, img=None, modelos=None):
+def _openrouter(system, user, img=None, modelos=None, timeout=20):
     if not OPENROUTER_API_KEY:
         raise RuntimeError("sem OPENROUTER_API_KEY")
     ultimo = None
@@ -161,7 +178,7 @@ def _openrouter(system, user, img=None, modelos=None):
                               headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}",
                                        "HTTP-Referer": "https://rn-posts.onrender.com",
                                        "X-Title": "AlvoreSer Agentes"},
-                              json=corpo, timeout=35)
+                              json=corpo, timeout=timeout)
             r.raise_for_status()
             t = (r.json()["choices"][0]["message"].get("content") or "").strip()
             if not t:
@@ -172,15 +189,20 @@ def _openrouter(system, user, img=None, modelos=None):
     raise RuntimeError(f"openrouter: {ultimo}")
 
 
-def _texto(system, user):
-    """Pensa em texto com cascata Groq -> Gemini -> OpenRouter. Devolve (texto, fonte) ou (None, None)."""
+def _texto(system, user, deadline=None):
+    """Pensa em texto com cascata Groq -> Gemini -> OpenRouter. Devolve (texto, fonte) ou (None, None).
+    deadline: instante limite da orquestração (cada provedor recebe no máximo o tempo que resta)."""
     if not _orcamento_ok():
         print("[agentes] teto diario de chamadas atingido")
         return None, None
     erros = []
     for nome, fn in (("groq", _groq), ("gemini", _gemini), ("openrouter", _openrouter)):
+        t_out = _timeout_restante(deadline, _TIMEOUT_TEXTO[nome])
+        if t_out is None:
+            erros.append(f"{nome}=sem tempo")
+            continue
         try:
-            t, m = fn(system, user)
+            t, m = fn(system, user, timeout=t_out)
             return t, f"{nome}:{m}"
         except Exception as e:
             erros.append(f"{nome}={str(e)[:70]}")
@@ -188,15 +210,19 @@ def _texto(system, user):
     return None, None
 
 
-def _visao(system, user, img_b64):
+def _visao(system, user, img_b64, deadline=None):
     """Pensa em visão com cascata Gemini -> Groq -> OpenRouter. Devolve (texto, fonte) ou (None, None)."""
     if not _orcamento_ok():
         print("[agentes] teto diario de chamadas atingido")
         return None, None
     erros = []
     for nome, fn in (("gemini", _gemini), ("groq", _groq), ("openrouter", _openrouter)):
+        t_out = _timeout_restante(deadline, _TIMEOUT_VISAO[nome])
+        if t_out is None:
+            erros.append(f"{nome}=sem tempo")
+            continue
         try:
-            t, m = fn(system, user, img=img_b64, modelos=MODELOS_VISAO[nome])
+            t, m = fn(system, user, img=img_b64, modelos=MODELOS_VISAO[nome], timeout=t_out)
             return t, f"{nome}:{m}"
         except Exception as e:
             erros.append(f"{nome}={str(e)[:70]}")
@@ -250,7 +276,7 @@ _SYS_TITULO = (
 )
 
 
-def agente_titulo(M, tema, legenda, info, rel):
+def agente_titulo(M, tema, legenda, info, rel, deadline=None):
     """1. Título e Hierarquia (IA) — julga a mensagem e propõe correção. None se não deu para pensar."""
     palavras = []
     try:
@@ -264,7 +290,7 @@ def agente_titulo(M, tema, legenda, info, rel):
         f"PALAVRAS DISPONÍVEIS PARA DESTAQUE: {palavras[:40]}\n\n"
         "Se o título estiver bom, responda ok=true. Se precisar corrigir, explique em 'motivo' e proponha a correção."
     )
-    txt, fonte = _texto(_SYS_TITULO, user)
+    txt, fonte = _texto(_SYS_TITULO, user, deadline=deadline)
     d = _json(txt)
     if not isinstance(d, dict):
         return None
@@ -290,7 +316,7 @@ _SYS_CENARIO = (
 )
 
 
-def agente_cenario(M, base, tema, foto_rel):
+def agente_cenario(M, base, tema, foto_rel, deadline=None):
     """3. Cenário e Foto (IA visão) — roda só quando a foto NÃO foi avaliada (economiza cota)."""
     if foto_rel and foto_rel.get("ok") is not None:
         return {"ok": True, "motivo": "foto já avaliada pelo pipeline", "fonte": "pipeline"}
@@ -299,7 +325,7 @@ def agente_cenario(M, base, tema, foto_rel):
     b64 = _base_jpeg_b64(base)
     if not b64:
         return None
-    txt, fonte = _visao(_SYS_CENARIO, f"TEMA: {tema}. Avalie a foto/fundo deste card para o título.", b64)
+    txt, fonte = _visao(_SYS_CENARIO, f"TEMA: {tema}. Avalie a foto/fundo deste card para o título.", b64, deadline=deadline)
     d = _json(txt)
     if isinstance(d, dict):
         d["_fonte"] = fonte
@@ -317,7 +343,7 @@ _SYS_GUARDIAO = (
 )
 
 
-def agente_guardiao(tema, legenda, rel):
+def agente_guardiao(tema, legenda, rel, deadline=None):
     """7. Guardião da Identidade (IA) — revisa tom/marca da legenda final e pode vetar."""
     user = (
         f"TEMA: {tema}\n\n"
@@ -325,7 +351,7 @@ def agente_guardiao(tema, legenda, rel):
         f"MEDIÇÃO OBJETIVA DO CARD: nota={ (rel or {}).get('nota') } ok={ (rel or {}).get('ok') } "
         f"problemas={(rel or {}).get('problemas')}"
     )
-    txt, fonte = _texto(_SYS_GUARDIAO, user)
+    txt, fonte = _texto(_SYS_GUARDIAO, user, deadline=deadline)
     d = _json(txt)
     if isinstance(d, dict):
         d["_fonte"] = fonte
@@ -450,6 +476,8 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         rel   = getattr(card, "qa_relatorio", None) or {}
         frel  = foto_rel if foto_rel is not None else reg.get("foto_rel")
         nota_inicial = {"nota": rel.get("nota")}
+        t0 = time.time()
+        deadline = t0 + _ORCAMENTO_SEG
 
         # 2. Portão de Qualidade
         relatorio["agentes"]["portao"] = agente_portao(card, rel)
@@ -457,9 +485,9 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         # 1. Título e Hierarquia (IA) + correção/re-render
         correcoes = []
         for ciclo in range(max(1, max_ciclos)):
-            if base is None or info is None:
+            if base is None or info is None or time.time() >= deadline:
                 break
-            d_tit = agente_titulo(M, tema, legenda, info, rel)
+            d_tit = agente_titulo(M, tema, legenda, info, rel, deadline=deadline)
             if not d_tit:
                 break
             if d_tit.get("_fonte"):
@@ -468,7 +496,7 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
             if d_tit.get("ok"):
                 break
             kw_novo = _kw_corrigido(M, kw, d_tit.get("correcao"), info)
-            if not kw_novo:
+            if not kw_novo or time.time() >= deadline:
                 break
             novo_seed = (int(seed) + (ciclo + 1) * 7919) % 999983
             try:
@@ -490,7 +518,7 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
 
         # 3. Cenário e Foto (IA visão) — só quando a foto não foi avaliada
         try:
-            d_cen = agente_cenario(M, base, tema, frel)
+            d_cen = agente_cenario(M, base, tema, frel, deadline=deadline) if time.time() < deadline else None
             if d_cen:
                 relatorio["agentes"]["cenario"] = {
                     "ok": d_cen.get("ok"), "tem_pessoa": d_cen.get("tem_pessoa"),
@@ -505,7 +533,7 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         # 7. Guardião da Identidade (IA) — pode vetar e pedir reescrita da legenda
         legenda_final = legenda
         try:
-            d_gua = agente_guardiao(tema, legenda, rel)
+            d_gua = agente_guardiao(tema, legenda, rel, deadline=deadline) if time.time() < deadline else None
             if d_gua:
                 relatorio["agentes"]["guardiao"] = {"ok": d_gua.get("ok"), "motivo": d_gua.get("motivo"),
                                                     "reescrever": d_gua.get("reescrever")}

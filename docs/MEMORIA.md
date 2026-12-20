@@ -9,6 +9,8 @@
 - **Correção aplicada:** a correção do agente de título é traduzida para os parâmetros reais do motor (`escala_fonte`, `palavras_estilo`) e re-renderizada com `qualidade_card.renderizar_titulo` (mesmo fundo, nova seed), reusando o portão de qualidade existente.
 - **Nunca 500:** todo o módulo é aditivo e embrulhado em try/except; qualquer falha é ignorada e o card sai exatamente como antes. Terceira camada (OpenRouter) é opcional — só ativa se `OPENROUTER_API_KEY` existir.
 - **Variáveis novas:** `OPENROUTER_API_KEY` (opcional) em `.env.example` e `render.env.example`.
+- **Correção pós-deploy:** os agentes não rodavam porque o app usa a rota `/preview-card-estilo` (em `estilos_card.py`), e não `/preview-card`. A orquestração foi ligada nos três pontos reais: `/preview-card` (main.py), `/preview-card-estilo` e o caminho "Com Ronilson" (`_responder_com_ronilson`), sempre ANTES de salvar o card.
+- **Teto de tempo:** `AGENTES_ORCAMENTO_SEG` (padrão 30s) limita a orquestração porque o card já é gerado antes e o gunicorn derruba o worker no timeout. Cada chamada de IA recebe no máximo o tempo restante; passou do teto, o que faltou é pulado e o card sai como está.
 
 ### 2026-12-20 — Kintsugi renomeado para Emotion
 

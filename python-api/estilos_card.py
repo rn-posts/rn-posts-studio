@@ -2935,6 +2935,16 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
         except Exception as _eqa:
             print(f"[qa] portao de qualidade indisponivel: {_eqa}")
             card, _ = M.desenhar_titulo(img, tema, seed, max_px_pessoa=max_px, escala_pessoa=escala, **_kw)
+        # v104: os 7 agentes analisam e CORRIGEM o card ANTES de salvar (aditivo; qualquer falha é ignorada).
+        _ag_rel = None
+        try:
+            import agentes_pensantes as _ag
+            card, _ag_rel = _ag.orquestrar(M, card, tema=tema, legenda=legenda, foto_rel=foto_rel)
+            if _ag_rel and _ag_rel.get("legenda"):
+                legenda = _ag_rel["legenda"]
+        except Exception as _eag:
+            traceback.print_exc()
+            print(f"[agentes] orquestracao ignorada: {_eag}")
         card_id = f"preview_{uuid.uuid4().hex[:10]}"
         saida = io.BytesIO()
         card.save(saida, format="JPEG", quality=93)
@@ -2964,6 +2974,8 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
     }
     if _qa_resp:  # v76
         resp.update(_qa_resp)
+    if _ag_rel:  # v104: relatório dos 7 agentes
+        resp["agentes"] = _ag_rel
     if erros_leg:
         resp["aviso_legenda"] = erros_leg
     if aviso:
@@ -3060,6 +3072,17 @@ def rota_preview_card_estilo():
         if card is None:
             card = M.gerar_card_imagem(tema, legenda, url_tmp, tmp_pid, seed=seed, foto_rel=foto_rel)
 
+        # v104: os 7 agentes analisam e CORRIGEM o card ANTES de salvar (aditivo; qualquer falha é ignorada).
+        _ag_rel = None
+        try:
+            import agentes_pensantes as _ag
+            card, _ag_rel = _ag.orquestrar(M, card, tema=tema, legenda=legenda, foto_rel=foto_rel)
+            if _ag_rel and _ag_rel.get("legenda"):
+                legenda = _ag_rel["legenda"]
+        except Exception as _eag:
+            traceback.print_exc()
+            print(f"[agentes] orquestracao ignorada: {_eag}")
+
         card_id = f"preview_{uuid.uuid4().hex[:10]}"
         saida = io.BytesIO()
         card.save(saida, format="JPEG", quality=93)
@@ -3112,6 +3135,8 @@ def rota_preview_card_estilo():
         resp["variante"] = _ETAPA["variante"]
     if _qa_resp:  # v76
         resp.update(_qa_resp)
+    if _ag_rel:  # v104: relatório dos 7 agentes
+        resp["agentes"] = _ag_rel
     if aviso:
         resp["aviso_estilo"] = aviso
     return jsonify(resp)
