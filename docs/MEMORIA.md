@@ -160,3 +160,15 @@ Use este modelo ao finalizar cada tarefa:
 - Confirmar se o último deploy está `Live` ou `Failed` no provedor.
 - Gerar novamente o mesmo título de comparação: `Até não aguentar mais / NÃO É UM BOM LIMITE`.
 - Adicionar ou confirmar diagnóstico de versão, escala, altura, correções, chamadas de IA e motivos de falha.
+
+
+### 2026-12-20 — estilos convertidos em linguagem psicológica e emocional
+
+- **Pedido:** retirar dos prompts a dependência de descrições literais e materiais dos estilos Macro, Museu, Broto, Raízes, Pedra, Hora azul, Sombra e luz, Abrigo de luz, Fio e tecido, Espelho, Papel, Mosaico, Refúgio, Caminho, Aquarela, Ondas, Labirinto, Tempo, Mesa, Conexões e Limite.
+- **Alteração feita:** adicionada a camada `Emotion(...)` v100 em `python-api/estilos_prompts_v71.py`, aplicada após o carregamento dos catálogos v72/v99. Os conceitos agora priorizam atenção, dignidade, recomeço, pertencimento, aterramento, travessia, ambivalência, acolhimento, vínculo, autoimagem, elaboração, integração, segurança, continuidade, indizível, repercussão, desorientação, paciência, pertencimento relacional, conexão e limite.
+- **Interface:** as descrições de `src/components/PostEditor.jsx` foram reescritas para comunicar estados emocionais e preservam os IDs técnicos (`macro`, `museum`, `sprout`, `roots`, `stone`, `bluehour`, `shadow`, `lamp`, `thread`, `mirror`, `paper`, `mosaic`, `shelter`, `path`, `watercolor`, `ripple`, `maze`, `time`, `table`, `network`, `boundary`).
+- **Identidade preservada:** paleta, seleção, famílias visuais e metáforas continuam disponíveis como veículos de imagem; a mudança remove a obrigação de tratar o objeto ou material como o significado principal.
+- **Teste executado e resultado:** leitura estrutural dos arquivos e conferência dos 21 IDs concluídas; não foi possível executar compilação Python local porque o launcher Python não está disponível neste ambiente.
+- **Evidência ainda pendente:** publicar a rodada completa e gerar cards reais no Render, especialmente no fluxo Com Ronilson, para confirmar que os cenários não reintroduzem literalidade excessiva, objetos grandes ou integração artificial.
+- **O que não repetir:** editar somente a descrição do frontend; a camada backend deve manter o conceito emocional no montador de prompts. Não alterar IDs técnicos sem necessidade.
+- **Identidade preservada?** Sim — os nomes exibidos e a linguagem foram refinados, mas a paleta, a lógica de estilos, as metáforas e a compatibilidade das chamadas foram mantidas.

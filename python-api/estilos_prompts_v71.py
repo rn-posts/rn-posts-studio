@@ -1,4 +1,4 @@
-"""
+﻿"""
 python-api/estilos_prompts_v71.py  —  v71  —  Prompts extensos e ALTERNADOS para os 7 estilos poéticos
 
 Estilos: gold (Kintsugi), smoke (Fumaça), portal (Portal), ice (Gelo), floating (Flutuante),
@@ -811,3 +811,31 @@ try:
     ESTILOS_V71.update(_NOVOS_V73)
 except Exception as _e:
     print(f"[v73] extras nao carregados em v71: {_e}")
+
+# v100: conceitos psicológicos e emocionais preservam os IDs técnicos e as famílias visuais.
+_CONCEITOS_EMOCIONAIS_V100 = {
+    "macro": "Emotion(Atencao): noticing the small inner signal that is easy to overlook; visual intimacy, care and presence, never a literal object catalogue.",
+    "museum": "Emotion(Dignidade): treating an experience as worthy of being seen without judgment; quiet self-worth, memory and respectful distance, never a literal gallery exercise.",
+    "sprout": "Emotion(Recomeço): fragile hope returning after a difficult period; persistence, vulnerability and the first permission to grow again.",
+    "roots": "Emotion(Pertencimento): inherited stories, attachment and the invisible support that helps someone remain standing; origin without imprisonment, depth without heaviness.",
+    "stone": "Emotion(Aterramento): the body finding steadiness while anxiety rises; reliable presence, pause and safety, with weight transformed into calm.",
+    "bluehour": "Emotion(Travessia): the intimate interval between a hard night and the first sign of relief; waiting, grief and hope arriving slowly.",
+    "shadow": "Emotion(Ambivalência): making room for what is seen and what remains hidden; self-knowledge without condemnation, complexity held with gentleness.",
+    "lamp": "Emotion(Acolhimento): a small, faithful presence that stays through grief and loneliness; comfort without spectacle, warmth without demand.",
+    "thread": "Emotion(Vínculo): patterns of attachment becoming visible, loosening and being reorganized; connection, anxiety and repair without romanticizing entanglement.",
+    "mirror": "Emotion(Autoimagem): the distance between how someone sees themselves, how they imagine being seen and who they are becoming; identity with honesty and compassion.",
+    "paper": "Emotion(Elaboração): feelings moving from silence into a form that can be held, revised and begun again; expression before explanation, no literal message required.",
+    "mosaic": "Emotion(Integração): different parts of a self finding a livable whole; belonging to oneself, including gaps, contradiction and change without needing perfection.",
+    "shelter": "Emotion(Segurança): an inner permission to rest, be protected and care for the vulnerable parts; refuge as regulation, not escape from life.",
+    "path": "Emotion(Continuidade): therapy as movement in small possible steps; perseverance, orientation and trust in a process that does not need to be rushed.",
+    "watercolor": "Emotion(Indizível): sensations that have not yet become words; emotional ambiguity, release and gentle transformation without figurative explanation.",
+    "ripple": "Emotion(Repercussão): a small event spreading through memory and the body before intensity settles; impact, resonance and gradual regulation.",
+    "maze": "Emotion(Desorientação): the experience of not knowing which decision to take while preserving the possibility of orientation; confusion held without entrapment.",
+    "time": "Emotion(Paciência): grief, healing and care unfolding at their own rhythm; accepting gradual change instead of demanding immediate resolution.",
+    "table": "Emotion(Pertencimento): the question of who is welcomed, what can be shared and what remains unsaid; presence, reciprocity and relational safety.",
+    "network": "Emotion(Conexão): thoughts, memories and relationships influencing one another; attention that branches, support that circulates and links that remain human.",
+    "boundary": "Emotion(Limite): a caring line between self and other; the right to say no, preserve energy and remain open without abandoning self-respect."
+}
+for _estilo_emocional, _conceito_emocional in _CONCEITOS_EMOCIONAIS_V100.items():
+    if _estilo_emocional in ESTILOS_V71:
+        ESTILOS_V71[_estilo_emocional]["conceito"] = _conceito_emocional
