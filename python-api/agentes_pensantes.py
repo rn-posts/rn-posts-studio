@@ -495,10 +495,15 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
             relatorio["agentes"]["titulo"] = {"ok": d_tit.get("ok"), "motivo": d_tit.get("motivo")}
             if d_tit.get("ok"):
                 break
+            if rel.get("ok"):
+                # o portão objetivo já aprovou este card: re-renderizar seria gasto e risco de regressão
+                correcoes.append("re-render evitado: portão já aprovou o card")
+                break
             kw_novo = _kw_corrigido(M, kw, d_tit.get("correcao"), info)
             if not kw_novo or time.time() >= deadline:
                 break
             novo_seed = (int(seed) + (ciclo + 1) * 7919) % 999983
+            nota_antes = rel.get("nota")
             try:
                 card2 = _re_renderizar(M, base, tema, novo_seed, kw_novo, frel)
             except Exception as e:
@@ -506,12 +511,18 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
                 break
             if card2 is None:
                 break
+            rel2 = getattr(card2, "qa_relatorio", None) or {}
+            nota_depois = rel2.get("nota")
+            if nota_antes is not None and nota_depois is not None and nota_depois < nota_antes:
+                # v104: o re-render saiu pior do que o card que já tínhamos — mantém o melhor
+                correcoes.append(f"título recomposto descartado: nota {nota_antes} -> {nota_depois}")
+                break
             card = card2
             reg  = getattr(card, "qa_registro", None) or {}
             kw   = reg.get("kw") or kw
             seed = reg.get("seed", novo_seed)
             info = reg.get("info", info)
-            rel  = getattr(card, "qa_relatorio", None) or rel
+            rel  = rel2 or rel
             correcoes.append("título recomposto: " + str(d_tit.get("motivo") or "ajuste de destaque")[:140])
             if rel.get("ok"):
                 break

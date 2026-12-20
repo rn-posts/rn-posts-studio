@@ -11,6 +11,7 @@
 - **Variáveis novas:** `OPENROUTER_API_KEY` (opcional) em `.env.example` e `render.env.example`.
 - **Correção pós-deploy:** os agentes não rodavam porque o app usa a rota `/preview-card-estilo` (em `estilos_card.py`), e não `/preview-card`. A orquestração foi ligada nos três pontos reais: `/preview-card` (main.py), `/preview-card-estilo` e o caminho "Com Ronilson" (`_responder_com_ronilson`), sempre ANTES de salvar o card.
 - **Teto de tempo:** `AGENTES_ORCAMENTO_SEG` (padrão 30s) limita a orquestração porque o card já é gerado antes e o gunicorn derruba o worker no timeout. Cada chamada de IA recebe no máximo o tempo restante; passou do teto, o que faltou é pulado e o card sai como está.
+- **Anti-regressão do título:** o agente de título só manda re-renderizar quando o **portão objetivo reprovou** o card (card aprovado não é tocado). E o card re-renderizado só substitui o atual se a **nota não cair** — se piorar, o anterior é mantido e fica registrado (`título recomposto descartado: nota X -> Y`).
 
 ### 2026-12-20 — Kintsugi renomeado para Emotion
 
