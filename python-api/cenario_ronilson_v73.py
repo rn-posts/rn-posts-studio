@@ -15,16 +15,16 @@ import numpy as np
 AMBIENTES = {
     # ── os 7 poéticos já existentes ──
     "gold": (
-        "a sunlit stone courtyard wall on the left with a long crack repaired in glowing gold leaf running down the plaster, potted sage plants at its foot, flagstone ground",
-        "an old wooden workshop door and frame on the left with deep cracks filled with gold, a worn stone doorstep, soft morning light",
-        "a quiet ceramics studio: wall shelves on the left holding handmade mended bowls and vases in teal and navy with gold seams, a wooden floor, warm window light",
-        "a garden path beside a low old clay wall whose cracked tiles are mended with gold lines, ferns at its base, gravel ground",
-        "a mature tree in a quiet park with a split trunk partly filled with gold, soft backlight, packed earth path",
-        "a weathered concrete wall and step in an urban courtyard with fissures filled with gold, moss and a small plant, paved ground",
+        "a quiet contemplative courtyard with soft navy and sage planes, open negative space on the right, warm dawn light entering from the left, no cracks, no repair imagery",
+        "a calm interior with layered shadows, a clear wall and a gentle warm opening on the left, deep navy and petroleum atmosphere, no symbolic object, no broken surface",
+        "a spacious studio-like room with subtle signs of time and care, soft solar-orange light touching one restrained area, human scale, no bowls, no vases, no visible cracks",
+        "a quiet garden edge with organic shapes receding into soft focus, one warm area suggesting emotional integration, sage and petroleum palette, no broken objects",
+        "a contemplative architectural passage with a calm transition from shadow to warm light, balanced empty space for the portrait, no repair metaphor, no decorative seams",
+        "a grounded courtyard with worn but whole surfaces, gentle morning illumination and an open right side, emotional depth through atmosphere only, no literal material symbol",
     ),
     "smoke": (
         "a misty garden path at sunrise, low mist rolling over the grass at left, clear air above, tall trees, a dirt path in the foreground",
-        "a stone porch at dawn with a thin ribbon of incense smoke rising from a small burner on a ledge at left, wooden floor",
+        "a stone porch at dawn with soft mist drifting low on the left, clear air above, wooden floor",
         "a wooden deck at dawn with mist drifting between potted plants on the left and a sheer curtain moving gently",
         "a long hallway with sheer curtains billowing softly along the left wall, light from the window, wooden floor",
         "a forest edge with shafts of warm light through slowly drifting fog, a mossy earth path",
@@ -56,7 +56,7 @@ AMBIENTES = {
     ),
     "museum": (
         "a minimalist art gallery with a pale polished concrete floor and a deep navy wall holding one large empty gilded frame at eye height on the left, soft spotlight",
-        "a gallery room with a low stone plinth on the left holding a mended ceramic bowl, a soft sage wall, wooden floor",
+        "a gallery room with a low stone plinth on the left holding a simple handmade bowl, a soft sage wall, wooden floor",
         "a quiet museum hall where a skylight casts a window-shaped patch of light on the wall and floor",
         "a gallery wall with large soft abstract teal paintings on the left and a polished floor, nothing else",
     ),

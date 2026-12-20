@@ -12,7 +12,7 @@ ESTILOS VISUAIS:
               objeto ou personagem, iluminação de estúdio cuidadosamente posicionada, fundo elegante e discreto,
               profundidade visual, detalhes nítidos, aparência profissional, estética de campanha publicitária,
               realismo elevado, acabamento premium, composição visual equilibrada.
-  * Kintsugi, Fumaça, Portal, Gelo, Flutuante, Macro, Museu: metáforas poéticas com a paleta da clínica.
+  * Emotion, Bruma, Limiar, Degelo, Suspensão, Atenção, Dignidade: metáforas poéticas com a paleta da clínica.
 """
 import base64
 import io
@@ -71,7 +71,7 @@ ESTILOS = {
     "gold": {
         "tipo": "cena",
         "rotulo": "Emotion",
-        "luz": "soft dawn side-light with warm solar-orange glints on the gold",
+        "luz": "soft dawn side-light with a warm solar-orange glow",
         "cena": (
             "Emotion prompt: a symbolic, sensitive and non-literal visual language about trauma, grief, restarting, "
             "acceptance and emotional transformation"
@@ -82,7 +82,7 @@ ESTILOS = {
         "rotulo": "Bruma",
         "luz": "low warm solar-orange dawn glow backlighting the mist",
         "cena": (
-            "slow ribbons of soft mist and smoke dissolving upward into clear air, "
+            "slow ribbons of soft mist dissolving upward into clear air, "
             "deep navy and petroleum teal atmosphere, weightless, calm, tension dissipating"
         ),
     },
@@ -117,7 +117,7 @@ ESTILOS = {
     },
     "macro": {
         "tipo": "cena",
-        "rotulo": "Macro",
+        "rotulo": "Atenção",
         "luz": "a single point of solar-orange light in creamy bokeh",
         "cena": (
             "extreme macro close-up of a dewdrop resting on a sage-green leaf vein, razor-thin "
@@ -126,11 +126,11 @@ ESTILOS = {
     },
     "museum": {
         "tipo": "cena",
-        "rotulo": "Museu",
+        "rotulo": "Dignidade",
         "luz": "a single soft museum spotlight from above",
         "cena": (
             "one small symbolic object displayed like a work of art in a minimal elegant "
-            "gallery: a mended ceramic piece on a low plinth, deep navy wall with a subtle "
+            "gallery: a simple ceramic piece on a low plinth, deep navy wall with a subtle "
             "petroleum gradient, silent, refined, premium"
         ),
     },
@@ -270,20 +270,20 @@ _VAR = {
             "a wide-mouthed pitcher in cream and teal", "a lidded jar with a deep teal glaze",
         ),
         "extra": (
-            "fine hairline gold seams", "bold branching gold seams like rivers", "a single dramatic crack filled with gold",
-            "scattered fragments joined by luminous gold",
+            "a soft tonal shift where the surface was touched by time", "a faint warm patina over the matte surface",
+            "gentle seams of light across the material", "small natural irregularities and quiet marks of time",
         ),
         "onde": ("on dark slate", "on aged oak wood", "on rough linen cloth", "on pale stone", "on a dark walnut table",
                  "on a sage-green ceramic tile"),
         "comp": ("close-up on the seam with shallow depth of field", "three-quarter view at eye level",
                  "low angle with generous negative space", "soft top-down angle", "wide framing with the object small"),
         "luz": ("soft dawn side-light from the left", "warm window light with gentle shadow",
-                "backlit rim light with a glowing edge", "diffused overcast light with warm glints on the gold"),
+                "backlit rim light with a glowing edge", "diffused overcast light with a warm glow on the surfaces"),
         "detalhe": ("a sprig of sage leaves nearby", "a folded neutral cloth", "a tiny wildflower", "a few fallen petals",
                     "nothing else, minimal"),
     },
     "smoke": {
-        "sujeito": ("slow vertical ribbons of mist rising", "a gentle spiral of smoke unwinding",
+        "sujeito": ("slow vertical ribbons of mist rising", "a gentle spiral of fine vapor unwinding",
                     "a soft curtain of mist drifting sideways", "thin wisps threading through a beam of light",
                     "low rolling mist at floor level with clear air above", "wisps curling around a window frame"),
         "luz": ("backlit by a warm solar-orange dawn glow", "side-lit teal light with an orange edge",
@@ -335,10 +335,10 @@ _VAR = {
                  "from a low angle, backlit"),
     },
     "museum": {
-        "sujeito": ("a mended ceramic bowl on a low plinth", "a small sprouting plant in an old cup on a plinth",
+        "sujeito": ("a simple handmade bowl on a low plinth", "a small sprouting plant in an old cup on a plinth",
                     "an empty gilded frame hanging alone under a spotlight",
                     "a simple wooden chair displayed like art under a spotlight", "a stack of smooth stones on a plinth",
-                    "a gold-seamed vase on a plinth", "an open empty notebook on a lectern"),
+                    "a simple vase on a plinth", "an open empty notebook on a lectern"),
         "parede": ("a deep navy wall", "a petroleum teal wall", "a soft sage wall with a warm spotlight",
                    "a warm off-white wall with a dark floor"),
         "luz": ("a single soft spotlight from above", "a skylight beam", "a side track light grazing the wall texture"),
@@ -521,12 +521,12 @@ def _enriquecer(estilo, tema, seed, sem_pessoas=False):
         elif estilo in _VAR:
             v = _VAR[estilo]
             if estilo == "gold":
-                partes.append(f"Emotion(Kintsugi) symbolic composition: {esc(v['sujeito'])}; integrate the emotional "
+                partes.append(f"Emotion symbolic composition: {esc(v['sujeito'])}; integrate the emotional "
                               f"meaning through {esc(v['extra'])}, material texture, light and atmosphere, not through "
-                              f"a literal broken object or a predictable crack. {esc(v['onde'])}; {esc(v['comp'])}; "
-                              f"{esc(v['luz'])}; {esc(v['detalhe'])}. The gold lacquer must appear real, subtly "
-                              f"shimmering, irregular and organic, and may follow the theme's memory, grief, acceptance "
-                              f"or transformation rather than an object fracture.")
+                              f"a literal object. {esc(v['onde'])}; {esc(v['comp'])}; "
+                              f"{esc(v['luz'])}; {esc(v['detalhe'])}. Keep it sensitive, non-literal and symbolic, "
+                              f"following the theme's memory, grief, acceptance or transformation rather than a "
+                              f"predictable scene.")
             elif estilo == "smoke":
                 partes.append(f"Specific scene (this takes priority over the generic description): {esc(v['sujeito'])} "
                               f"{esc(v['onde'])}; {esc(v['luz'])}; {esc(v['comp'])}.")
@@ -1119,7 +1119,7 @@ def _carregar_recorte_ronilson():
 
 
 # ── Cenário (sem pessoas) conforme tema + paleta + estilo ─────────────────────
-# v89: escala real dos objetos no cenario-fundo (o modelo desenhava a tigela do Kintsugi maior que o tronco dele)
+# v89: escala real dos objetos no cenario-fundo (o modelo desenhava o objeto maior que o tronco dele)
 _ESCALA_REAL_V89 = (
     " FINAL SCALE OVERRIDE FOR EVERY OBJECT (must obey, including plants, pillows, cushions, vases and decorative props): "
     "use physically plausible real-world scale next to a 1.75 m adult in the right-hand foreground. A bowl is about 20 cm wide, "

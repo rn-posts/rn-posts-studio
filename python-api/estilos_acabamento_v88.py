@@ -12,21 +12,21 @@ nunca substitui nada:
   • estilos_card (fim do catálogo) -> ESTILOS[k]["cena"] + acabamento (caminho do Com Ronilson e do fallback)
 Cinematic e Showcase não estão aqui: já têm o seu. Para desligar um estilo, apague a chave dele. ACABAMENTO_V88 = {} desliga tudo.
 
-Estilos: gold (Kintsugi), smoke (Fumaça), portal (Portal), ice (Gelo), floating (Flutuante), macro (Macro), museum (Museu),
-sprout (Broto), roots (Raízes), stone (Pedra), bluehour (Hora azul), shadow (Sombra e luz), lamp (Abrigo de luz),
-thread (Fio e tecido), mirror (Espelho), paper (Papel), mosaic (Mosaico), shelter (Refúgio), path (Caminho),
-watercolor (Aquarela).
+Estilos: gold (Emotion), smoke (Bruma), portal (Limiar), ice (Degelo), floating (Suspensão), macro (Atenção), museum (Dignidade),
+sprout (Recomeço), roots (Pertencimento), stone (Aterramento), bluehour (Travessia), shadow (Ambivalência), lamp (Acolhimento),
+thread (Vínculo), mirror (Autoimagem), paper (Elaboração), mosaic (Integração), shelter (Segurança), path (Continuidade),
+watercolor (Indizível).
 """
 
 ACABAMENTO_V88 = {
-    # ── Kintsugi: fine art, ouro de verdade, cerâmica de verdade
+    # ── Emotion: fine art, matéria sensível e não literal
     "gold": (
-        "sophisticated fine-art still life photography, 100mm macro-capable lens, razor-thin depth of field with the gold "
-        "seams tack-sharp, realistic metallic lacquer sheen with tiny natural irregularities, authentic matte ceramic glaze "
-        "texture, elegant muted tones, soft shadows, balanced contrast, premium museum-catalogue finish, high definition, "
+        "sophisticated fine-art still life photography, 100mm macro-capable lens, razor-thin depth of field with the focal "
+        "plane tack-sharp, authentic tactile matter with tiny natural irregularities and a worn patina, subtle warm accents, "
+        "elegant muted tones, soft shadows, balanced contrast, premium museum-catalogue finish, high definition, "
         "authentic photographic realism, without artificial appearance"
     ),
-    # ── Fumaça: fluido convincente, borda translúcida
+    # ── Bruma: fluido convincente, borda translúcida
     "smoke": (
         "sophisticated atmospheric photography, 85mm lens with soft depth of field, convincing fluid dynamics with delicate "
         "translucent edges frozen by a fast exposure, realistic soft light scattering through the vapor, elegant tones, soft "
@@ -167,7 +167,7 @@ def acabamento(estilo):
 # ultrafino, o que faz o modelo desenhar o objeto em close e gigante (tigela maior que o tronco). Aqui só entram material,
 # textura e luz do estilo, mais perspectiva natural e ESCALA REAL; nada de macro.
 MATERIAL_RONILSON_V89 = {
-    "gold": "realistic metallic lacquer sheen on the gold seams with tiny natural irregularities, authentic matte ceramic glaze texture",
+    "gold": "authentic tactile surface with tiny natural irregularities and a worn patina under soft warm light",
     "smoke": "convincing fluid mist with delicate translucent edges and soft realistic light scattering",
     "portal": "realistic wood grain, plaster and stone texture, believable soft light entering the opening",
     "ice": "crisp realistic ice and condensation detail with believable transparency and refraction",

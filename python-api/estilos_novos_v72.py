@@ -12,7 +12,7 @@ Todos: sem pessoas, sem texto legível, paleta marinho/petróleo/sálvia/branco-
 ESTILOS_NOVOS = {
     # ───────────────────────── BROTO ─────────────────────────
     "sprout": {
-        "rotulo": "Broto",
+        "rotulo": "Recomeço",
         "v71": {
             "conceito": (
                 "a photograph about life starting again in unexpected places: a tender new shoot, bud or seedling "
@@ -36,7 +36,7 @@ ESTILOS_NOVOS = {
                     "a young seedling growing in a chipped ceramic teacup on a sill",
                     "a sprout rising from soil inside an old open book with blank pages",
                     "a little plant starting in a small glass jar of soil with its roots visible",
-                    "a green shoot growing from a mended cracked bowl",
+                    "a green shoot growing from an old ceramic bowl",
                 )},
                 "semente_e_terra": {"g": "recomeco novo_dia visto autoestima", "s": (
                     "a seed splitting open in dark warm soil, the first white root and a pale shoot",
@@ -62,7 +62,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── RAÍZES ─────────────────────────
     "roots": {
-        "rotulo": "Raízes",
+        "rotulo": "Pertencimento",
         "v71": {
             "conceito": (
                 "a photograph about origin, belonging, family history and what holds us up: roots, trunks and rings "
@@ -84,7 +84,7 @@ ESTILOS_NOVOS = {
                 )},
                 "aneis_de_tronco": {"g": "visto tristeza recomeco autoestima", "s": (
                     "the cut face of a trunk with its growth rings, one ring glowing warm gold",
-                    "a slice of tree trunk with a hairline crack mended by a gold line",
+                    "a slice of tree trunk with rich growth rings in warm morning light",
                     "stacked log ends in warm morning light, rings like a map of years",
                 )},
                 "arvore_em_contraluz": {"g": "novo_dia vazio recomeco autoestima", "s": (
@@ -109,7 +109,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── PEDRA ─────────────────────────
     "stone": {
-        "rotulo": "Pedra",
+        "rotulo": "Aterramento",
         "v71": {
             "conceito": (
                 "a photograph about grounding, stability and anchoring when anxiety or panic rises: stones, sand and "
@@ -155,7 +155,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── HORA AZUL ─────────────────────────
     "bluehour": {
-        "rotulo": "Hora azul",
+        "rotulo": "Travessia",
         "v71": {
             "conceito": (
                 "a photograph of the blue hour turning into dawn, the heart of the clinic identity: the long night "
@@ -202,7 +202,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── SOMBRA E LUZ ─────────────────────────
     "shadow": {
-        "rotulo": "Sombra e luz",
+        "rotulo": "Ambivalência",
         "v71": {
             "conceito": (
                 "a photograph where light and shadow are the artwork, about self-knowledge, ambivalence and the parts "
@@ -254,7 +254,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── ABRIGO DE LUZ ─────────────────────────
     "lamp": {
-        "rotulo": "Abrigo de luz",
+        "rotulo": "Acolhimento",
         "v71": {
             "conceito": (
                 "a photograph of a small, warm light holding the dark at bay, about comfort, grief and quiet company: "
@@ -300,7 +300,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── FIO E TECIDO ─────────────────────────
     "thread": {
-        "rotulo": "Fio e tecido",
+        "rotulo": "Vínculo",
         "v71": {
             "conceito": (
                 "a photograph about knots loosening, bonds and weaving a life: thread, yarn, cloth and the craft of "
@@ -345,7 +345,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── ESPELHO ─────────────────────────
     "mirror": {
-        "rotulo": "Espelho",
+        "rotulo": "Autoimagem",
         "v71": {
             "conceito": (
                 "a photograph about self-image, being seen and identity: mirrors and polished or reflective surfaces "
@@ -390,7 +390,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── PAPEL E ESCRITA ─────────────────────────
     "paper": {
-        "rotulo": "Papel",
+        "rotulo": "Elaboração",
         "v71": {
             "conceito": (
                 "a photograph about processing, expression and therapeutic writing: paper, notebooks and the tools of "
@@ -412,7 +412,7 @@ ESTILOS_NOVOS = {
                 "papel_alisado": {"g": "tensao recomeco autoestima tristeza", "s": (
                     "a crumpled sheet of paper slowly smoothing open, creases catching light",
                     "paper unfolding like a flower, creases still visible",
-                    "a flattened sheet with a mended fold line traced in gold",
+                    "a flattened sheet with a soft fold line catching the light",
                 )},
                 "dobraduras": {"g": "recomeco novo_dia vinculo tensao", "s": (
                     "an origami crane resting on a dark wooden table, light on its folds",
@@ -437,7 +437,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── MOSAICO ─────────────────────────
     "mosaic": {
-        "rotulo": "Mosaico",
+        "rotulo": "Integração",
         "v71": {
             "conceito": (
                 "a photograph about integration: parts of oneself rearranging into a whole. Fragments, tiles, "
@@ -480,7 +480,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── REFÚGIO ─────────────────────────
     "shelter": {
-        "rotulo": "Refúgio",
+        "rotulo": "Segurança",
         "v71": {
             "conceito": (
                 "a photograph about safety, childhood, rest and self-care: a small, cozy place made for being safe, "
@@ -524,7 +524,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── CAMINHO ─────────────────────────
     "path": {
-        "rotulo": "Caminho",
+        "rotulo": "Continuidade",
         "v71": {
             "conceito": (
                 "a photograph about the therapeutic process as a journey, step by step: a path, stairs or stepping "
@@ -569,7 +569,7 @@ ESTILOS_NOVOS = {
     },
     # ───────────────────────── AQUARELA ─────────────────────────
     "watercolor": {
-        "rotulo": "Aquarela",
+        "rotulo": "Indizível",
         "v71": {
             "conceito": (
                 "an abstract fluid art photograph about emotions that have no name yet: washes, blooms and flows of "
@@ -594,7 +594,7 @@ ESTILOS_NOVOS = {
                     "droplets of sage and gold pigment bleeding outward on wet paper into small rounded blooms",
                 )},
                 "ouro_e_aquarela": {"g": "recomeco tristeza autoestima vinculo", "s": (
-                    "teal and navy washes crossed by thin lines of gold leaf like mended cracks",
+                    "teal and navy washes crossed by thin lines of warm gold pigment",
                     "a wash of sage with flecks of gold pigment catching the light",
                 )},
                 "marmorizacao": {"g": "tensao vazio visto autoestima", "s": (

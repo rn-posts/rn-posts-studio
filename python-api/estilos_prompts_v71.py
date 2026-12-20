@@ -1,8 +1,8 @@
 """
 python-api/estilos_prompts_v71.py  —  v71  —  Prompts extensos e ALTERNADOS para os 7 estilos poéticos
 
-Estilos: gold (Kintsugi), smoke (Fumaça), portal (Portal), ice (Gelo), floating (Flutuante),
-         macro (Macro) e museum (Museu).
+Estilos: gold (Emotion), smoke (Bruma), portal (Limiar), ice (Degelo), floating (Suspensão),
+         macro (Atenção) e museum (Dignidade).
 
 Problema anterior: o prompt sempre carregava a descrição literal do estilo ("gota na folha", "gelo derretendo")
 junto com um banco pequeno de variações sorteado pela seed (que podia repetir). Resultado: posts parecidos.
@@ -74,8 +74,8 @@ _REGRA_PSI = (
     "PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
     "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
     "Convey the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension versus "
-    "release). The style name is a feeling, not an object: do not add the object it suggests (no fire where there is smoke, no "
-    "broken slab or road where there is gold). Keep a calm, clean area in the upper-left third for the title."
+    "release). The style name is a feeling, not an object: never add the literal object or scene its name happens to suggest. "
+    "Keep a calm, clean area in the upper-left third for the title."
 )
 
 ESTILOS_V71 = {
@@ -90,68 +90,63 @@ ESTILOS_V71 = {
             "emocional por meio de composições simbólicas, sensíveis e não literais."
         ),
         "luz": (
-            "soft dawn side-light from the left with warm solar-orange glints running along the gold",
-            "warm window light with a gentle shadow, the gold seams catching small sparks",
-            "backlit rim light that makes the edges and the gold glow",
-            "diffused overcast morning light with warm glints on the gold",
-            "a low raking light that makes the gold seams stand out in relief",
+            "soft dawn side-light from the left with a warm solar-orange glow",
+            "warm window light with a gentle shadow and small sparks of reflected light",
+            "backlit rim light that makes the edges glow",
+            "diffused overcast morning light with a warm glow on the surfaces",
+            "a low raking light that reveals the surface texture in relief",
         ),
         "familias": {
-            "louca": {
+            "camadas_e_marcas": {
                 "g": "tristeza recomeco autoestima novo_dia",
                 "s": (
-                    "a wide handmade chawan tea bowl in matte petroleum-teal glaze, mended with bold branching gold seams like rivers on a map",
-                    "a tall narrow vase in deep navy glaze with one dramatic gold-filled crack spiralling from lip to base",
-                    "a shallow sage-green plate cracked into several pieces and rejoined, the gold lines forming a calm irregular mosaic",
-                    "a small round teapot in dusty navy whose broken spout is reattached in gold, a faint curl of steam still rising",
-                    "a delicate cup with a gold-mended handle, its glaze finely crazed, resting on its saucer",
+                    "a wide weathered plaster wall in sage and teal tones, softly uneven where time passed, one warm band of dawn light crossing it",
+                    "a smooth matte clay surface in deep navy with faint tonal shifts where it was handled over the years, raking light revealing the texture",
+                    "an old stone step worn smooth in the middle, a warm line of sunrise tracing the hollow, no crack and no repair",
+                    "a linen cloth folded many times, its softened weave slightly uneven, warm side-light grazing the surface",
                 ),
             },
-            "natureza_reparada": {
+            "materiais_que_se_encontram": {
                 "g": "tristeza recomeco vazio novo_dia",
                 "s": (
-                    "a smooth river stone split in two and rejoined along a thin gold line, lying on dark moss",
-                    "a dried autumn leaf with every torn vein traced in gold, laid flat on pale stone",
-                    "a weathered terracotta pot cracked open and mended in gold, a fresh green shoot rising through the seam",
-                    "dry cracked earth whose fissures are filled with gold leaf, one tiny sprout emerging at a junction",
-                    "a slice of tree trunk with its natural splits filled with gold, growth rings visible, on a dark wooden table",
+                    "two different materials meeting in one continuous surface, matte clay giving way to smooth pale stone under soft dawn light",
+                    "a smooth stone resting against weathered wood, the surfaces touching so their grains seem to continue into each other",
+                    "a sheet of handmade paper laid over aged wood, a warm band of light crossing where they meet",
+                    "a small matte ceramic form set into a stone niche, warm-lit, fitting without a gap",
                 ),
             },
-            "objeto_cotidiano": {
+            "luz_que_integra": {
                 "g": "visto vinculo tensao autoestima",
                 "s": (
-                    "a glass tumbler cracked and mended with gold lacquer, the seam catching the light like a drawn river",
-                    "a plain porcelain plate in two halves joined by a single confident gold line, seen top-down on linen",
-                    "a small mirror with a hairline fracture filled with gold, reflecting only a soft glow of dawn",
-                    "two mismatched ceramic cups, each mended in gold, standing side by side",
-                    "a wooden bowl split by age and joined with gold, the grain clearly visible",
+                    "a thin line of warm sunrise light drawing a soft path across a cool matte surface, no object and no scene",
+                    "warm dawn light entering from one side and dissolving gradually into cool teal shadow on a plain wall",
+                    "a single beam of warm light crossing a dark handmade surface, thickening softly where it falls",
+                    "warm light gathering in a shallow hollow of a matte clay surface, glowing gently from within",
                 ),
             },
-            "tecido_e_fio": {
+            "presenca_silenciosa": {
                 "g": "tensao vinculo tristeza recomeco",
                 "s": (
-                    "a torn piece of natural linen stitched back together with golden thread in a visible sashiko-style repair",
-                    "a frayed teal woven ribbon with a gold thread mending the break",
-                    "a worn leather notebook cover with a split spine repaired with gold stitching",
-                    "a knotted ball of teal yarn whose tangle resolves into a single gold thread leading out of the frame",
+                    "a small hand-shaped clay pebble on a dark surface, warm light resting on one side, cool shadow on the other",
+                    "a smooth river stone resting in a quiet pool of dawn light on a linen cloth",
+                    "a plain matte vessel shape on a low surface, lit softly, no decoration and no repair",
+                    "a worn wooden object polished by years of use, its grain catching a warm light, plain and quiet",
                 ),
             },
-            "escala_e_detalhe": {
+            "atmosfera_que_cede": {
                 "g": "visto tristeza autoestima novo_dia",
                 "s": (
-                    "an extreme close-up of one gold seam crossing a crackled glaze, each tiny crack catching a spark of warm light",
-                    "a bowl seen top-down where the gold seams read like rivers on a map, a single tea leaf resting beside it",
-                    "a shard lit from behind, its gold edge glowing like a coastline, other pieces softly out of focus",
-                    "a vase in the middle of being reassembled: pieces nearly joined, one gap still open, gold lacquer drying at the seam",
+                    "a soft warm haze thinning into clear cool air above a calm matte surface, the space opening upward",
+                    "thin drifting dust softening in a single warm beam over a dark quiet room, generous empty space above",
+                    "a faint glow dissolving across a plain wall at dawn, the surface calm and unmarked",
                 ),
             },
-            "ritual_de_cuidado": {
+            "calor_discreto": {
                 "g": "vinculo visto recomeco novo_dia vazio",
                 "s": (
-                    "a mended bowl on a low wooden tray beside a small spoon of matcha and a wisp of steam, tea-ceremony stillness",
-                    "a mended cup beside an open empty notebook and a pencil, as if someone is about to begin",
-                    "a mended vase holding a single sage branch on a windowsill at dawn",
-                    "a mended bowl holding a handful of warm soil with a young seedling",
+                    "a small warm pool of light on a plain wooden tray in a still, quiet room, nothing else present",
+                    "a matte vessel shape holding a single sage branch on a windowsill at dawn, lit softly from one side",
+                    "a handful of warm soil in a shallow handmade dish with one young seedling, calm dawn light",
                 ),
             },
         },
@@ -170,7 +165,7 @@ ESTILOS_V71 = {
         ),
     },
 
-    # ───────────────────────────── FUMAÇA ─────────────────────────────
+    # ───────────────────────────── BRUMA ─────────────────────────────
     "smoke": {
         "conceito": (
             "Emotion(Bruma) prompt: O que pesa por dentro encontra novas possibilidades de existir. A intensidade "
@@ -190,13 +185,13 @@ ESTILOS_V71 = {
             "soft diffused white morning light with a subtle teal cast",
         ),
         "familias": {
-            "incenso_e_vapor": {
+            "vapor_sem_fonte": {
                 "g": "tensao visto recomeco novo_dia",
                 "s": (
-                    "a single thread of incense smoke rising straight, then unfurling into a slow spiral",
-                    "steam rising from a cup of tea and braiding into two slow ribbons",
-                    "the last wisp from a just-extinguished candle drawing a delicate S-curve upward",
-                    "warm steam from a ceramic pot of herbal infusion drifting sideways across a beam of light",
+                    "a single thread of fine vapor rising straight, then unfurling into a slow spiral, no visible source",
+                    "a delicate veil of vapor unfurling into two slow ribbons in a beam of light, no object",
+                    "a last wisp of warm vapor trailing upward into still air, dissolving before it reaches the top",
+                    "a soft column of light vapor drifting sideways across a beam of light, no container and no source",
                 ),
             },
             "nevoa_de_ambiente": {
@@ -648,7 +643,7 @@ ESTILOS_V71 = {
             "objeto_em_plinto": {
                 "g": "autoestima tristeza visto recomeco novo_dia",
                 "s": (
-                    "a mended ceramic bowl with gold seams on a low plinth",
+                    "a simple hand-thrown bowl on a low plinth, softly lit, no repair",
                     "a smooth sphere of polished stone on a plinth",
                     "a single hand-thrown vase leaning slightly, glaze crackled, on a plinth",
                     "a worn brass key resting on a pale stone plinth",
@@ -660,7 +655,7 @@ ESTILOS_V71 = {
                     "an empty gilded frame hanging alone on the wall, the wall inside the frame subtly luminous",
                     "a blank canvas leaning against the wall, lit as if it were a masterpiece",
                     "a large empty frame with a dawn-coloured gradient behind it, as if the light were the painting",
-                    "a small framed piece of plain linen with a single gold stitch",
+                    "a small framed piece of plain linen with a single visible stitch",
                 ),
             },
             "instalacao_de_luz": {
@@ -674,7 +669,7 @@ ESTILOS_V71 = {
             "vitrine_e_memoria": {
                 "g": "visto vinculo tristeza vazio",
                 "s": (
-                    "a small glass vitrine holding a tangle of golden thread slowly unknotting",
+                    "a small glass vitrine holding a loose tangle of thread slowly unknotting",
                     "a glass dome over a single seedling in a tiny pot of soil",
                     "a small display case with one worn teacup and its saucer, lit softly",
                     "a glass bell jar containing a feather and a small stone",
@@ -684,9 +679,9 @@ ESTILOS_V71 = {
                 "g": "tensao autoestima recomeco vinculo",
                 "s": (
                     "a polished brass wire sculpture that twists and then gradually untwists into one smooth line",
-                    "nested ceramic bowls in teal tones, each mended in gold, arranged as a sculpture",
-                    "a curved white marble form with a thin gold vein, resting on a plinth",
-                    "two smooth stones joined by a golden thread, displayed as an intimate sculpture",
+                    "nested ceramic bowls in teal tones, their glazes softly worn, arranged as a sculpture",
+                    "a curved white marble form resting on a plinth, softly lit",
+                    "two smooth stones resting side by side on a plinth as an intimate sculpture",
                 ),
             },
             "natureza_como_obra": {
@@ -694,7 +689,7 @@ ESTILOS_V71 = {
                 "s": (
                     "a single branch with one new leaf in a glass cylinder on a plinth",
                     "a cluster of sage leaves pressed behind glass like a botanical plate",
-                    "a young plant in a mended pot under a soft museum spotlight",
+                    "a young plant in an old pot under a soft museum spotlight",
                 ),
             },
         },

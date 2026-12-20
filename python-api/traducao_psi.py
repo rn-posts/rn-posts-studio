@@ -34,7 +34,7 @@ _MUNDOS = (
 )
 
 # Nome psicologico de cada estilo: so o que a IA de texto le (as chaves e os rotulos da tela nao mudam).
-# Evita que "Fumaca", "Kintsugi", "Gelo" etc. sejam lidos como objetos literais.
+# Evita que o nome do estilo seja lido como um objeto literal.
 _NOME_PSI = {
     "gold": "Integration (what stayed and became part of the story)",
     "smoke": "Release (a racing mind loosening)",
@@ -67,8 +67,8 @@ _NOME_PSI = {
 # Conceito psicologico (em vez do conceito com o objeto do estilo) para a leitura da IA de texto.
 _CONCEITO_PSI = {
     "gold": ("healing as integration: the mark that stays and becomes part of the story, the wound that does not have to be hidden "
-             "to have value, what hurt being absorbed into who the person is. Shown as matter, not as a broken object: real gold lacquer "
-             "in thin irregular veins with a subtle sheen over a handmade, imperfect surface, soft dawn light. "
+             "to have value, what hurt being absorbed into who the person is. Shown as matter, not as a broken or mended object: a "
+             "handmade, imperfect surface whose tone shifts softly where it was touched by time, a subtle warm sheen, soft dawn light. "
              "Themes: trauma, grief, starting again, acceptance"),
     "smoke": ("the relief of a racing mind: what weighs inside losing force and opening space, anxiety that is not solved but loosens. "
               "Pure atmosphere: translucent vapor in slow believable motion with no visible source, soft light behind it, clean calm air "
@@ -80,9 +80,8 @@ _PROMPT = (
     "tells the emotional, psychological or social meaning of the theme at first glance, without any caption.\n\n"
     "THEME (Portuguese, read it exactly as written and keep its meaning): \"{tema}\"\n"
     "VISUAL STYLE: {rotulo}. Its feel: {conceito}\n\n"
-    "STYLE AS VEHICLE: the style's signature element (gold-mended crack, smoke, ice or frost, thread, mirror, door, stone, light...) "
-    "must be visibly present, but as the carrier of the idea: the one thing that differs, the hidden part, the thing that is "
-    "changing. Never as decoration and never as the whole subject.\n\n"
+    "STYLE AS VEHICLE: the style's signature quality of light and matter must be visibly present, but as the carrier of the idea: "
+    "the one thing that differs, the hidden part, the thing that is changing. Never as decoration and never as the whole subject.\n\n"
     "SCENE WORLD for this image: {mundo}. Build the scene in this world; it keeps the images varied.\n\n"
     "Think in this order and fill the JSON:\n"
     "1. mecanismo: the mechanism behind the theme in one sentence (for example social comparison, suffering hidden behind a "
@@ -99,8 +98,8 @@ _PROMPT = (
     "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
     "Express the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension "
     "versus release, one element out of step with the rest), not through a story, a building, a street or a stand-in for a person.\n"
-    "- The style name is a feeling, not an object: render its quality of light and matter and do not add the object its name "
-    "suggests (no fire where there is smoke, no broken slab or road where there is gold).\n"
+    "- The style name is a feeling, not an object: render its quality of light and matter and never add the literal object or scene "
+    "its name happens to suggest.\n"
     "- Never illustrate a keyword literally (emptiness = empty room, anxiety = storm, sadness = rain, busy = clock or calendar, "
     "healing = bandage).\n"
     "- Prefer scenes with atmosphere and space (landscape, architecture, light, nature) over tabletop still lifes. {loica}\n"
@@ -116,7 +115,7 @@ _PROMPT = (
     "behind it, no visible source, no objects and no scene\"}}\n"
     "- Theme \"cansaco de agradar todo mundo\", style gold: {{\"mecanismo\": \"carrying others while being worn down yourself\", "
     "\"relacao\": \"held versus released\", \"leitura\": \"quiet weight borne without complaint\", \"sujeito\": \"Extreme close-up of a matte handmade "
-    "clay surface in sage and navy, crossed by fine irregular veins of real gold lacquer that follow old fracture lines and glow softly in dawn side-light, no object and no scene\"}}\n"
+    "surface in sage and navy, its tone shifting softly along a long weathered seam of light, a faint warm glow in the dawn side-light, no object and no scene\"}}\n"
     "- Theme \"o luto que ninguem ve\", style ice: {{\"mecanismo\": \"grief that has no place to be shown\", \"relacao\": \"outside "
     "versus inside\", \"leitura\": \"a hidden cold inside an ordinary day\", \"sujeito\": \"A garden in full bloom at dawn, every plant "
     "dusted with dew, except one small shrub in the middle crusted white with frost\"}}\n\n"

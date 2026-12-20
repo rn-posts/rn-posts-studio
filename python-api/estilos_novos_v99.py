@@ -15,7 +15,7 @@ Para desligar um estilo novo, apague a chave dele em ESTILOS_V99.
 ESTILOS_V99 = {
     # ───────────────────────── ONDAS ─────────────────────────
     "ripple": {
-        "rotulo": "Ondas",
+        "rotulo": "Repercussão",
         "v71": {
             "conceito": (
                 "a photograph about how one small event spreads through a person: impact, reverberation and the slow "
@@ -61,7 +61,7 @@ ESTILOS_V99 = {
     },
     # ───────────────────────── LABIRINTO ─────────────────────────
     "maze": {
-        "rotulo": "Labirinto",
+        "rotulo": "Desorientação",
         "v71": {
             "conceito": (
                 "a photograph about confusion, hard decisions and feeling lost, with the quiet sign that a way through exists: "
@@ -106,7 +106,7 @@ ESTILOS_V99 = {
     },
     # ───────────────────────── TEMPO ─────────────────────────
     "time": {
-        "rotulo": "Tempo",
+        "rotulo": "Paciência",
         "v71": {
             "conceito": (
                 "a photograph about time as the thing that heals, wears and asks for patience: waiting, grief that takes its "
@@ -153,7 +153,7 @@ ESTILOS_V99 = {
     },
     # ───────────────────────── MESA ─────────────────────────
     "table": {
-        "rotulo": "Mesa",
+        "rotulo": "Encontro",
         "v71": {
             "conceito": (
                 "a photograph about meeting, belonging and who is welcome: a table as the place where people share, or fail to "
@@ -196,7 +196,7 @@ ESTILOS_V99 = {
     },
     # ───────────────────────── CONEXÕES ─────────────────────────
     "network": {
-        "rotulo": "Conexões",
+        "rotulo": "Conexão",
         "v71": {
             "conceito": (
                 "a photograph about connections: memory, attention, how thoughts and people link to each other. Branching "
@@ -284,8 +284,8 @@ ESTILOS_V99 = {
 }
 
 REGRAS_ESTILOS = {
-    "gold": "KINTSUGI RULES: the gold is real lacquer with a subtle metallic sheen and tiny irregularities, never a flat yellow line, glitter or neon; the mended thing is matte, handmade and imperfect, never pristine or new; the repair reads as part of the story, not as damage.",
-    "smoke": "SMOKE RULES: soft vapor with translucent edges and believable slow fluid motion; no fire, no cigarette or incense-stick cliché unless named, no explosion, no dirty haze over the whole frame; clear calm air stays open in the upper-left third; never a CGI swirl.",
+    "gold": "EMOTION RULES: a symbolic, non-literal composition about marks that stay and become part of the story, never a broken object being repaired; any warm accent is a subtle real sheen with tiny irregularities, never a flat yellow line, glitter or neon; the matter is matte, handmade and imperfect, never pristine or new; nothing reads as damage.",
+    "smoke": "BRUMA RULES: soft atmosphere with translucent edges and believable slow fluid motion; no fire, no cigarette or incense-stick cliché, no explosion, no dirty haze over the whole frame; clear calm air stays open in the upper-left third; never a CGI swirl and never a visible source.",
     "ice": "ICE RULES: tabletop or small scale only; avoid the plain ice-cube cliché and any body of water; frost, glass, crystal and melting shown with believable transparency and refraction; one warm point of light shows the thaw beginning.",
     "floating": "FLOATING RULES: three to five objects only, each at believable real size and in sharp focus; no visible wires or supports, no motion blur, no scattered clutter; consistent soft shadows or none; generous empty space around every object.",
     "macro": "MACRO RULES: the subject is exactly the one described, not a dewdrop on a leaf by default; one sharp focal plane with creamy background; no confusing scale, no insects unless named; the detail must carry the meaning of the theme.",

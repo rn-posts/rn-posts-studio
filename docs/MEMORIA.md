@@ -1,5 +1,16 @@
 
 
+### 2026-12-20 — v105: nomes de estilo psicológicos + limpeza das referências órfãs
+
+- **Pedido:** os posts ainda saíam com estilos antigos (ex.: Kintsugi, Fumaça) e nomes que sugeriam demais o objeto literal do prompt; renomear os 21 estilos listados para nomes que combinem com a descrição de cada um.
+- **Causa raiz:** o nome exibido (`rotulo`) é injetado no prompt de arte (`estilos_card._prompt` -> `traducao_psi.traduzir` -> `VISUAL STYLE: {rotulo}`). Nomes literais ("Museu", "Ondas", "Kintsugi") puxavam cenas literais.
+- **Renomeação (ID técnico preservado em todos):** macro->Atenção, museum->Dignidade, sprout->Recomeço, roots->Pertencimento, stone->Aterramento, bluehour->Travessia, shadow->Ambivalência, lamp->Acolhimento, thread->Vínculo, mirror->Autoimagem, paper->Elaboração, mosaic->Integração, shelter->Segurança, path->Continuidade, watercolor->Indizível, ripple->Repercussão, maze->Desorientação, time->Paciência, table->Encontro, network->Conexão, boundary->Limite (mantido). gold->Emotion, smoke->Bruma, portal->Limiar, ice->Degelo, floating->Suspensão.
+- **Limpeza das referências órfãs (que geravam imagem):** reescritas as famílias/cenas literais de Kintsugi ("gold seams", "mended", "gold lacquer") e de Fumaça ("incense smoke", "snuffed wick") por composições emocionais não literais em `estilos_prompts_v71.py`, `estilos_extras_v73.py`, `estilos_acabamento_v88.py`, `estilos_novos_v99.py`, `traducao_psi.py`, `cenario_ronilson_v73.py` e no `_VAR` de `estilos_card.py`. Removida também a lista literal de exemplos em `traducao_psi._PROMPT` e em `_REGRA_PSI`.
+- **Frontend:** 21 `label` e todos os `desc` de `src/components/PostEditor.jsx` atualizados (inclusive os prefixos de rota `/atenção`, `/dignidade`, `/repercussão`, `/paciência`, `/encontro`, `/conexão`, `/limite`).
+- **Outros estilos:** aplicado o mesmo princípio não literal (ex.: sprout "broto que nasce de vaso remendado" -> "vaso antigo"; macro "gold leaf fleck" -> "bright fleck").
+- **Validação:** `py_compile` EXIT=0 nos 8 arquivos; import de `estilos_card` confirma 28 estilos com os rótulos novos; grep final não encontra mais Kintsugi/Fumaça literais (só as proibições intencionais em `estilos_novos_v99.py` e `traducao_psi.py`) nem os nomes antigos.
+- **Nomes exibidos finais (28):** Cinematic, Showcase, Emotion, Bruma, Limiar, Degelo, Suspensão, Atenção, Dignidade, Recomeço, Pertencimento, Aterramento, Travessia, Ambivalência, Acolhimento, Vínculo, Autoimagem, Elaboração, Integração, Segurança, Continuidade, Indizível, Repercussão, Desorientação, Paciência, Encontro, Conexão, Limite.
+
 ### 2026-12-20 — v104: os 7 agentes pensantes ATIVOS (analisam e corrigem)
 
 - **Pedido:** transformar os 7 papéis de `AGENTES.md` (que só guardavam dados) em agentes ativos, capazes de corrigir o card antes de entregá-lo.

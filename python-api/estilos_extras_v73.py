@@ -2,43 +2,38 @@
 python-api/estilos_extras_v73.py  —  v73  —  mais variações DENTRO de cada estilo (nada preso a um único objeto)
 
 1) EXTRAS_FAMILIAS: famílias novas, mais livres e menos literais, para os estilos que já existiam
-   (ex.: Kintsugi deixa de ser sempre porcelana: parede, madeira, vidro, ferramenta, papel, luz...).
+   (ex.: Emotion deixa de ser sempre o objeto quebrado: superfície, madeira, vidro, papel, luz...).
 2) ESTILOS_V73: Cinematic e Showcase entram no mesmo rodízio (antes só alternavam a variante de rosto).
 Mesclado em estilos_prompts_v71.ESTILOS_V71 no fim daquele arquivo.
 """
 
 EXTRAS_FAMILIAS = {
     "gold": {
-        "arquitetura_reparada": {"g": "tristeza recomeco vazio tensao", "s": (
-            "a weathered plaster wall with one long crack filled with gold leaf, one side lit by the morning sun",
-            "a cracked stone step with fissures traced in gold and a tiny fern growing beside it",
-            "an old wooden door panel split along the grain and mended with gold lines",
-            "a brick wall where one stretch of mortar lines glows gold, the rest left plain",
+        "superficies_tocadas": {"g": "tristeza recomeco vazio tensao", "s": (
+            "a wide weathered plaster wall in teal and sage with a long soft fold where time passed, morning sun on one side",
+            "an old stone threshold worn by years of steps, its middle gently hollowed, a warm line of light across it, no crack",
+            "a smooth clay panel with faint tonal bands where hands rested over the years, raking dawn light revealing the surface",
+            "a stretch of old brickwork whose tones blend softly from navy to sage, one warm band of light crossing it, no damage",
         )},
-        "organico_reparado": {"g": "recomeco tristeza autoestima novo_dia", "s": (
-            "a walnut shell split and rejoined with gold, resting on dark wood",
-            "a broken branch splinted with gold thread and one small new leaf at its tip",
-            "a feather with a torn vane repaired with fine gold lines, on pale linen",
-            "a dry seed pod cracked open and joined with gold, a green shoot beside it",
+        "materia_que_recorda": {"g": "recomeco tristeza autoestima novo_dia", "s": (
+            "a smooth river stone lying on dark moss, half in warm dawn light and half in cool shadow, no break",
+            "a single dry leaf resting on pale stone, its form intact and quiet under soft light",
+            "a shallow handmade dish in warm clay tones with one fresh green shoot resting beside it, soft dawn light",
+            "a slice of tree trunk on a dark wooden table, its growth rings catching a warm rim of light",
         )},
-        "vidro_e_luz": {"g": "visto tristeza recomeco novo_dia", "s": (
-            "a cracked window pane whose fractures are filled with gold, dawn light glowing behind it",
-            "a glass sphere with a fracture mended in gold, warm light gathered inside",
-            "a mosaic of glass shards held by thin gold lines like a small stained-glass panel",
-        )},
-        "luz_como_kintsugi": {"g": "tristeza vazio recomeco novo_dia", "s": (
-            "a thin vertical line of warm sunrise light between two dark curtains, like a gold seam in the dark",
-            "golden light drawing lines across cracked dry earth, a single green sprout at a junction",
-            "a ribbon of golden light crossing the gap between two stone slabs on a dark floor",
+        "luz_que_reintegra": {"g": "visto tristeza recomeco novo_dia", "s": (
+            "a thin vertical line of warm sunrise light between two dark curtains, a soft path of light across a still room",
+            "warm light drawing a single soft line across a matte clay surface, glowing gently where it falls",
+            "a ribbon of warm light crossing the narrow gap between two stone slabs on a dark floor",
         )},
         "papel_e_livros": {"g": "tristeza vinculo visto recomeco", "s": (
-            "a torn blank page joined with a seam of gold ink, soft light, no writing",
-            "a book with a cracked cloth spine bound with gold thread, closed, on a wooden table",
+            "a plain blank page resting under soft window light, its surface calm and unmarked",
+            "a closed book with a soft worn cloth cover on a wooden table, warm side-light along its edge",
         )},
         "metal_e_tempo": {"g": "tensao autoestima recomeco visto", "s": (
-            "an old brass key snapped and rejoined with gold, resting on dark linen",
-            "a vintage clock face with a hairline crack mended in gold, hands still",
-            "a small tarnished metal cup dented and mended with gold lines",
+            "an old brass key resting on dark linen, its surface warm and gently worn by use",
+            "a vintage clock face on a wooden surface, its hands still, soft dawn light across the pale dial",
+            "a small tarnished metal cup on a dark ledge, a faint warm light along its dented edge",
         )},
     },
     "portal": {
@@ -52,7 +47,7 @@ EXTRAS_FAMILIAS = {
     "macro": {
         "texturas_inesperadas": {"g": "visto tensao tristeza autoestima", "s": (
             "layers of peeling paint in teal, navy and cream, each layer sharply lit",
-            "a rusted metal edge with a single flake of gold leaf catching the light",
+            "a rusted metal edge with a single bright fleck catching the light",
             "the grain of an old wooden table with a warm line of light crossing it",
             "ink drying on blank paper, the edge forming a fine delicate coastline",
             "a salt crust forming tiny crystals on dark stone, one glinting orange",
@@ -76,7 +71,7 @@ EXTRAS_FAMILIAS = {
         "calor_e_vapor": {"g": "tensao tristeza vinculo recomeco", "s": (
             "steam from a freshly poured pot of tea dissolving into a window beam of light",
             "warm steam rising from a ceramic bowl in cool blue light, thinning as it climbs",
-            "a thin ribbon of smoke from a snuffed wick drawing an unhurried curve",
+            "a thin ribbon of fine vapor drawing an unhurried curve, no visible source",
         )},
     },
 }
