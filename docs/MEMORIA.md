@@ -1,5 +1,14 @@
 
 
+### 2026-12-20 — v106: rodízio dos 3 geradores Cloudflare + viés psicológico no prompt
+
+- **Pedido:** (a) só foram criados 2 posts e já deu erro de cota; (b) em nenhum estilo aparece o viés psicológico do tema.
+- **Causa raiz da cota:** o free tier de **imagem** do Gemini é zero (`generate_content_free_tier_requests, limit: 0`) — o 429 acontece sempre, não é volume de posts. Texto/visão do Gemini seguem normais. A conta Cloudflare já tinha 3 geradores gratuitos ativos (`@cf/black-forest-labs/flux-1-schnell`, `@cf/leonardo/phoenix-1.0`, `@cf/leonardo/lucid-origin`); `@cf/bytedance/stable-diffusion-xl-lightning` e `@cf/lykon/dreamshaper-8-lcm` retornam 410 (removidos).
+- **Causa raiz do viés psicológico (a "leitura"):** `traducao_psi.traduzir()` devolve `{mecanismo, relacao, leitura, sujeito}` e o `mecanismo`/`relacao` são justamente o viés psicológico (ex.: "many thriving versus one wilting"). Mas `estilos_card._prompt` só enviava `sujeito` + `leitura` ao gerador de imagem — `mecanismo` e `relacao` eram **descartados**, então a psicologia não chegava à imagem (comprovado no log: `mecanismo`/`relacao` corretos, grupos e sujeitos genéricos).
+- **Alteração 1 — cota/rodízio:** `estilos_card._gerar_imagem_ia` agora percorre os 3 modelos Cloudflare em rodízio (`_cloudflare_proximo()` + `_cf_fila`, sem repetir na virada da fila) e, se o modelo da vez falhar, tenta os outros dois antes de devolver erro. `steps=6` só vai para o FLUX; a resposta aceita `result.image` (dict) ou `result` (base64 direto).
+- **Alteração 2 — viés psicológico:** o `_sujeito_ini` (que fica no início do prompt, dentro da janela de ~2000 chars que o FLUX lê) passa a levar também o `mecanismo` ("The psychology the image must make visible: ...") e a `relacao` ("Express it as one clear visual relation, obvious at a glance, never subtle: ...").
+- **Validação:** `py_compile` EXIT=0; rodízio testado (9 chamadas = 3 blocos de 3 sem repetição).
+
 ### 2026-12-20 — v105: nomes de estilo psicológicos + limpeza das referências órfãs
 
 - **Pedido:** os posts ainda saíam com estilos antigos (ex.: Kintsugi, Fumaça) e nomes que sugeriam demais o objeto literal do prompt; renomear os 21 estilos listados para nomes que combinem com a descrição de cada um.

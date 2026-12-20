@@ -639,8 +639,14 @@ def _prompt(estilo, tema="", variante=None, seed=None):
                 print(f"[traducao_psi] ignorada: {_etr}")
             cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
-            if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o assunto psicologico vai primeiro
-                _sujeito_ini = (f"Photorealistic photograph of: {_tr['sujeito']}. "
+            if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o sentido psicologico vai primeiro
+                _psi_vis = ""
+                if _tr.get("mecanismo"):
+                    _psi_vis += f" The psychology the image must make visible: {_tr['mecanismo']}."
+                if _tr.get("relacao"):
+                    _psi_vis += (f" Express it as one clear visual relation, obvious at a glance, "
+                                 f"never subtle: {_tr['relacao']}.")
+                _sujeito_ini = (f"Photorealistic photograph of: {_tr['sujeito']}.{_psi_vis} "
                                 f"Emotional idea: {_tr['leitura']}. Light: {luz_txt}. ")
         except Exception as _ex:
             print(f"[v71] ignorado, usando prompt anterior: {_ex}")
@@ -673,6 +679,29 @@ _GEMINI_IMAGE_EXTRA = (
     "gemini-2.5-flash-image",
     "gemini-3.1-flash-image-preview",
 )
+
+# v106: a mesma conta Cloudflare tem 3 geradores gratuitos e ativos; entram em rodizio
+# (so repete depois de passar por todos) para as imagens variarem sem trocar de servico.
+_CLOUDFLARE_MODELOS = (
+    "@cf/black-forest-labs/flux-1-schnell",
+    "@cf/leonardo/phoenix-1.0",
+    "@cf/leonardo/lucid-origin",
+)
+_cf_fila = []
+_cf_ultimo = None
+
+
+def _cloudflare_proximo():
+    """Indice do proximo modelo Cloudflare no rodizio (sem repetir na virada da fila)."""
+    global _cf_fila, _cf_ultimo
+    if not _cf_fila:
+        _cf_fila = list(range(len(_CLOUDFLARE_MODELOS)))
+        random.shuffle(_cf_fila)
+        if _cf_ultimo is not None and len(_cf_fila) > 1 and _cf_fila[-1] == _cf_ultimo:
+            _cf_fila[0], _cf_fila[-1] = _cf_fila[-1], _cf_fila[0]
+    i = _cf_fila.pop()
+    _cf_ultimo = i
+    return i
 
 
 def _gerar_imagem_ia(prompt):
@@ -731,29 +760,36 @@ def _gerar_imagem_ia(prompt):
     conta = os.getenv("CLOUDFLARE_ACCOUNT_ID")
     token = os.getenv("CLOUDFLARE_API_TOKEN")
     if conta and token:
-        try:
-            url = (
-                f"https://api.cloudflare.com/client/v4/accounts/{conta}"
-                "/ai/run/@cf/black-forest-labs/flux-1-schnell"
-            )
-            r = requests.post(
-                url,
-                headers={"Authorization": f"Bearer {token}"},
-                json={"prompt": prompt[:2000], "steps": 6},
-                timeout=70,
-            )
-            if r.status_code >= 400:
-                print(f"[estilo] cloudflare HTTP {r.status_code}: {r.text[:200]}")
-                erros.append(f"Cloudflare: HTTP {r.status_code}")
-            else:
-                b64 = (r.json().get("result") or {}).get("image")
+        _ini = _cloudflare_proximo()
+        _ordem = [_CLOUDFLARE_MODELOS[_ini]] + [m for m in _CLOUDFLARE_MODELOS if m != _CLOUDFLARE_MODELOS[_ini]]
+        for modelo_cf in _ordem:  # tenta o modelo do rodizio e, se falhar, os outros dois
+            try:
+                url = (
+                    f"https://api.cloudflare.com/client/v4/accounts/{conta}"
+                    f"/ai/run/{modelo_cf}"
+                )
+                payload_cf = {"prompt": prompt[:2000]}
+                if "flux" in modelo_cf:
+                    payload_cf["steps"] = 6
+                r = requests.post(
+                    url,
+                    headers={"Authorization": f"Bearer {token}"},
+                    json=payload_cf,
+                    timeout=70,
+                )
+                if r.status_code >= 400:
+                    print(f"[estilo] cloudflare {modelo_cf} HTTP {r.status_code}: {r.text[:200]}")
+                    erros.append(f"Cloudflare {modelo_cf}: HTTP {r.status_code}")
+                    continue
+                _res = r.json().get("result")
+                b64 = _res.get("image") if isinstance(_res, dict) else _res
                 if b64:
-                    print("[estilo] imagem ok via Cloudflare FLUX.1 schnell")
+                    print(f"[estilo] imagem ok via Cloudflare {modelo_cf}")
                     return M._fit_canvas(Image.open(io.BytesIO(base64.b64decode(b64)))), None
-                erros.append("Cloudflare: respondeu sem imagem")
-        except Exception as e:
-            print(f"[estilo] cloudflare falhou: {e}")
-            erros.append(f"Cloudflare: {str(e)[:80]}")
+                erros.append(f"Cloudflare {modelo_cf}: respondeu sem imagem")
+            except Exception as e:
+                print(f"[estilo] cloudflare {modelo_cf} falhou: {e}")
+                erros.append(f"Cloudflare {modelo_cf}: {str(e)[:80]}")
     else:
         erros.append("Cloudflare nao configurado")
 
