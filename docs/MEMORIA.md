@@ -6,7 +6,8 @@
 - **Causa raiz:** a cota grátis da Cloudflare é **10.000 neurons/dia compartilhados por todos os modelos da conta**. Custo por imagem: `@cf/black-forest-labs/flux-1-schnell` ≈ 77 neurons (≈130 imagens/dia); `@cf/leonardo/phoenix-1.0` e `@cf/leonardo/lucid-origin` ≈ 2.400 neurons cada (≈4/dia). O rodízio dos 3 (v106) fazia 2 de cada 3 gerações custarem ≈2.400 → a cota do dia acabava em poucas imagens.
 - **Alteração 1 — cota:** `estilos_card._CLOUDFLARE_MODELOS` agora só com `@cf/black-forest-labs/flux-1-schnell`. O rodízio já suporta vários modelos: se a conta virar paga, basta reativar os Leonardo na tupla.
 - **Alteração 2 — Groq:** `main.GROQ_MODELOS` sem `llama-3.3-70b-versatile`, `llama-3.1-8b-instant` e `llama-4-scout` (descontinuados, respondiam 404 no log); restam `openai/gpt-oss-120b` e `openai/gpt-oss-20b`.
-- **Observação:** a cota de imagem do Gemini no free tier é zero (429 permanente), então o FLUX segue como o único gerador de imagem recorrente e gratuito. A falha intermitente de `traducao_psi` (`resposta fora do formato`) cai no fluxo antigo e não quebra o card.
+- **Alteração 3 — `traducao_psi` mais tolerante:** a falha `resposta fora do formato` vinha de o JSON do `gpt-oss` chegar **cortado** (modelo de raciocínio consome parte do `max_tokens` "pensando"), e com isso o viés psicológico caía no fluxo antigo. Agora `traducao_psi._json_tolerante` aceita cercas de markdown, vírgula sobrando e resposta cortada (aproveita o trecho final como `sujeito`); o `max_tokens` do gpt-oss subiu de 2500 para 3500; e o log passa a dizer o motivo exato de uma rejeição (`campos curtos` / `citou pessoa` / `citou louca`).
+- **Observação:** a cota de imagem do Gemini no free tier é zero (429 permanente), então o FLUX segue como o único gerador de imagem recorrente e gratuito.
 
 ### 2026-12-20 — v106: rodízio dos 3 geradores Cloudflare + viés psicológico no prompt
 
