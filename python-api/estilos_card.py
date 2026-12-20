@@ -670,8 +670,6 @@ def _prompt(estilo, tema="", variante=None, seed=None):
 _GEMINI_IMAGE_EXTRA = (
     "gemini-2.5-flash-image",
     "gemini-3.1-flash-image-preview",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash-exp-image-generation",
 )
 
 
@@ -696,6 +694,10 @@ def _gerar_imagem_ia(prompt):
             if extra not in modelos_usados:
                 modelos_usados.append(extra)
         for modelo in modelos_usados:
+            _bl = getattr(M, "_gemini_bloqueado", None)
+            if _bl and _bl(modelo):  # sem cota ha pouco: nao gasta outra chamada que vai falhar
+                erros.append(f"{modelo}: em pausa (sem cota)")
+                continue
             try:
                 url = (
                     f"https://generativelanguage.googleapis.com/v1beta/models/"
@@ -704,6 +706,9 @@ def _gerar_imagem_ia(prompt):
                 r = requests.post(url, json=payload, timeout=60)
                 if r.status_code >= 400:
                     print(f"[estilo] {modelo} HTTP {r.status_code}: {r.text[:200]}")
+                    _blq = getattr(M, "_gemini_bloquear", None)
+                    if _blq:
+                        _blq(modelo, r.status_code, r.text)
                     dica = {
                         429: "sem cota — confira plano/faturamento da chave Gemini",
                         404: "modelo nao existe para esta chave",
@@ -872,7 +877,7 @@ def _cabeca_por_visao(img):
         ]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
     }
-    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for modelo in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"):
         try:
             url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
                    f"{modelo}:generateContent?key={chave}")
@@ -1875,7 +1880,7 @@ def _gemini_tem_pessoa(img):
     except Exception as e:
         print(f"[cenario] visao Gemini (preparo) falhou: {e}")
         return None
-    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for modelo in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"):
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
                               f"?key={chave}", json=payload, timeout=20)
@@ -2304,7 +2309,7 @@ def _gemini_tem_pessoa_v60(img):
             ]}],
             "generationConfig": {"temperature": 0},
         }
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
                           f"?key={chave}", json=payload, timeout=12)
         if r.status_code >= 400:
             return None
@@ -2341,7 +2346,7 @@ def _gemini_revisa_cenario_v95(img):
             {"text": pergunta},
             {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
         ]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
                           f"?key={chave}", json=payload, timeout=14)
         if r.status_code >= 400:
             return None
@@ -2384,7 +2389,7 @@ def _gemini_inspecionar_cenario(img):
             {"text": pergunta},
             {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
         ]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
                           f"?key={chave}", json=payload, timeout=14)
         if r.status_code >= 400:
             return False, None
@@ -2726,7 +2731,7 @@ def _analisar_pose_cutout(img, pid):
             ]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
         }
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
                           f"?key={chave}", json=payload, timeout=12)
         if r.status_code >= 400:
             return {"gesto": False, "inteiro": None}

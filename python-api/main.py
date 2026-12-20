@@ -1093,12 +1093,35 @@ def _tem_rosto_na_foto(img):
         print(f"[rosto-protecao] falhou: {e}")
         return False
 
+# Geracao de imagem: so modelos que realmente geram imagem (o gemini-2.5-flash e de texto: HTTP 400 "Aspect ratio is not enabled";
+# o gemini-2.0-flash-exp-image-generation nao existe mais: HTTP 404). Sem eles, 2 chamadas falhas a menos por imagem.
 GEMINI_IMAGE_MODELOS = (
     "gemini-2.5-flash-image",
     "gemini-3.1-flash-image-preview",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash-exp-image-generation",
 )
+
+# Texto/visao (analisar imagem): Flash Lite primeiro, cota bem maior no plano gratuito. NAO gera imagem.
+GEMINI_VISAO_MODELOS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+
+# Modelo que acabou de falhar por cota (429) ou por nao existir (404) fica de fora por um tempo,
+# em vez de ser chamado (e falhar de novo) a cada imagem e a cada nova tentativa do portao de qualidade.
+_GEMINI_BLOQUEIO = {}
+
+
+def _gemini_bloqueado(modelo):
+    import time as _t
+    return _GEMINI_BLOQUEIO.get(modelo, 0) > _t.time()
+
+
+def _gemini_bloquear(modelo, status, texto=""):
+    """429 (sem cota): pausa o modelo por 30 min. 404 (modelo inexistente): ate o servidor reiniciar. Outros erros nao bloqueiam."""
+    import time as _t
+    if status == 429:
+        _GEMINI_BLOQUEIO[modelo] = _t.time() + 30 * 60
+        print(f"[gemini] {modelo} sem cota: em pausa por 30 min")
+    elif status == 404:
+        _GEMINI_BLOQUEIO[modelo] = _t.time() + 24 * 3600
+        print(f"[gemini] {modelo} nao existe para esta chave: desligado ate reiniciar")
 
 _CENA_POR_TEMA = (
     ("autismo", "gentle sensory-friendly interior with soft daylight, muted textiles, calm plants, quiet order"),
@@ -1198,12 +1221,16 @@ def _gerar_fundo_gemini(tema, seed, para_pessoa):
     }
     ultimo = None
     for modelo in GEMINI_IMAGE_MODELOS:
+        if _gemini_bloqueado(modelo):
+            ultimo = f"{modelo} em pausa (sem cota)"
+            continue
         try:
             url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
                    f"{modelo}:generateContent?key={GEMINI_API_KEY}")
             r = requests.post(url, json=payload, timeout=50)
             if r.status_code >= 400:
                 print(f"[fundo-ia] {modelo} HTTP {r.status_code}: {r.text[:240]}")
+                _gemini_bloquear(modelo, r.status_code, r.text)
                 ultimo = f"{modelo} HTTP {r.status_code}"
                 continue
             raw = _bytes_imagem_gemini(r.json())
