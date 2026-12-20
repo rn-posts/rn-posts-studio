@@ -506,9 +506,9 @@ PROMPT_LEGENDA = (
     "TAMANHO: 80-150 palavras.\n"
     "RETORNE APENAS A LEGENDA, SEM NADA MAIS."
 )
-# v107: os modelos llama-* (3.3-70b-versatile, 3.1-8b-instant, 4-scout) foram descontinuados na
-# Groq e respondiam 404; restam so os modelos ativos.
-GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+# v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
+# os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
+GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "llama-4-scout"]
 
 def _groq_legenda(tema, extra=""):
     if not GROQ_API_KEY: raise Exception("GROQ_API_KEY nao configurada")
@@ -1093,35 +1093,11 @@ def _tem_rosto_na_foto(img):
         print(f"[rosto-protecao] falhou: {e}")
         return False
 
-# Geracao de imagem: so modelos que realmente geram imagem (o gemini-2.5-flash e de texto: HTTP 400 "Aspect ratio is not enabled";
-# o gemini-2.0-flash-exp-image-generation nao existe mais: HTTP 404). Sem eles, 2 chamadas falhas a menos por imagem.
-GEMINI_IMAGE_MODELOS = (
-    "gemini-2.5-flash-image",
-    "gemini-3.1-flash-image-preview",
-)
+# v108: geracao de imagem NAO usa mais Gemini — o plano gratuito tem cota ZERO de imagem
+# (429 em toda chamada). Fica so o Cloudflare FLUX.1 schnell (ver estilos_card._gerar_imagem_ia).
 
 # Texto/visao (analisar imagem): Flash Lite primeiro, cota bem maior no plano gratuito. NAO gera imagem.
 GEMINI_VISAO_MODELOS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
-
-# Modelo que acabou de falhar por cota (429) ou por nao existir (404) fica de fora por um tempo,
-# em vez de ser chamado (e falhar de novo) a cada imagem e a cada nova tentativa do portao de qualidade.
-_GEMINI_BLOQUEIO = {}
-
-
-def _gemini_bloqueado(modelo):
-    import time as _t
-    return _GEMINI_BLOQUEIO.get(modelo, 0) > _t.time()
-
-
-def _gemini_bloquear(modelo, status, texto=""):
-    """429 (sem cota): pausa o modelo por 30 min. 404 (modelo inexistente): ate o servidor reiniciar. Outros erros nao bloqueiam."""
-    import time as _t
-    if status == 429:
-        _GEMINI_BLOQUEIO[modelo] = _t.time() + 30 * 60
-        print(f"[gemini] {modelo} sem cota: em pausa por 30 min")
-    elif status == 404:
-        _GEMINI_BLOQUEIO[modelo] = _t.time() + 24 * 3600
-        print(f"[gemini] {modelo} nao existe para esta chave: desligado ate reiniciar")
 
 _CENA_POR_TEMA = (
     ("autismo", "gentle sensory-friendly interior with soft daylight, muted textiles, calm plants, quiet order"),
@@ -1189,16 +1165,6 @@ def _prompt_fundo_ia(tema, seed, para_pessoa):
     except Exception:
         return p
 
-def _bytes_imagem_gemini(data):
-    for cand in data.get("candidates") or []:
-        parts = (cand.get("content") or {}).get("parts") or []
-        for part in parts:
-            blob = part.get("inlineData") or part.get("inline_data") or {}
-            raw = blob.get("data")
-            if raw:
-                return base64.b64decode(raw)
-    return None
-
 def _fit_canvas(img):
     img = img.convert("RGB")
     ratio = max(W / img.width, H / img.height)
@@ -1209,42 +1175,19 @@ def _fit_canvas(img):
     return img.crop((l, t, l + W, t + H))
 
 def _gerar_fundo_gemini(tema, seed, para_pessoa):
-    if not GEMINI_API_KEY:
-        return None
+    # v108: fundo por IA SO pelo Cloudflare FLUX.1 schnell — o Gemini de imagem tem cota
+    # ZERO no plano gratuito (429 em toda chamada). Sem Cloudflare, devolve None e o
+    # gradiente da paleta entra (ver gerar_fundo_rico).
     prompt = _prompt_fundo_ia(tema, seed, para_pessoa)
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseModalities": ["TEXT", "IMAGE"],
-            "imageConfig": {"aspectRatio": "4:5"},
-        },
-    }
-    ultimo = None
-    for modelo in GEMINI_IMAGE_MODELOS:
-        if _gemini_bloqueado(modelo):
-            ultimo = f"{modelo} em pausa (sem cota)"
-            continue
-        try:
-            url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-                   f"{modelo}:generateContent?key={GEMINI_API_KEY}")
-            r = requests.post(url, json=payload, timeout=50)
-            if r.status_code >= 400:
-                print(f"[fundo-ia] {modelo} HTTP {r.status_code}: {r.text[:240]}")
-                _gemini_bloquear(modelo, r.status_code, r.text)
-                ultimo = f"{modelo} HTTP {r.status_code}"
-                continue
-            raw = _bytes_imagem_gemini(r.json())
-            if not raw:
-                print(f"[fundo-ia] {modelo} respondeu sem imagem")
-                ultimo = f"{modelo} sem imagem"
-                continue
-            img = _fit_canvas(Image.open(io.BytesIO(raw)))
-            print(f"[fundo-ia] ok modelo={modelo}")
+    try:
+        import estilos_card as _ec
+        img, motivo = _ec._gerar_imagem_ia(prompt)
+        if img is not None:
+            print("[fundo-ia] ok via Cloudflare FLUX.1 schnell")
             return img
-        except Exception as e:
-            print(f"[fundo-ia] {modelo} falhou: {e}")
-            ultimo = e
-    print(f"[fundo-ia] caindo no gradiente ({ultimo})")
+        print(f"[fundo-ia] caindo no gradiente ({motivo})")
+    except Exception as e:
+        print(f"[fundo-ia] falhou: {e}")
     return None
 
 def _gerar_fundo_gradiente(cor1, cor2, seed):

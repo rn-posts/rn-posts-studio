@@ -123,55 +123,21 @@ _PROMPT = (
 )
 
 
-def _json_tolerante(txt):
-    """Le o JSON mesmo com cercas de markdown, virgula sobrando ou resposta cortada no fim.
-
-    Os modelos de raciocinio (gpt-oss) gastam parte do orcamento de tokens "pensando" e as
-    vezes a resposta chega incompleta; sem isto o json.loads falhava e a traducao era descartada.
-    """
-    t = re.sub(r"^```[a-zA-Z]*\s*", "", (txt or "").strip())
-    t = re.sub(r"\s*```$", "", t)
-    m = re.search(r"\{.*\}", t, re.S)
-    base = m.group(0) if m else (t[t.find("{"):] if "{" in t else "")
-    if not base:
-        return None
-    for cand in (base, base.replace("\u201c", '"').replace("\u201d", '"')):
-        try:
-            return json.loads(cand)
-        except Exception:
-            pass
-    r = re.sub(r",\s*([}\]])", r"\1", base.replace("\u201c", '"').replace("\u201d", '"'))
-    try:
-        return json.loads(r)
-    except Exception:
-        pass
-    campos = {}
-    for k in ("mecanismo", "relacao", "leitura", "sujeito"):
-        mm = re.search(r'"%s"\s*:\s*"([^"]*)"' % k, base)
-        if mm:
-            campos[k] = mm.group(1).strip()
-    if "sujeito" not in campos:  # resposta cortada: aproveita o que sobrou como sujeito
-        mm = re.search(r'"sujeito"\s*:\s*"(.+)$', base, re.S)
-        if mm:
-            campos["sujeito"] = mm.group(1).rstrip('"} \n\t').strip()
-    return campos or None
-
-
 def _extrair(txt, permitir_louca=False):
-    d = _json_tolerante(txt)
-    if not isinstance(d, dict):
-        print(f"[traducao_psi] sem JSON na resposta: {str(txt)[:200]!r}")
+    m = re.search(r"\{.*\}", txt or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+    except Exception:
         return None
     leitura = str(d.get("leitura", "")).strip()
     sujeito = str(d.get("sujeito", "")).strip()
     if len(leitura) < 20 or len(sujeito) < 25:
-        print(f"[traducao_psi] campos curtos (leitura={len(leitura)}, sujeito={len(sujeito)}): {sujeito[:140]!r}")
         return None
     if _HUMANO.search(sujeito):
-        print(f"[traducao_psi] sujeito citou pessoa: {sujeito[:140]!r}")
         return None
     if not permitir_louca and _LOUCA.search(sujeito):
-        print(f"[traducao_psi] sujeito citou louca: {sujeito[:140]!r}")
         return None
     return {"leitura": leitura.rstrip("."), "sujeito": sujeito.rstrip("."),
             "mecanismo": str(d.get("mecanismo", "")).strip(), "relacao": str(d.get("relacao", "")).strip()}
@@ -202,7 +168,7 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],
                      "max_tokens": 900, "temperature": 0.8}
             if modelo.startswith("openai/gpt-oss"):
-                corpo["max_tokens"] = 3500
+                corpo["max_tokens"] = 2500
                 corpo["reasoning_effort"] = "medium"
             r = requests.post(M.GROQ_URL,
                               headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
@@ -210,6 +176,8 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
             r.raise_for_status()
             _txt = r.json()["choices"][0]["message"].get("content") or ""
             res = _extrair(_txt, permitir_louca=mesa)
+            if not res:
+                print(f"[traducao_psi] {modelo}: resposta fora do formato ou com louca/pessoa: {_txt[:160]!r}")
             if res:
                 print(f"[traducao_psi] {estilo} | mundo={mundo[:35]} | mecanismo={res['mecanismo'][:60]} | relacao={res['relacao'][:30]} | {res['sujeito'][:90]}")
                 if len(_CACHE) > 200:

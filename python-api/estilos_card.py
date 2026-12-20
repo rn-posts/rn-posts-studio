@@ -674,17 +674,10 @@ def _prompt(estilo, tema="", variante=None, seed=None):
         return out
 
 
-# ── IA de imagem: Gemini -> Cloudflare (opcional) ─────────────────────────────
-_GEMINI_IMAGE_EXTRA = (
-    "gemini-2.5-flash-image",
-    "gemini-3.1-flash-image-preview",
-)
-
-# v107: a cota gratis da Cloudflare e 10.000 neurons/dia COMPARTILHADOS por todos os modelos
-# da conta. O FLUX.1 schnell custa ~77 neurons por imagem (~130/dia); os Leonardo
-# phoenix/lucid-origin custam ~2.400 cada (~4/dia) e queimavam a cota do dia em poucas
-# geracoes. Por isso so o FLUX fica ligado. O rodizio ja suporta varios modelos: se a conta
-# um dia virar paga, basta reativar os Leonardo nesta tupla.
+# ── IA de imagem: Cloudflare FLUX.1 schnell ───────────────────────────────────
+# v108: so o FLUX.1 schnell. A cota gratis da Cloudflare (10.000 neurons/dia) e COMPARTILHADA
+# por todos os modelos da conta: o FLUX custa ~77 neurons por imagem (~130/dia), enquanto os
+# Leonardo phoenix/lucid-origin custam ~2.400 cada (~4/dia) e queimavam a cota do dia.
 _CLOUDFLARE_MODELOS = (
     "@cf/black-forest-labs/flux-1-schnell",
 )
@@ -706,64 +699,21 @@ def _cloudflare_proximo():
 
 
 def _gerar_imagem_ia(prompt):
-    """Retorna (imagem_PIL, None) ou (None, motivo legivel)."""
+    """Retorna (imagem_PIL, None) ou (None, motivo legivel).
+
+    v108: geracao de imagem SO pelo Cloudflare FLUX.1 schnell. O Gemini de imagem tem cota
+    ZERO no plano gratuito (429 em toda chamada), entao foi retirado para nao gastar tempo
+    nem poluir o log. Se o Cloudflare falhar, o chamador usa o gradiente da paleta.
+    """
     M = _m()
     erros = []
-
-    chave = getattr(M, "GEMINI_API_KEY", None)
-    if not chave:
-        erros.append("GEMINI_API_KEY nao configurada")
-    else:
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "responseModalities": ["TEXT", "IMAGE"],
-                "imageConfig": {"aspectRatio": "4:5"},
-            },
-        }
-        modelos_usados = list(getattr(M, "GEMINI_IMAGE_MODELOS", ()))
-        for extra in _GEMINI_IMAGE_EXTRA:
-            if extra not in modelos_usados:
-                modelos_usados.append(extra)
-        for modelo in modelos_usados:
-            _bl = getattr(M, "_gemini_bloqueado", None)
-            if _bl and _bl(modelo):  # sem cota ha pouco: nao gasta outra chamada que vai falhar
-                erros.append(f"{modelo}: em pausa (sem cota)")
-                continue
-            try:
-                url = (
-                    f"https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"{modelo}:generateContent?key={chave}"
-                )
-                r = requests.post(url, json=payload, timeout=60)
-                if r.status_code >= 400:
-                    print(f"[estilo] {modelo} HTTP {r.status_code}: {r.text[:200]}")
-                    _blq = getattr(M, "_gemini_bloquear", None)
-                    if _blq:
-                        _blq(modelo, r.status_code, r.text)
-                    dica = {
-                        429: "sem cota — confira plano/faturamento da chave Gemini",
-                        404: "modelo nao existe para esta chave",
-                        403: "chave sem permissao",
-                    }.get(r.status_code, "requisicao recusada")
-                    erros.append(f"{modelo}: HTTP {r.status_code} ({dica})")
-                    continue
-                raw = M._bytes_imagem_gemini(r.json())
-                if not raw:
-                    erros.append(f"{modelo}: respondeu sem imagem")
-                    continue
-                print(f"[estilo] imagem ok via Gemini {modelo}")
-                return M._fit_canvas(Image.open(io.BytesIO(raw))), None
-            except Exception as e:
-                print(f"[estilo] {modelo} falhou: {e}")
-                erros.append(f"{modelo}: {str(e)[:80]}")
 
     conta = os.getenv("CLOUDFLARE_ACCOUNT_ID")
     token = os.getenv("CLOUDFLARE_API_TOKEN")
     if conta and token:
         _ini = _cloudflare_proximo()
         _ordem = [_CLOUDFLARE_MODELOS[_ini]] + [m for m in _CLOUDFLARE_MODELOS if m != _CLOUDFLARE_MODELOS[_ini]]
-        for modelo_cf in _ordem:  # tenta o modelo do rodizio e, se falhar, os outros dois
+        for modelo_cf in _ordem:  # tenta o modelo do rodizio (hoje so o FLUX.1 schnell)
             try:
                 url = (
                     f"https://api.cloudflare.com/client/v4/accounts/{conta}"
