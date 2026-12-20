@@ -79,20 +79,15 @@ _REGRA_PSI = (
 )
 
 ESTILOS_V71 = {
-    # ───────────────────────────── KINTSUGI ─────────────────────────────
+    # ───────────────────────────── EMOTION ─────────────────────────────
     "gold": {
         "conceito": (
-            "Emotion(Kintsugi) prompt: Uma linguagem visual de expressão psicológica e emocional, na qual o Kintsugi "
+            "Emotion prompt: Uma linguagem visual de expressão psicológica e emocional, na qual a linguagem Emotion "
             "representa as marcas deixadas pelas experiências humanas e a maneira como elas passam a integrar nossa "
             "história. A ferida, a memória da dor e as experiências que nos transformaram não precisam ser escondidas "
             "ou negadas para que possamos reconhecer nosso próprio valor. Integração, não apagamento. "
             "Ressignificação, não idealização. Explorar visualmente trauma, luto, recomeço, aceitação e transformação "
-            "emocional por meio de composições simbólicas, sensíveis e não literais. A laca dourada deve ter aparência "
-            "real, brilho sutil, irregularidades e profundidade, nunca parecer uma linha amarela chapada. Sua aplicação "
-            "deve acompanhar organicamente a composição e o significado emocional do tema, não ficar restrita à "
-            "representação de objetos quebrados. Texturas artesanais, imperfeições naturais, luz suave de amanhecer e "
-            "atmosfera contemplativa. Evitar representações óbvias, ilustrações didáticas e metáforas visuais previsíveis. "
-            "A imagem deve comunicar profundidade emocional, acolhimento e humanidade."
+            "emocional por meio de composições simbólicas, sensíveis e não literais."
         ),
         "luz": (
             "soft dawn side-light from the left with warm solar-orange glints running along the gold",
