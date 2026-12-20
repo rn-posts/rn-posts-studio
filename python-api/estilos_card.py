@@ -73,9 +73,11 @@ ESTILOS = {
         "rotulo": "Kintsugi",
         "luz": "soft dawn side-light with warm solar-orange glints on the gold",
         "cena": (
-            "a single handmade ceramic bowl in matte deep navy and petroleum teal glaze, "
-            "broken and beautifully mended with luminous gold seams (kintsugi), resting "
-            "on dark stone, shallow depth of field, the gold veins catching light"
+            "Emotion(Kintsugi) prompt: a symbolic, sensitive and non-literal visual language about trauma, grief, "
+            "restarting, acceptance and emotional transformation. The gold lacquer is real, subtly luminous, irregular "
+            "and deep, never a flat yellow line; it follows the emotional meaning of the theme organically and is not "
+            "restricted to broken objects or predictable cracks. Handmade imperfection, contemplative dawn light, "
+            "navy, petroleum teal and sage, emotional depth, welcome and humanity"
         ),
     },
     "smoke": {
