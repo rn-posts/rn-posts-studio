@@ -22,9 +22,9 @@ _LOUCA = re.compile(r"\b(cup|cups|mug|mugs|glass|glasses|bowl|bowls|jar|jars|bel
 
 _MUNDOS = (
     "a garden or meadow outdoors, in plants, grass and flowers",
-    "a building facade or row of windows seen from outside at dusk or dawn, with light and shadow in the windows",
+    "pure atmosphere: light, haze, soft color fields and gradients with no recognisable objects, only a quality of air and light",
     "stone, sand and rock: walls, boulders, a quarry or a dry riverbed (no water)",
-    "a path, road, staircase or passage that leads somewhere, in a landscape or an old town",
+    "matter in close-up: the surface and grain of stone, paper, plaster, clay or cloth, shown as texture and light rather than as an object",
     "trees, branches, leaves, roots or a forest clearing",
     "sky, clouds and light over an open landscape (no sea, no lake)",
     "fabric, curtains, sheets or ribbon moving in light near a window or on a line outdoors",
@@ -32,6 +32,48 @@ _MUNDOS = (
     "a field, orchard or vineyard at a particular hour of the day",
     "a courtyard, terrace or garden wall with plants and weathered surfaces",
 )
+
+# Nome psicologico de cada estilo: so o que a IA de texto le (as chaves e os rotulos da tela nao mudam).
+# Evita que "Fumaca", "Kintsugi", "Gelo" etc. sejam lidos como objetos literais.
+_NOME_PSI = {
+    "gold": "Integration (what stayed and became part of the story)",
+    "smoke": "Release (a racing mind loosening)",
+    "portal": "Welcome (the first step toward being received)",
+    "ice": "Thaw (numbed feeling slowly returning)",
+    "floating": "Breathing room (few things, a lot of space)",
+    "macro": "Attention (noticing the small, precious detail)",
+    "museum": "Dignity (a personal story treated as worthy of respect)",
+    "sprout": "Beginning again (fragile life that persists)",
+    "roots": "Belonging (what holds a person up)",
+    "stone": "Grounding (steadiness when everything speeds up)",
+    "bluehour": "Threshold hour (between what ended and what begins)",
+    "shadow": "Contrast (what is understood by its shadow)",
+    "lamp": "Company in the dark (a small steady warmth)",
+    "thread": "Connection (what ties, tangles and mends)",
+    "mirror": "Self-perception (how a person sees themselves)",
+    "paper": "Blank page (room to begin, nothing written yet)",
+    "mosaic": "Many pieces, one whole",
+    "shelter": "Safety (feeling protected and held)",
+    "path": "Direction (moving forward without hurry)",
+    "watercolor": "Feeling without edges (emotion with no fixed shape)",
+    "ripple": "Reverberation (how one event spreads and settles)",
+    "maze": "Disorientation and the way through",
+    "time": "Patience (time as what heals)",
+    "table": "Being welcome (belonging at a shared place)",
+    "network": "Connections (memory, attention, links between things)",
+    "boundary": "Protective limit (a boundary as care)",
+}
+
+# Conceito psicologico (em vez do conceito com o objeto do estilo) para a leitura da IA de texto.
+_CONCEITO_PSI = {
+    "gold": ("healing as integration: the mark that stays and becomes part of the story, the wound that does not have to be hidden "
+             "to have value, what hurt being absorbed into who the person is. Shown as matter, not as a broken object: real gold lacquer "
+             "in thin irregular veins with a subtle sheen over a handmade, imperfect surface, soft dawn light. "
+             "Themes: trauma, grief, starting again, acceptance"),
+    "smoke": ("the relief of a racing mind: what weighs inside losing force and opening space, anxiety that is not solved but loosens. "
+              "Pure atmosphere: translucent vapor in slow believable motion with no visible source, soft light behind it, clean calm air "
+              "above. Themes: anxiety, rumination, mental overload"),
+}
 
 _PROMPT = (
     "You are the art director of a psychology clinic's Instagram. Translate a post theme into ONE image whose composition "
@@ -53,6 +95,12 @@ _PROMPT = (
     "relation, with the style's signature element as the vehicle. Name materials, scale, the hour of the day and where the "
     "light falls. Image models fail on busy scenes, so keep it simple and sharp.\n\n"
     "Rules:\n"
+    "- PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
+    "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
+    "Express the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension "
+    "versus release, one element out of step with the rest), not through a story, a building, a street or a stand-in for a person.\n"
+    "- The style name is a feeling, not an object: render its quality of light and matter and do not add the object its name "
+    "suggests (no fire where there is smoke, no broken slab or road where there is gold).\n"
     "- Never illustrate a keyword literally (emptiness = empty room, anxiety = storm, sadness = rain, busy = clock or calendar, "
     "healing = bandage).\n"
     "- Prefer scenes with atmosphere and space (landscape, architecture, light, nature) over tabletop still lifes. {loica}\n"
@@ -63,12 +111,12 @@ _PROMPT = (
     "- Calm, dignified, hopeful in tone, never gloomy or clinical.\n\n"
     "Examples of the level expected, each in a different world (other themes; never copy their objects):\n"
     "- Theme \"ansiedade pelo que ainda nem aconteceu\", style smoke: {{\"mecanismo\": \"the mind rehearsing a danger that does not "
-    "exist yet\", \"relacao\": \"near versus far\", \"leitura\": \"a threat that is only in the distance\", \"sujeito\": \"A sunlit wheat "
-    "field at midday under a clear sky, with one small dark column of smoke standing motionless at the far horizon, the rest of "
-    "the landscape calm and golden\"}}\n"
+    "exist yet\", \"relacao\": \"dense versus open\", \"leitura\": \"a threat that stays in the distance while the mind tightens\", \"sujeito\": \"Soft translucent vapor in slow "
+    "motion, dense and dark teal at the bottom of the frame and thinning upward into clear luminous air, a single warm point of light "
+    "behind it, no visible source, no objects and no scene\"}}\n"
     "- Theme \"cansaco de agradar todo mundo\", style gold: {{\"mecanismo\": \"carrying others while being worn down yourself\", "
-    "\"relacao\": \"held versus released\", \"leitura\": \"quiet weight borne without complaint\", \"sujeito\": \"A long old stone staircase "
-    "in warm afternoon light, every step worn smooth, with one step in the middle split by a crack mended with fine gold seams\"}}\n"
+    "\"relacao\": \"held versus released\", \"leitura\": \"quiet weight borne without complaint\", \"sujeito\": \"Extreme close-up of a matte handmade "
+    "clay surface in sage and navy, crossed by fine irregular veins of real gold lacquer that follow old fracture lines and glow softly in dawn side-light, no object and no scene\"}}\n"
     "- Theme \"o luto que ninguem ve\", style ice: {{\"mecanismo\": \"grief that has no place to be shown\", \"relacao\": \"outside "
     "versus inside\", \"leitura\": \"a hidden cold inside an ordinary day\", \"sujeito\": \"A garden in full bloom at dawn, every plant "
     "dusted with dew, except one small shrub in the middle crusted white with frost\"}}\n\n"
@@ -115,7 +163,7 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
              "Do NOT use cups, mugs, glasses, bowls, jars, bell jars, teapots, bottles, thermos, plates or vases: they are overused.")
     rnd = random.Random(zlib.crc32(f"{estilo}|{tema}|{int(seed or 0)}".encode()))
     mundo = rnd.choice(_MUNDOS)
-    prompt = _PROMPT.format(tema=tema, rotulo=rotulo, conceito=conceito, pessoas=pessoas, mundo=mundo, loica=loica)
+    prompt = _PROMPT.format(tema=tema, rotulo=_NOME_PSI.get(estilo, rotulo), conceito=_CONCEITO_PSI.get(estilo, conceito), pessoas=pessoas, mundo=mundo, loica=loica)
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],

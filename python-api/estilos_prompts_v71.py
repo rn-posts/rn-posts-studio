@@ -69,6 +69,15 @@ _REGRA_GERAL = (
     "If any family or composition instruction conflicts with this scale rule, obey this scale rule and use a wider believable view."
 )
 
+# Regra global (todos os estilos): o estado psicologico do tema, nunca a cena literal da frase
+_REGRA_PSI = (
+    "PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
+    "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
+    "Convey the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension versus "
+    "release). The style name is a feeling, not an object: do not add the object it suggests (no fire where there is smoke, no "
+    "broken slab or road where there is gold). Keep a calm, clean area in the upper-left third for the title."
+)
+
 ESTILOS_V71 = {
     # ───────────────────────────── KINTSUGI ─────────────────────────────
     "gold": {
@@ -737,6 +746,8 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     partes.append(f"Color story: {cor}.")
     partes.append(f"Emotional reading of the image: {leitura}.")
     partes.append(_REGRA_GERAL if (traducao and estilo == "portal") else d.get("regra", _REGRA_GERAL))  # Portal: a porta deixa de ser obrigatoria quando ha traducao
+    if traducao:  # regra global: estado psicologico, nao a cena literal da frase
+        partes.append(_REGRA_PSI)
     try:  # v99: regra propria do estilo, somada a regra geral
         from estilos_novos_v99 import REGRAS_ESTILOS as _R99
         if _R99.get(estilo):
