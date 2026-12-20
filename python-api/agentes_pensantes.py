@@ -565,4 +565,12 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         import traceback
         traceback.print_exc()
         relatorio["erro"] = f"{type(e).__name__}: {e}"
+    try:  # v104: resumo sempre visível no log do Render (antes ficava silencioso quando dava certo)
+        _resumo = (f"[agentes] estado={relatorio.get('estado')} fontes_ia={relatorio.get('fontes_ia')} "
+                   f"correcoes={len(relatorio.get('correcoes') or [])} nota={relatorio.get('qa', {}).get('nota')}")
+        if relatorio.get("erro"):
+            _resumo += f" erro={relatorio['erro']}"
+        print(_resumo)
+    except Exception:
+        pass
     return card, relatorio
