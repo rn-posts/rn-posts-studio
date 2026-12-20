@@ -82,11 +82,17 @@ ESTILOS_V71 = {
     # ───────────────────────────── KINTSUGI ─────────────────────────────
     "gold": {
         "conceito": (
-            "a fine-art still life of kintsugi as a metaphor for healing, trauma, grief and starting again: "
-            "something that was broken is whole again and the repair is the most beautiful part. Luminous gold "
-            "seams are the hero, rendered as real gold lacquer with a subtle metallic sheen and tiny natural "
-            "irregularities, never a flat yellow line. The mended piece is matte, handmade and imperfect, in the "
-            "clinic palette"
+            "Emotion(Kintsugi) prompt: Uma linguagem visual de expressão psicológica e emocional, na qual o Kintsugi "
+            "representa as marcas deixadas pelas experiências humanas e a maneira como elas passam a integrar nossa "
+            "história. A ferida, a memória da dor e as experiências que nos transformaram não precisam ser escondidas "
+            "ou negadas para que possamos reconhecer nosso próprio valor. Integração, não apagamento. "
+            "Ressignificação, não idealização. Explorar visualmente trauma, luto, recomeço, aceitação e transformação "
+            "emocional por meio de composições simbólicas, sensíveis e não literais. A laca dourada deve ter aparência "
+            "real, brilho sutil, irregularidades e profundidade, nunca parecer uma linha amarela chapada. Sua aplicação "
+            "deve acompanhar organicamente a composição e o significado emocional do tema, não ficar restrita à "
+            "representação de objetos quebrados. Texturas artesanais, imperfeições naturais, luz suave de amanhecer e "
+            "atmosfera contemplativa. Evitar representações óbvias, ilustrações didáticas e metáforas visuais previsíveis. "
+            "A imagem deve comunicar profundidade emocional, acolhimento e humanidade."
         ),
         "luz": (
             "soft dawn side-light from the left with warm solar-orange glints running along the gold",
@@ -172,10 +178,14 @@ ESTILOS_V71 = {
     # ───────────────────────────── FUMAÇA ─────────────────────────────
     "smoke": {
         "conceito": (
-            "an ethereal, tactile atmospheric photograph about anxious, racing thoughts loosening and dissolving: "
-            "soft volumes of mist, vapor, smoke or other weightless matter are the hero, with convincing fluid "
-            "dynamics, delicate translucent edges and slow calm motion frozen mid-flow. The feeling is weight "
-            "leaving the chest and air returning, with clean clear space opening above the dissipating shapes"
+            "Emotion(Bruma) prompt: O que pesa por dentro encontra novas possibilidades de existir. A intensidade "
+            "que diminui, os pensamentos que deixam de ocupar todo o espaço, a inquietação que gradualmente cede "
+            "lugar a uma experiência interna mais leve. A possibilidade de encontrar serenidade mesmo quando algumas "
+            "questões permanecem sem resposta. Uma representação psicológica da ansiedade, da ruminação e da sobrecarga "
+            "mental, explorando a transição entre tensão e tranquilidade, agitação e repouso, sem representar literalmente "
+            "esses estados. Movimentos fluidos, sutis e orgânicos, transparências, sobreposições e profundidade "
+            "atmosférica. Luz suave e difusa, sensação de amplitude e espaço interior. Composição delicada, sem efeitos "
+            "artificiais ou elementos visuais óbvios."
         ),
         "luz": (
             "backlit by a low warm solar-orange dawn glow that lights the edges of the shapes",
@@ -256,10 +266,14 @@ ESTILOS_V71 = {
     # ───────────────────────────── PORTAL ─────────────────────────────
     "portal": {
         "conceito": (
-            "a threshold photograph about welcome and the courage of a first step (and a first consultation): an "
-            "opening, passage or crossing point leads from a quieter, shadowed side toward luminous dawn light. "
-            "The viewer feels invited, never pushed. The light beyond is warm and hopeful; the near side is calm, "
-            "safe and softly dark. No one is in the frame"
+            "Emotion(Limiar) prompt: A transição entre o que já é conhecido e as possibilidades que começam a surgir. "
+            "A vulnerabilidade diante do desconhecido, a ambivalência entre permanecer e avançar, a dificuldade de "
+            "reconhecer as próprias necessidades e a coragem de permitir-se acolher. O encontro com novas possibilidades "
+            "de compreensão, cuidado e transformação. Uma representação psicológica da busca por ajuda, dos movimentos "
+            "de mudança, da abertura emocional e dos recomeços, sem representações literais ou narrativas explícitas. "
+            "Composição simbólica, materiais de aparência natural, luz de amanhecer suave e difusa, profundidade "
+            "atmosférica e sombras delicadas. Sensação de acolhimento, intimidade e possibilidade, sem dramatização ou "
+            "idealização."
         ),
         "luz": (
             "golden-orange sunrise light flooding in from beyond the opening",
@@ -354,11 +368,15 @@ ESTILOS_V71 = {
     # ───────────────────────────── GELO ─────────────────────────────
     "ice": {
         "conceito": (
-            "a photograph about frozen, numbed emotions beginning to thaw (grief, depression, emotional shutdown). "
-            "The sense of cold, stillness and suspended feeling is expressed through frost, crystal, condensation, "
-            "glass, cold-toned materials or ice, and the first warmth of dawn light is already changing it. "
-            "Transformation from rigid to fluid is the story, not any single object. A plain ice cube is NOT "
-            "required and is avoided unless named in the subject"
+            "Emotion(Degelo) prompt: A experiência de voltar a sentir depois de um período de distanciamento emocional. "
+            "A ausência de sensações, o recolhimento diante da dor, a dificuldade de estabelecer contato com aquilo que "
+            "antes despertava afeto e a possibilidade de recuperar gradualmente a conexão consigo mesmo. O tempo interno "
+            "de cada pessoa, a delicadeza dos pequenos movimentos e a retomada da sensibilidade. Uma representação "
+            "psicológica do luto, da depressão e do entorpecimento emocional, explorando a relação entre vulnerabilidade, "
+            "acolhimento e disponibilidade afetiva, sem representações literais. Texturas translúcidas, superfícies "
+            "delicadas, transparências e refrações naturais, com sinais sutis de transformação. Um ponto de luz quente, "
+            "discreto, sugere uma mudança de temperatura emocional. Composição contemplativa, materiais realistas e "
+            "atmosfera intimista, sem dramatização ou idealização."
         ),
         "luz": (
             "first warm solar-orange light refracting through the cold material",
@@ -441,11 +459,15 @@ ESTILOS_V71 = {
     # ───────────────────────────── FLUTUANTE ─────────────────────────────
     "floating": {
         "conceito": (
-            "a minimalist, weightless composition with very few symbolic objects (three to five) suspended in "
-            "mid-air, each with plenty of room to breathe. The objects are real, tangible and beautifully lit with "
-            "believable soft shadows or none, arranged with deliberate rhythm. The emptiness around them is part "
-            "of the design and carries the calm. Each object stands for something gentle: care, direction, "
-            "opportunity, balance, a first step"
+            "Emotion(Suspensão) prompt: Os movimentos internos que se alternam entre sustentação, instabilidade e ausência. "
+            "Aquilo que exige esforço para permanecer, o que oferece apoio, o que se perdeu e o que ainda não encontrou "
+            "seu lugar. A experiência de tentar preservar algum equilíbrio enquanto diferentes necessidades, emoções e "
+            "exigências coexistem. Uma representação psicológica da sobrecarga, da perda de referência e da busca por "
+            "equilíbrio emocional, sem representações literais ou explicações visuais óbvias. Três a cinco elementos "
+            "suspensos, com formas orgânicas e presença visual bem definida, estabelecendo relações sutis de distância, "
+            "peso e equilíbrio. Amplo espaço negativo ao redor de cada elemento, sombras suaves e coerentes, composição "
+            "contemplativa e assimetrias delicadas. Objetos em escala real, sem fios visíveis ou desfoque de movimento. "
+            "Atmosfera minimalista, silenciosa e expressiva."
         ),
         "luz": (
             "soft diffused dawn light with gentle shadows",

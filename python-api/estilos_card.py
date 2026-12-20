@@ -80,7 +80,7 @@ ESTILOS = {
     },
     "smoke": {
         "tipo": "cena",
-        "rotulo": "Fumaça",
+        "rotulo": "Bruma",
         "luz": "low warm solar-orange dawn glow backlighting the mist",
         "cena": (
             "slow ribbons of soft mist and smoke dissolving upward into clear air, "
@@ -89,7 +89,7 @@ ESTILOS = {
     },
     "portal": {
         "tipo": "cena",
-        "rotulo": "Portal",
+        "rotulo": "Limiar",
         "luz": "golden-orange sunrise light flooding in from outside the doorway",
         "cena": (
             "an open wooden doorway seen from a quiet dark interior, bright dawn light "
@@ -99,7 +99,7 @@ ESTILOS = {
     },
     "ice": {
         "tipo": "cena",
-        "rotulo": "Gelo",
+        "rotulo": "Degelo",
         "luz": "first warm solar-orange light refracting through the ice",
         "cena": (
             "clear ice slowly melting into still transparent water, teal and petroleum "
@@ -108,7 +108,7 @@ ESTILOS = {
     },
     "floating": {
         "tipo": "cena",
-        "rotulo": "Flutuante",
+        "rotulo": "Suspensão",
         "luz": "soft diffused dawn light, gentle shadows",
         "cena": (
             "three or four simple symbolic objects gently suspended in mid-air with lots of "
@@ -522,9 +522,12 @@ def _enriquecer(estilo, tema, seed, sem_pessoas=False):
         elif estilo in _VAR:
             v = _VAR[estilo]
             if estilo == "gold":
-                partes.append(f"Specific scene (this takes priority over the generic description): {esc(v['sujeito'])}, "
-                              f"kintsugi-mended with {esc(v['extra'])}, {esc(v['onde'])}; {esc(v['comp'])}; "
-                              f"{esc(v['luz'])}; {esc(v['detalhe'])}.")
+                partes.append(f"Emotion(Kintsugi) symbolic composition: {esc(v['sujeito'])}; integrate the emotional "
+                              f"meaning through {esc(v['extra'])}, material texture, light and atmosphere, not through "
+                              f"a literal broken object or a predictable crack. {esc(v['onde'])}; {esc(v['comp'])}; "
+                              f"{esc(v['luz'])}; {esc(v['detalhe'])}. The gold lacquer must appear real, subtly "
+                              f"shimmering, irregular and organic, and may follow the theme's memory, grief, acceptance "
+                              f"or transformation rather than an object fracture.")
             elif estilo == "smoke":
                 partes.append(f"Specific scene (this takes priority over the generic description): {esc(v['sujeito'])} "
                               f"{esc(v['onde'])}; {esc(v['luz'])}; {esc(v['comp'])}.")

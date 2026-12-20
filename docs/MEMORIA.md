@@ -114,6 +114,18 @@ Use este modelo ao finalizar cada tarefa:
 - **Causa:** a correção local só era mantida quando a nota geral subia; uma melhoria de integração podia ser descartada porque outro critério ainda estava ruim.
 - **Correção:** a correção agora é mantida quando melhora o critério específico reprovado; o piso secundário foi elevado para 72px; a correção por linha passou a agir também em pequenas palavras; o escurecimento/limpeza da área do título ficou mais forte e remove detalhe reconhecível de plantas e cortinas.
 
+### 2026-12-20 — Kintsugi como linguagem emocional
+
+- **Pedido:** substituir a descrição literal de `/gold — Kintsugi` por um prompt `Emotion(Kintsugi)` centrado em trauma, luto, recomeço, aceitação, integração e transformação emocional.
+- **Alteração:** o conceito do estilo foi reescrito com laca dourada real, brilho sutil, irregularidades, textura artesanal, luz suave de amanhecer, marinho, petróleo e sálvia; a metáfora passou a ser simbólica e não literal.
+- **Regra removida:** o montador não força mais a frase `kintsugi-mended` nem exige que o significado apareça somente como objeto quebrado; a laca pode acompanhar organicamente a memória, a dor e a transformação do tema.
+
+### 2026-12-20 — novos nomes e prompts emocionais dos estilos poéticos
+
+- **Pedido:** substituir Fumaça/smoke por Bruma, Portal por Limiar, Gelo por Degelo e Flutuante por Suspensão, usando os prompts psicológicos fornecidos.
+- **Alteração:** conceitos, descrições da interface e rótulos da API foram atualizados; os IDs técnicos (`smoke`, `portal`, `ice`, `floating`) foram preservados para não quebrar chamadas existentes.
+- **Identidade preservada:** a mudança altera a linguagem emocional e os nomes exibidos, mantendo os estilos selecionáveis, a paleta e as famílias de composição compatíveis.
+
 ### 2026-12-14 — legendas com cara de IA e -palavra sem fundo no título
 
 - **Problema:** legendas em tom de autoajuda, previsíveis e rasas (lista de 36 vícios a evitar); `-palavra` no meio da linha saía escrita no card, sem fundo.
