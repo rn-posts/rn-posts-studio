@@ -602,6 +602,14 @@ except Exception as _ex88:
     print(f"[v88] acabamento dos estilos nao carregado: {_ex88}")
 
 
+# O FLUX le so o comeco do prompt: a assinatura emocional do estilo entra logo depois do sujeito (nao no fim, onde se perde).
+_ASSINATURA_PADRAO = "Mood: calm, warm and welcoming, never ominous or eerie, no eye-like or mouth-like shapes."
+_ASSINATURA_FLUX = {
+    "gold": ("Style signature: a mark held inside a whole surface in warm dawn light, integrated and accepted, never an open "
+             "wound; calm and welcoming, never dark or eerie; no holes, spikes, radiating cracks or eye-like shapes."),
+}
+
+
 def _prompt(estilo, tema="", variante=None, seed=None):
     e = ESTILOS[estilo]
     M = _m()
@@ -640,7 +648,7 @@ def _prompt(estilo, tema="", variante=None, seed=None):
             cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
             if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o sentido psicologico vai primeiro
-                _psi_vis = ""
+                _psi_vis = " " + _ASSINATURA_FLUX.get(estilo, _ASSINATURA_PADRAO)
                 if _tr.get("mecanismo"):
                     _psi_vis += f" The psychology the image must make visible: {_tr['mecanismo']}."
                 if _tr.get("relacao"):
@@ -719,7 +727,7 @@ def _gerar_imagem_ia(prompt):
                     f"https://api.cloudflare.com/client/v4/accounts/{conta}"
                     f"/ai/run/{modelo_cf}"
                 )
-                payload_cf = {"prompt": prompt[:2000]}
+                print(f"[estilo] prompt enviado ao FLUX (inicio): {prompt[:700]}"); payload_cf = {"prompt": prompt[:2000]}
                 if "flux" in modelo_cf:
                     payload_cf["steps"] = 6
                 r = requests.post(

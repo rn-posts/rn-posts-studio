@@ -100,6 +100,8 @@ _PROMPT = (
     "versus release, one element out of step with the rest), not through a story, a building, a street or a stand-in for a person.\n"
     "- The style name is a feeling, not an object: render its quality of light and matter and never add the literal object or scene "
     "its name happens to suggest.\n"
+    "- Integration, not injury: never show a hole, cavity, knot, crack, spike, scar or any eye-like or mouth-like shape as the subject. "
+    "Hidden pain is carried by warmth, light and calm surface, not by a drawn wound; any mark sits quietly inside a whole, warm surface.\n"
     "- Never illustrate a keyword literally (emptiness = empty room, anxiety = storm, sadness = rain, busy = clock or calendar, "
     "healing = bandage).\n"
     "- Prefer scenes with atmosphere and space (landscape, architecture, light, nature) over tabletop still lifes. {loica}\n"
