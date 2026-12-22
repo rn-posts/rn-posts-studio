@@ -603,10 +603,12 @@ except Exception as _ex88:
 
 
 # O FLUX le so o comeco do prompt: a assinatura emocional do estilo entra logo depois do sujeito (nao no fim, onde se perde).
-_ASSINATURA_PADRAO = "Mood: calm, warm and welcoming, never ominous or eerie, no eye-like or mouth-like shapes."
+_ASSINATURA_PADRAO = ("Real-world photograph of a believable, physically possible place; nothing glowing from within, burning or surreal. "
+                      "Mood: calm, warm and welcoming, never ominous or eerie, no eye-like or mouth-like shapes.")
 _ASSINATURA_FLUX = {
-    "gold": ("Style signature: a mark held inside a whole surface in warm dawn light, integrated and accepted, never an open "
-             "wound; calm and welcoming, never dark or eerie; no holes, spikes, radiating cracks or eye-like shapes."),
+    "gold": ("Style signature: an ordinary, believable place in soft warm dawn light, calm and welcoming, nothing glowing, burning or "
+             "surreal; the feeling of something hard that has been accepted and now belongs to the story, never an open wound; "
+             "no holes, spikes, radiating cracks or eye-like shapes."),
 }
 
 

@@ -20,11 +20,14 @@ _CACHE = {}
 _HUMANO = re.compile(r"\b(person|people|man|woman|girl|boy|child|children|hand|hands|finger|fingers|face|faces|silhouette|figure|portrait|body)\b", re.I)
 _LOUCA = re.compile(r"\b(cup|cups|mug|mugs|glass|glasses|bowl|bowls|jar|jars|bell jar|teacup|teacups|teapot|bottle|bottles|thermos|plate|plates|saucer|vase)\b", re.I)
 
+# Quando pessoa e permitida (sem Ronilson): so rosto, maos, dedos e retrato continuam proibidos (o gerador deforma).
+_HUMANO_ROSTO = re.compile(r"\b(face|faces|hand|hands|finger|fingers|portrait|selfie)\b|close-up of a (?:person|man|woman)", re.I)
+
 _MUNDOS = (
     "a garden or meadow outdoors, in plants, grass and flowers",
-    "pure atmosphere: light, haze, soft color fields and gradients with no recognisable objects, only a quality of air and light",
-    "stone, sand and rock: walls, boulders, a quarry or a dry riverbed (no water)",
-    "matter in close-up: the surface and grain of stone, paper, plaster, clay or cloth, shown as texture and light rather than as an object",
+    "an ordinary home at a particular hour (living room, hallway, bedroom or kitchen doorway), shown through its light and the quiet traces of a day: a light left on, a door ajar, an unmade bed, a coat on a chair",
+    "an ordinary workplace, classroom, clinic waiting room or shop at a particular hour of the day, the lights on",
+    "an ordinary street, stairwell, doorway or bus stop at a particular hour of the day, seen from a normal human height",
     "trees, branches, leaves, roots or a forest clearing",
     "sky, clouds and light over an open landscape (no sea, no lake)",
     "fabric, curtains, sheets or ribbon moving in light near a window or on a line outdoors",
@@ -67,8 +70,8 @@ _NOME_PSI = {
 # Conceito psicologico (em vez do conceito com o objeto do estilo) para a leitura da IA de texto.
 _CONCEITO_PSI = {
     "gold": ("healing as integration: the mark that stays and becomes part of the story, the wound that does not have to be hidden "
-             "to have value, what hurt being absorbed into who the person is. Shown as matter, not as a broken or mended object: a "
-             "handmade, imperfect surface whose tone shifts softly where it was touched by time, a subtle warm sheen, soft dawn light. "
+             "to have value, what hurt being absorbed into who the person is. Shown in a believable everyday place in soft, warm dawn "
+             "light, calm and welcoming: nothing glowing, burning or surreal, no broken or mended object. "
              "Themes: trauma, grief, starting again, acceptance"),
     "smoke": ("the relief of a racing mind: what weighs inside losing force and opening space, anxiety that is not solved but loosens. "
               "Pure atmosphere: translucent vapor in slow believable motion with no visible source, soft light behind it, clean calm air "
@@ -96,12 +99,17 @@ _PROMPT = (
     "Rules:\n"
     "- PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
     "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
-    "Express the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension "
-    "versus release, one element out of step with the rest), not through a story, a building, a street or a stand-in for a person.\n"
+    "Express the state through the mood, light and details of a believable place (weight versus openness, warmth versus cold, tension "
+    "versus release, one element out of step with the rest), not by drawing what the words literally say.\n"
     "- The style name is a feeling, not an object: render its quality of light and matter and never add the literal object or scene "
     "its name happens to suggest.\n"
     "- Integration, not injury: never show a hole, cavity, knot, crack, spike, scar or any eye-like or mouth-like shape as the subject. "
     "Hidden pain is carried by warmth, light and calm surface, not by a drawn wound; any mark sits quietly inside a whole, warm surface.\n"
+    "- BELIEVABLE AND RECOGNISABLE: a real, physically possible place photographed as it is. Nothing glows from within, burns, floats, "
+    "melts, levitates or looks magical or surreal (no glowing stones, embers, lava, fire, impossible light). The reader must recognise "
+    "a real moment of their own inner life in it (how thoughts, emotions, behaviours or the question of existence feel from the inside), "
+    "carried by an ordinary place and the quiet traces of everyday life (a light left on, a door ajar, an unmade bed, a coat on a chair, "
+    "an empty bench), not by a strange symbolic object.\n"
     "- Never illustrate a keyword literally (emptiness = empty room, anxiety = storm, sadness = rain, busy = clock or calendar, "
     "healing = bandage).\n"
     "- Prefer scenes with atmosphere and space (landscape, architecture, light, nature) over tabletop still lifes. {loica}\n"
@@ -112,12 +120,12 @@ _PROMPT = (
     "- Calm, dignified, hopeful in tone, never gloomy or clinical.\n\n"
     "Examples of the level expected, each in a different world (other themes; never copy their objects):\n"
     "- Theme \"ansiedade pelo que ainda nem aconteceu\", style smoke: {{\"mecanismo\": \"the mind rehearsing a danger that does not "
-    "exist yet\", \"relacao\": \"dense versus open\", \"leitura\": \"a threat that stays in the distance while the mind tightens\", \"sujeito\": \"Soft translucent vapor in slow "
-    "motion, dense and dark teal at the bottom of the frame and thinning upward into clear luminous air, a single warm point of light "
-    "behind it, no visible source, no objects and no scene\"}}\n"
+    "exist yet\", \"relacao\": \"dense versus open\", \"leitura\": \"a threat that stays in the distance while the mind tightens\", \"sujeito\": \"A quiet residential street at dawn in "
+    "a thin natural morning mist, grey and dense at the far end of the road and thinning to clear pale sky above, one warm window "
+    "light far away, nobody in sight\"}}\n"
     "- Theme \"cansaco de agradar todo mundo\", style gold: {{\"mecanismo\": \"carrying others while being worn down yourself\", "
-    "\"relacao\": \"held versus released\", \"leitura\": \"quiet weight borne without complaint\", \"sujeito\": \"Extreme close-up of a matte handmade "
-    "surface in sage and navy, its tone shifting softly along a long weathered seam of light, a faint warm glow in the dawn side-light, no object and no scene\"}}\n"
+    "\"relacao\": \"held versus released\", \"leitura\": \"quiet weight borne without complaint\", \"sujeito\": \"A tidy living room at dawn seen from the doorway, cushions straightened and shoes lined up by the door "
+    "for everyone else, one armchair by the window left empty and softly lit by the first warm light, nothing glowing, nobody in sight\"}}\n"
     "- Theme \"o luto que ninguem ve\", style ice: {{\"mecanismo\": \"grief that has no place to be shown\", \"relacao\": \"outside "
     "versus inside\", \"leitura\": \"a hidden cold inside an ordinary day\", \"sujeito\": \"A garden in full bloom at dawn, every plant "
     "dusted with dew, except one small shrub in the middle crusted white with frost\"}}\n\n"
@@ -125,7 +133,7 @@ _PROMPT = (
 )
 
 
-def _extrair(txt, permitir_louca=False):
+def _extrair(txt, permitir_louca=False, permitir_pessoa=False):
     m = re.search(r"\{.*\}", txt or "", re.S)
     if not m:
         return None
@@ -137,7 +145,7 @@ def _extrair(txt, permitir_louca=False):
     sujeito = str(d.get("sujeito", "")).strip()
     if len(leitura) < 20 or len(sujeito) < 25:
         return None
-    if _HUMANO.search(sujeito):
+    if (_HUMANO_ROSTO if permitir_pessoa else _HUMANO).search(sujeito):
         return None
     if not permitir_louca and _LOUCA.search(sujeito):
         return None
@@ -158,7 +166,11 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
         print("[traducao_psi] GROQ_API_KEY ausente no servidor: usando o fluxo antigo")
         return None
     pessoas = ("A person may be added later by another step: describe only the setting, props and light, never a person."
-               if com_pessoa else "No people, faces, hands, silhouettes or body parts.")
+               if com_pessoa else
+               "ONE person may appear, only when it makes the idea clearer: seen from behind or from a distance, small in the frame, "
+               "face not visible, doing something ordinary that carries the theme (sitting alone on a bench, standing at a window, "
+               "walking down a street, sitting a little apart from a group). Never faces, hands, fingers or close-ups of people. "
+               "No person at all is also fine.")
     mesa = (estilo == "table")  # o estilo Mesa e justamente sobre a mesa: louca permitida
     loica = ("Tableware is allowed because this style is about the table." if mesa else
              "Do NOT use cups, mugs, glasses, bowls, jars, bell jars, teapots, bottles, thermos, plates or vases: they are overused.")
@@ -177,10 +189,11 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
                               json=corpo, timeout=40)
             r.raise_for_status()
             _txt = r.json()["choices"][0]["message"].get("content") or ""
-            res = _extrair(_txt, permitir_louca=mesa)
+            res = _extrair(_txt, permitir_louca=mesa, permitir_pessoa=not com_pessoa)
             if not res:
                 print(f"[traducao_psi] {modelo}: resposta fora do formato ou com louca/pessoa: {_txt[:160]!r}")
             if res:
+                res["pessoa_permitida"] = not com_pessoa
                 print(f"[traducao_psi] {estilo} | mundo={mundo[:35]} | mecanismo={res['mecanismo'][:60]} | relacao={res['relacao'][:30]} | {res['sujeito'][:90]}")
                 if len(_CACHE) > 200:
                     _CACHE.clear()

@@ -73,7 +73,7 @@ _REGRA_GERAL = (
 _REGRA_PSI = (
     "PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
     "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
-    "Convey the state through atmosphere, light, texture and matter (weight versus openness, warmth versus cold, tension versus "
+    "Convey the state through the mood and light of a believable, physically possible place; nothing glows from within, burns, floats or looks surreal (weight versus openness, warmth versus cold, tension versus "
     "release). The style name is a feeling, not an object: never add the literal object or scene its name happens to suggest. "
     "Keep a calm, clean area in the upper-left third for the title."
 )
@@ -758,6 +758,11 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     partes.append(f"Color story: {cor}.")
     partes.append(f"Emotional reading of the image: {leitura}.")
     partes.append(_REGRA_GERAL if (traducao and estilo == "portal") else d.get("regra", _REGRA_GERAL))  # Portal: a porta deixa de ser obrigatoria quando ha traducao
+    if traducao and traducao.get("pessoa_permitida"):  # sem Ronilson: uma pessoa de costas ou distante so se o sujeito trouxer
+        partes[-1] = partes[-1].replace(
+            "No people, faces, hands or body parts anywhere in the frame.",
+            "A person appears only if the subject describes one, seen from behind or at a distance with the face not visible; "
+            "never faces, hands or close-ups of people.")
     if traducao:  # regra global: estado psicologico, nao a cena literal da frase
         partes.append(_REGRA_PSI)
     try:  # v99: regra propria do estilo, somada a regra geral
