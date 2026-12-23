@@ -702,6 +702,14 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
             "plastic CGI look, hospital fluorescent feel, giant oversized foreground plants/objects, or muddy unreadable smudges."
         )
 
+        try:  # intencao do estilo (traducao_psi): a revisao confere se a imagem a carrega
+            from traducao_psi import _GRAMATICA_VISUAL as _GV
+            _gv = _GV.get(estilo)
+        except Exception:
+            _gv = None
+        intencao = (f"Style intent the image must visibly carry: {_gv}. A generic postcard landscape (a lone tree, a field at sunset, "
+                    "a mountain, the sea, a road to the horizon) or any scene that does not carry this idea scores coerencia <= 4.\n") if _gv else ""
+
         if com_pessoa:
             criterios_lista = _CRITERIOS_FOTO
             pergunta = (
@@ -740,6 +748,7 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
                 "4. espaco_texto: there is a clear, calm, uncluttered negative-space zone (especially upper-left/mid-left) where large typography "
                 "can sit without competing with bright glare, faces, or busy foliage.\n"
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
+                f"{intencao}"
                 'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n,"problemas":["..."]} '
                 "(up to 3 short sentences in Brazilian Portuguese)."
             )

@@ -29,10 +29,10 @@ _MUNDOS = (
     "an ordinary workplace, classroom, clinic waiting room or shop at a particular hour of the day, the lights on",
     "an ordinary street, stairwell, doorway or bus stop at a particular hour of the day, seen from a normal human height",
     "trees, branches, leaves, roots or a forest clearing",
-    "sky, clouds and light over an open landscape (no sea, no lake)",
+    "a quiet public place in a town (a bench in a square, a library corner, a bakery before opening, a laundromat at night, a bus or train window seat), at a particular hour",
     "fabric, curtains, sheets or ribbon moving in light near a window or on a line outdoors",
     "an interior shown only through light, shadow and architecture (doors, arches, corridors, windows), without tableware",
-    "a field, orchard or vineyard at a particular hour of the day",
+    "a kitchen, hallway or bathroom in the early morning or late at night, shown through its light and the traces of someone's routine",
     "a courtyard, terrace or garden wall with plants and weathered surfaces",
 )
 
@@ -78,11 +78,73 @@ _CONCEITO_PSI = {
               "above. Themes: anxiety, rumination, mental overload"),
 }
 
+# Gramatica visual de cada estilo: como a ideia psicologica do estilo aparece numa FOTO real e crivel (a IA de texto le isto).
+# Sem isso, o mundo sorteado vira cartao-postal (arvore sozinha num campo) que nao expressa o estilo.
+_GRAMATICA_VISUAL = {
+    "gold": ("marks that stay and become part of the story, still cared for: a worn, mended or scarred thing that is clearly still loved "
+             "and used, with the mark visible and calmly accepted (a stair step polished hollow by years, a wall crack painted over with "
+             "the crack still showing, a coat with a visible patch on a hook by the door, an old wooden table with scars in a warm lived-in "
+             "room, a tree with a healed old scar and new growth around it). The mark is part of the whole and warmly lit, never an open wound"),
+    "smoke": ("the weight in the mind easing and leaving room: something dense thinning into open air in a real place (natural morning "
+              "mist lifting off a quiet street or valley, a hazy room clearing as a window opens, a dim crowded corridor opening onto a "
+              "bright empty space), tension giving way to space"),
+    "portal": ("standing at the threshold between what is known and what could begin, fear and possibility together: a door ajar onto a "
+               "lit space, a gate, the end of a corridor, a doorway between dim and bright, real materials, warm light beyond"),
+    "ice": ("feeling returning after numbness: something cold and still beginning to soften in one small believable place (a frosted "
+            "window with one clear patch of warm morning light, frost melting off a single branch in the first sun, one warm sunbeam "
+            "reaching the floor of a cold room)"),
+    "floating": ("overload and the effort to keep balance: several things held up at once with calm space around them, in believable "
+                 "physics (objects stacked, balanced, carried or hung from a line or hooks); nothing levitates"),
+    "macro": ("noticing the small thing that carries a whole story: a close, sharp look at an ordinary detail of daily life that holds "
+              "feeling (a worn door handle, a folded note, a thread on a sleeve, a key in a lock, a first leaf), soft background"),
+    "museum": ("a personal story treated as worthy of respect: one humble, worn, personal thing given the quiet dignity of a gallery, "
+               "lit with care on a plain wall or floor, no labels and no text"),
+    "sprout": ("fragile life that persists: something small and new growing where it is hard (a seedling in a crack of a wall or "
+               "pavement, a new leaf on an old pruned branch, a plant on a windowsill reaching the light), tender, never triumphant"),
+    "roots": ("what holds a person up, unseen: the strong hidden base beneath something that stands (an old tree gripping stone, roots "
+              "in a bank, the foundations of an old house, a doorstep worn by generations), warm and safe, never gloomy"),
+    "stone": ("steadiness while everything speeds up: a solid, still thing that keeps its place while the world moves around it (a bench "
+              "or doorstep in a hurried street with soft motion around it, a heavy gatepost, a worn stone step), calm and grounded"),
+    "bluehour": ("the in-between hour when the hard night is not over but something is changing: an ordinary real place at the blue hour "
+                 "with one thin warm line or a single lit window beginning, quiet and intimate, no tourist skyline"),
+    "shadow": ("parts of oneself not yet understood living side by side: light and shade sharing the same space without conflict (a room "
+               "split by window light and soft shade, a wall with the shadow of a plant), never shadows of people"),
+    "lamp": ("a small steady warmth when there are no answers: one warm light inside a larger dim place, keeping company (a lamp left on "
+             "in a window at dusk, a hallway light for someone coming home, a porch light), calm, not romantic"),
+    "thread": ("what ties, tangles and mends between people: real threads, cords or ropes connecting things, partly knotted and partly "
+               "smooth, with one clear line continuing (a knitting in progress, a cord being untangled, a clothesline between two windows)"),
+    "mirror": ("how one sees oneself versus how one is: a reflection that differs gently from what is in front of it (a window showing a "
+               "softer, warmer version of the room, a puddle holding the sky), never a face or a person"),
+    "paper": ("feelings finding form: blank or lightly marked paper with room to begin (an open notebook with empty pages and a pencil "
+              "laid across it at a window, crumpled pages beside one smooth page), no readable words"),
+    "mosaic": ("parts that did not fit starting to coexist: many different pieces forming one whole with the differences visible (a "
+               "patchwork quilt, an old floor of mismatched tiles, a wall of stones of different kinds), warm and whole"),
+    "shelter": ("being protected and held, guard lowered: a small, warm, lived-in refuge at human scale (a blanket on a chair by a "
+                "window, a reading corner, a hallway with coats, a bed with a lamp), nothing threatening, soft light"),
+    "path": ("moving forward slowly without certainty: a plainly walkable way with light ahead (a footpath, a staircase, a long "
+             "corridor), ordinary and patient, never an epic mountain trail"),
+    "watercolor": ("emotion without words, abstract on purpose: soft overlapping washes of real wet pigment on paper; no objects, no "
+                   "landscape and no people"),
+    "ripple": ("how one event spreads and settles: a small cause and widening calm rings on a still surface at garden or tabletop scale "
+               "(a puddle, a basin, raked sand), never the sea"),
+    "maze": ("feeling lost with a hint of a way through: a pattern of paths seen calmly from above with one clear way lit warmly (a "
+             "garden hedge maze, a stone labyrinth, narrow alleys with one lit passage), never claustrophobic"),
+    "time": ("time as what heals and asks for patience: a real place that shows time passing (bands of sunlight lying at different "
+             "places on a floor, a worn doorstep, a plant in three stages), no readable clock"),
+    "table": ("who is welcome to sit and share: a table that holds presence and absence (set for several with one place left open, two "
+              "chairs facing each other, the table after a conversation), warm and human"),
+    "network": ("how thoughts, memories and people link: branching and linking patterns in real things (leaf veins, branches against a "
+                "dawn sky, a dewy spider web, roots), delicate and calm, never a brain or a digital graphic"),
+    "boundary": ("a limit as care, not rejection: a clear but kind edge that protects a warm side (a closed gate with a lit garden "
+                 "behind it, a closed door with warm light under it, a line of stones dividing sun and shade), no bars or heavy locks"),
+}
+
 _PROMPT = (
     "You are the art director of a psychology clinic's Instagram. Translate a post theme into ONE image whose composition "
     "tells the emotional, psychological or social meaning of the theme at first glance, without any caption.\n\n"
     "THEME (Portuguese, read it exactly as written and keep its meaning): \"{tema}\"\n"
     "VISUAL STYLE: {rotulo}. Its feel: {conceito}\n\n"
+    "{gramatica}"
     "STYLE AS VEHICLE: the style's signature quality of light and matter must be visibly present, but as the carrier of the idea: "
     "the one thing that differs, the hidden part, the thing that is changing. Never as decoration and never as the whole subject.\n\n"
     "SCENE WORLD for this image: {mundo}. Build the scene in this world; it keeps the images varied.\n\n"
@@ -92,8 +154,9 @@ _PROMPT = (
     "the meaning: emptiness inside a busy life is meaning missing under constant activity, NOT an empty room.\n"
     "2. relacao: the single visual relation that expresses it, understandable at a glance: many versus one, inside versus "
     "outside, surface versus depth, before versus after, near versus far, held versus released.\n"
-    "3. leitura: one sentence on what the viewer must feel.\n"
-    "4. sujeito: 25 to 50 words. ONE simple scene with at most three kinds of things, in a believable setting, built on that "
+    "3. estilo_visivel: one sentence naming the concrete, believable detail of the scene that carries the style's idea described above.\n"
+    "4. leitura: one sentence on what the viewer must feel.\n"
+    "5. sujeito: 25 to 50 words. ONE simple scene with at most three kinds of things, in a believable setting, built on that "
     "relation, with the style's signature element as the vehicle. Name materials, scale, the hour of the day and where the "
     "light falls. Image models fail on busy scenes, so keep it simple and sharp.\n\n"
     "Rules:\n"
@@ -129,7 +192,7 @@ _PROMPT = (
     "- Theme \"o luto que ninguem ve\", style ice: {{\"mecanismo\": \"grief that has no place to be shown\", \"relacao\": \"outside "
     "versus inside\", \"leitura\": \"a hidden cold inside an ordinary day\", \"sujeito\": \"A garden in full bloom at dawn, every plant "
     "dusted with dew, except one small shrub in the middle crusted white with frost\"}}\n\n"
-    "Answer with JSON only, in English, exactly: {{\"mecanismo\": \"...\", \"relacao\": \"...\", \"leitura\": \"...\", \"sujeito\": \"...\"}}"
+    "Answer with JSON only, in English, exactly: {{\"mecanismo\": \"...\", \"relacao\": \"...\", \"estilo_visivel\": \"...\", \"leitura\": \"...\", \"sujeito\": \"...\"}}"
 )
 
 
@@ -150,7 +213,8 @@ def _extrair(txt, permitir_louca=False, permitir_pessoa=False):
     if not permitir_louca and _LOUCA.search(sujeito):
         return None
     return {"leitura": leitura.rstrip("."), "sujeito": sujeito.rstrip("."),
-            "mecanismo": str(d.get("mecanismo", "")).strip(), "relacao": str(d.get("relacao", "")).strip()}
+            "mecanismo": str(d.get("mecanismo", "")).strip(), "relacao": str(d.get("relacao", "")).strip(),
+            "estilo_visivel": str(d.get("estilo_visivel", "")).strip()}
 
 
 def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
@@ -176,7 +240,11 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
              "Do NOT use cups, mugs, glasses, bowls, jars, bell jars, teapots, bottles, thermos, plates or vases: they are overused.")
     rnd = random.Random(zlib.crc32(f"{estilo}|{tema}|{int(seed or 0)}".encode()))
     mundo = rnd.choice(_MUNDOS)
-    prompt = _PROMPT.format(tema=tema, rotulo=_NOME_PSI.get(estilo, rotulo), conceito=_CONCEITO_PSI.get(estilo, conceito), pessoas=pessoas, mundo=mundo, loica=loica)
+    _gv = _GRAMATICA_VISUAL.get(estilo)
+    gramatica = ("HOW THIS STYLE SHOWS UP IN A REAL PHOTOGRAPH (the scene must use this idea, adapted to the theme): " + _gv + ".\n"
+                 "A generic pretty landscape or postcard (a lone tree, a field at sunset, a mountain, the sea, a road to the horizon) "
+                 "fails the brief unless it carries this idea.\n\n") if _gv else ""
+    prompt = _PROMPT.format(tema=tema, rotulo=_NOME_PSI.get(estilo, rotulo), conceito=conceito, gramatica=gramatica, pessoas=pessoas, mundo=mundo, loica=loica)
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],
@@ -194,7 +262,7 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
                 print(f"[traducao_psi] {modelo}: resposta fora do formato ou com louca/pessoa: {_txt[:160]!r}")
             if res:
                 res["pessoa_permitida"] = not com_pessoa
-                print(f"[traducao_psi] {estilo} | mundo={mundo[:35]} | mecanismo={res['mecanismo'][:60]} | relacao={res['relacao'][:30]} | {res['sujeito'][:90]}")
+                print(f"[traducao_psi] {estilo} | mundo={mundo[:35]} | mecanismo={res['mecanismo'][:60]} | relacao={res['relacao'][:30]} | estilo_visivel={res.get('estilo_visivel', '')[:70]} | {res['sujeito'][:90]}")
                 if len(_CACHE) > 200:
                     _CACHE.clear()
                 _CACHE[chave] = res
