@@ -38,3 +38,10 @@
 - **Pedido:** remover do prompt o trecho sobre laca dourada, brilho, objetos quebrados, texturas artesanais, luz de amanhecer e humanidade; substituir o nome exibido Kintsugi por Emotion.
 - **Alteração:** o estilo continua usando o ID técnico `gold`, mas o rótulo da interface e do backend passou a ser `Emotion`. O prompt agora começa com `Emotion prompt:` e mantém apenas a linguagem psicológica sobre trauma, luto, recomeço, aceitação, integração, ressignificação e transformação emocional.
 - **Identidade e compatibilidade:** o ID `gold` foi preservado para não quebrar chamadas existentes; apenas o nome apresentado e o conteúdo descritivo foram alterados.
+
+### 2026-12-24 — Correção da geração de legendas com conceito psicológico
+
+- **Problema observado:** ao informar um título e um texto-base psicológico, a legenda saía como uma paráfrase rasa ou uma explicação técnica, sem desenvolver o mecanismo emocional central.
+- **Causa:** o prompt tratava todo o campo como um simples “tema” e não diferenciava o título, que define a tese, do restante do briefing, que serve como material psicológico de apoio.
+- **Correção:** `main.py` agora instrui a IA a ler o início como título, interpretar o restante como briefing, construir uma tese própria, explicar a função psicológica do comportamento e desenvolver a consequência sem copiar, resumir ou reduzir o assunto a fórmulas como “parecer bem não significa estar bem”. O tamanho passou para 110–180 palavras em 2 ou 3 parágrafos curtos.
+- **Assinatura:** continua sendo adicionada automaticamente por `gerar_legenda_ia()` e protegida pelas rotas contra duplicação; a IA permanece proibida de escrevê-la.

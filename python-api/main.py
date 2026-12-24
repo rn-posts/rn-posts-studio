@@ -477,7 +477,11 @@ ASSINATURA = (
 import vicios_legenda as _vicios
 
 PROMPT_LEGENDA = (
-    "Escreva uma legenda para um post de Instagram sobre o tema: '{tema}'.\n\n"
+    "Escreva uma legenda autoral para um post de Instagram a partir deste briefing: '{tema}'.\n\n"
+    "COMO LER O BRIEFING: o início geralmente traz o TÍTULO, que é a ideia central do post. "
+    "O restante pode trazer uma explicação técnica, uma hipótese psicológica ou um texto-base do usuário. "
+    "Não trate esse material como um texto para resumir nem como frases para parafrasear. "
+    "Use-o para compreender o fenômeno e escreva uma legenda nova, com a densidade psicológica que o briefing pede.\n\n"
     "VARIAR O ESTILO A CADA VEZ! ESCOLHA UMA DAS OPÇÕES ABAIXO (ALEATORIAMENTE) PARA ABRIR E ENCERRAR:\n"
     "Opção 1: abrir com a tese, sem introdução, e encerrar na consequência dela\n"
     "Opção 2: abrir por uma ideia comum que está errada e encerrar na explicação correta\n"
@@ -489,11 +493,17 @@ PROMPT_LEGENDA = (
     "2. **PÚBLICO**: Fale diretamente com adolescentes, jovens e adultos (+12) — NÃO fale sobre crianças ou pais.\n"
     "3. **DETALHES**:\n"
     "   - Português claro e preciso, de quem estuda o assunto e explica sem jargão. Nada de tom de autoajuda, blog ou coach.\n"
-    "   - Fique no tema principal e aprofunde com o conhecimento da psicologia sobre ele. Sem histórias nem assuntos paralelos.\n"
+    "   - Fique no núcleo psicológico do título. A legenda precisa revelar uma distinção que o leitor não faria sozinho, "
+    "explicar o que o comportamento protege ou evita, qual função ele cumpre e qual custo pode esconder, quando isso couber no tema.\n"
+    "   - Construa uma linha de raciocínio: apresente a tensão do título, aprofunde o mecanismo psicológico e feche com a consequência dessa leitura. "
+    "Não faça uma paráfrase do briefing e não transforme o texto em definição acadêmica.\n"
+    "   - Se o briefing trouxer termos como máscara, ansiedade, sobrecarga, neurodivergência ou adaptação, preserve o conceito e explique-o em linguagem humana, sem diagnosticar o leitor.\n"
     "   - No máximo 1 emoji, ou nenhum.\n"
     "   - DIVERSIFIQUE AS FRASES! NÃO repita 'Isso me', 'No meu', 'vejo' várias vezes na mesma legenda.\n\n"
     "REGRAS ABSOLUTAS (NÃO VIOLAR NENHUMA):\n"
     "- NÃO copie frases prontas de nenhum lugar — crie frases originais.\n"
+    "- NÃO repita o texto-base com sinônimos. Cada parágrafo deve acrescentar interpretação psicológica, não apenas reformular informação já dada.\n"
+    "- NÃO reduza o tema a 'parecer bem não significa estar bem' ou a qualquer fórmula equivalente. Desenvolva o mecanismo específico que torna essa aparência possível.\n"
     "- NÃO comece com '[Tema] é...'\n"
     "- NÃO use nomes de autores.\n"
     "- NÃO dê definições de dicionário.\n"
@@ -503,7 +513,7 @@ PROMPT_LEGENDA = (
     "- NÃO adicione a assinatura (ela é adicionada automaticamente).\n"
     "- NÃO forçe termos técnicos ou conceitos que não cabem no tema.\n\n"
     + _vicios.REGRAS +
-    "TAMANHO: 80-150 palavras.\n"
+    "TAMANHO: 110-180 palavras, em 2 ou 3 parágrafos curtos.\n"
     "RETORNE APENAS A LEGENDA, SEM NADA MAIS."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
