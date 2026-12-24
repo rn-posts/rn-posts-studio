@@ -317,11 +317,11 @@ ESTILOS_NOVOS = {
                 "novelo_e_nos": {"g": "tensao vinculo tristeza recomeco", "s": (
                     "a teal ball of yarn with a loose end unraveling into a long calm line",
                     "a tangled skein of navy and sage yarn with one section already smoothed out",
-                    "a knot of thread half-undone, the ends relaxing in soft light",
+                    "a skein of thread half-unwound, the ends relaxing in soft light",
                 )},
                 "teia_e_rede": {"g": "vinculo visto tensao vazio", "s": (
                     "a delicate spiderweb beaded with light between two branches",
-                    "a fishing-net-like macramé hanging, knots in warm light",
+                    "a knitted piece lying flat, its stitches in warm light",
                 )},
                 "tear_e_tecelagem": {"g": "vinculo recomeco autoestima novo_dia", "s": (
                     "a small wooden loom with partly woven teal cloth and a golden weft thread",

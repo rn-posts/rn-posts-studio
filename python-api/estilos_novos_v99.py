@@ -296,7 +296,7 @@ REGRAS_ESTILOS = {
     "bluehour": "BLUE HOUR RULES: a smooth sky gradient from navy through teal to a thin warm orange line, without banding; no sea, no moon-and-stars cliché, no postcard skyline; quiet and intimate.",
     "shadow": "SHADOW RULES: only shadows of objects, plants and architecture, never of people; soft natural edges with detail kept in both light and shade; the wall or floor is plain and the shadow is the artwork.",
     "lamp": "LAMP RULES: one small warm light source with natural falloff and no blown-out highlights; no romantic-candlelit look and no fire-hazard imagery; the surrounding dusk stays navy and teal, never pure black.",
-    "thread": "THREAD RULES: real fibres and real knots with one gold thread as the accent; no cartoonish tangles; loose ends visible; a spiderweb only if the subject names one.",
+    "thread": "THREAD RULES: real fibres (sewing thread, embroidery floss or wool yarn) with one gold thread as the accent; never rope, cord or cable, never anything hanging, looped or knotted into a shape; no cartoonish tangles; loose ends visible; a spiderweb only if the subject names one.",
     "mirror": "MIRROR RULES: reflections show only light, sky, plants or empty walls, never a person, face or silhouette; no fun-house distortion; the glass looks real with edges, thickness and tiny dust.",
     "paper": "PAPER RULES: blank pages or abstract marks only, no readable letters, numbers or words; real paper fibre and folds; no cluttered desk.",
     "mosaic": "MOSAIC RULES: pieces fit with deliberate rhythm; real glaze, glass or fabric texture; one gap or one gold piece carries the story; no kaleidoscope or psychedelic pattern.",

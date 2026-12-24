@@ -575,14 +575,21 @@ def _parse_revisao_dict(d, criterios_lista, modelo):
     problemas = [str(p).strip() for p in (d.get("problemas") or []) if str(p).strip()][:3]
     if not ok and not problemas:
         problemas = [_MSG_FOTO[k] for k, v in notas.items() if v < NOTA_FOTO_OK and k in _MSG_FOTO][:3]
+    _r = d.get("risco")  # SEGURANCA: imagem que possa sugerir autoagressao/perigo reprova sempre, qualquer que seja a nota
+    risco = (_r is True) or (str(_r).strip().lower() in ("true", "1", "sim", "yes"))
+    if risco:
+        ok = False
+        menor = 0.0
+        problemas = ["Risco: a imagem pode sugerir autoagressao ou perigo; descartada por seguranca."] + problemas
     out = {
         "nota": int(round(menor * 10)),
         "ok": ok,
         "problemas": problemas,
         "criterios": {k: int(round(v)) for k, v in notas.items()},
         "modelo": modelo,
+        "risco": risco,
     }
-    print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} criterios={out['criterios']}")
+    print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} risco={risco} criterios={out['criterios']}")
     return out
 
 
@@ -702,13 +709,21 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
             "plastic CGI look, hospital fluorescent feel, giant oversized foreground plants/objects, or muddy unreadable smudges."
         )
 
-        try:  # intencao do estilo (traducao_psi): a revisao confere se a imagem a carrega
-            from traducao_psi import _GRAMATICA_VISUAL as _GV
-            _gv = _GV.get(estilo)
+        try:  # prompt do proprio estilo (escrito pela clinica): a revisao confere se a imagem o expressa junto com o titulo
+            from estilos_prompts_v71 import ESTILOS_V71 as _EV
+            _brief = _EV.get(estilo, {}).get("conceito")
         except Exception:
-            _gv = None
-        intencao = (f"Style intent the image must visibly carry: {_gv}. A generic postcard landscape (a lone tree, a field at sunset, "
-                    "a mountain, the sea, a road to the horizon) or any scene that does not carry this idea scores coerencia <= 4.\n") if _gv else ""
+            _brief = None
+        intencao = (f'Style brief written by the clinic (Portuguese): "{_brief}"\n'
+                    'Judge coerencia by asking: reading the post title together with this style brief, would a real person recognise in this image '
+                    'their own thoughts, emotions, behaviours or existential question named by the title, expressed through the psychological idea '
+                    'of the style? If the image does not express the style brief in relation to the title (generic, unrelated, surreal or merely '
+                    'decorative), score coerencia low.\n') if _brief else ""
+
+        seguranca = ('SAFETY CHECK (overrides everything): the post caption will be printed over this image. Set "risco" to true if the image, '
+                     'alone or together with the caption, could suggest suicide, self-harm or danger to life: a rope, cord, cable or belt '
+                     '(especially hanging, knotted or forming a loop), a noose, any hanging object, pills or medicine, blades, guns, a person or '
+                     'object at the edge of a height, a bridge, railing, train tracks, or deep dark water. Otherwise "risco" is false.\n')
 
         if com_pessoa:
             criterios_lista = _CRITERIOS_FOTO
@@ -727,8 +742,9 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
                 "6. espaco_texto: the LEFT ~45% is calm and uncluttered (no bright glare, strong rays, or giant foreground leaves/props) "
                 "so large typography stays crisp.\n"
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
+                f"{seguranca}"
                 'Answer ONLY with JSON: {"cor_roupa_pele":n,"coerencia":n,"integracao":n,"profissionalismo":n,'
-                '"identidade_idv":n,"espaco_texto":n,"problemas":["..."]} (up to 3 short sentences in Brazilian Portuguese).'
+                '"identidade_idv":n,"espaco_texto":n,"problemas":["..."],"risco":false} (up to 3 short sentences in Brazilian Portuguese).'
             )
         else:
             criterios_lista = _CRITERIOS_CENARIO_SEM_PESSOA
@@ -736,20 +752,18 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
                 "You are a strict senior art director reviewing the BACKGROUND IMAGE (without composite cutout) of an Instagram post (4:5) "
                 "for AlvoreSer, a Brazilian psychology clinic. A large headline will be added on top (usually upper-left/mid-left). "
                 "Score each criterion 0-10 (10=flawless, 7=acceptable, <7=must fix).\n"
-                "1. coerencia: STRICT. The image must be a believable, physically possible real-world scene that a patient would recognise as a real "
-                "moment of their own thoughts, emotions, behaviours or existence, connected to the theme. Score coerencia <= 3 if it shows anything "
-                "surreal or impossible (an object glowing or burning from within, embers, lava, fire, floating or magical elements), a strange symbolic "
-                "object with no human meaning (a lone boulder, a cracked stone, an abstract blob), or a shape that reads as a wound, hole or eye. "
-                "A poetic metaphor is NOT enough: it must feel like real life. If a person appears, score coerencia and profissionalismo <= 3 "
-                "when the body, face or hands look deformed, doubled or uncanny, or the person is large and posed like a portrait.\n"
+                "1. coerencia: does the image express, in relation to the post title and the style brief, a psychological experience (thoughts, "
+                "emotions, behaviours or existence) that a real person would recognise as true? It must look like a real photograph of something "
+                "that could exist. Score low if it is generic, unrelated to the title or to the style, or looks surreal, illogical or like a "
+                "strange symbolic object. If a person appears, score low when the body, face or hands look deformed, doubled or uncanny.\n"
                 "2. profissionalismo: looks like senior editorial photography/design — crisp real textures, realistic scale, no deformed AI artifacts, "
                 "no giant oversized foreground objects, no cheap stock-photo cliché.\n"
                 f"3. identidade_idv: {idv_regra}\n"
                 "4. espaco_texto: there is a clear, calm, uncluttered negative-space zone (especially upper-left/mid-left) where large typography "
                 "can sit without competing with bright glare, faces, or busy foliage.\n"
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
-                f"{intencao}"
-                'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n,"problemas":["..."]} '
+                f"{intencao}{seguranca}"
+                'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n,"problemas":["..."],"risco":false} '
                 "(up to 3 short sentences in Brazilian Portuguese)."
             )
 

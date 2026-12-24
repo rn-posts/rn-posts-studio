@@ -602,16 +602,6 @@ except Exception as _ex88:
     print(f"[v88] acabamento dos estilos nao carregado: {_ex88}")
 
 
-# O FLUX le so o comeco do prompt: a assinatura emocional do estilo entra logo depois do sujeito (nao no fim, onde se perde).
-_ASSINATURA_PADRAO = ("Real-world photograph of a believable, physically possible place; nothing glowing from within, burning or surreal. "
-                      "Mood: calm, warm and welcoming, never ominous or eerie, no eye-like or mouth-like shapes.")
-_ASSINATURA_FLUX = {
-    "gold": ("Style signature: an ordinary, believable place in soft warm dawn light, calm and welcoming, nothing glowing, burning or "
-             "surreal; the feeling of something hard that has been accepted and now belongs to the story, never an open wound; "
-             "no holes, spikes, radiating cracks or eye-like shapes."),
-}
-
-
 def _prompt(estilo, tema="", variante=None, seed=None):
     e = ESTILOS[estilo]
     M = _m()
@@ -650,12 +640,9 @@ def _prompt(estilo, tema="", variante=None, seed=None):
             cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
             if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o sentido psicologico vai primeiro
-                _psi_vis = " " + _ASSINATURA_FLUX.get(estilo, _ASSINATURA_PADRAO)
+                _psi_vis = ""
                 if _tr.get("mecanismo"):
-                    _psi_vis += f" The psychology the image must make visible: {_tr['mecanismo']}."
-                if _tr.get("relacao"):
-                    _psi_vis += (f" Express it as one clear visual relation, obvious at a glance, "
-                                 f"never subtle: {_tr['relacao']}.")
+                    _psi_vis += f" What it expresses psychologically: {_tr['mecanismo']}."
                 _sujeito_ini = (f"Photorealistic photograph of: {_tr['sujeito']}.{_psi_vis} "
                                 f"Emotional idea: {_tr['leitura']}. Light: {luz_txt}. ")
         except Exception as _ex:
@@ -3024,6 +3011,17 @@ def rota_preview_card_estilo():
         try:  # v99: avalia e corrige cenário sem Ronilson contra a identidade AlvoreSer e legibilidade
             import qualidade_v84 as _v84
             foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False)
+            if foto_rel and foto_rel.get("risco"):  # SEGURANCA: imagem que possa sugerir autoagressao nunca e entregue
+                print("[qa-foto] RISCO de leitura de autoagressao: imagem descartada, gerando outra")
+                _base_r, _av_r = _base_cena(estilo, (int(seed) + 104729) % 999983, tema, data.get("variante"))
+                _f_r = _v84.revisar_foto(M, _base_r, tema, estilo, com_pessoa=False)
+                if _f_r and not _f_r.get("risco") and _av_r is None:
+                    base, aviso, foto_rel = _base_r, _av_r, _f_r
+                else:
+                    print("[qa-foto] RISCO persistiu: usando o gradiente da paleta")
+                    base = M._gerar_fundo_gradiente(M.MARINHO, M.PETROLEO, seed)
+                    aviso = "A imagem gerada foi descartada por seguranca (podia sugerir autoagressao); usei o gradiente da paleta."
+                    foto_rel = None
             if foto_rel and not foto_rel.get("ok"):
                 base, foto_rel, _ = _v84.corrigir_foto_local(
                     M, base, foto_rel, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False

@@ -69,15 +69,6 @@ _REGRA_GERAL = (
     "If any family or composition instruction conflicts with this scale rule, obey this scale rule and use a wider believable view."
 )
 
-# Regra global (todos os estilos): o estado psicologico do tema, nunca a cena literal da frase
-_REGRA_PSI = (
-    "PSYCHOLOGICAL, NOT LITERAL: the image shows the inner state of the theme, never the scene its words describe. Do not "
-    "illustrate the caption: no buildings, windows, streets, crowds, people or objects appear just because the text names them. "
-    "Convey the state through the mood and light of a believable, physically possible place; nothing glows from within, burns, floats or looks surreal (weight versus openness, warmth versus cold, tension versus "
-    "release). The style name is a feeling, not an object: never add the literal object or scene its name happens to suggest. "
-    "Keep a calm, clean area in the upper-left third for the title."
-)
-
 ESTILOS_V71 = {
     # ───────────────────────────── EMOTION ─────────────────────────────
     "gold": {
@@ -555,7 +546,7 @@ ESTILOS_V71 = {
                     "a knitted wool stitch loop with a loose strand being drawn back into the pattern",
                     "a raw silk fold in petroleum teal, its fibers glowing where the light grazes",
                     "a hand-embroidered golden stitch pulling two edges of cloth together",
-                    "a frayed rope fibre bundle whose strands are being re-twisted",
+                    "a frayed linen thread bundle whose strands are being re-twisted",
                 ),
             },
             "mineral_e_cristal": {
@@ -736,6 +727,13 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
     """Retorna (cena_texto, luz_texto, enriquecimento_texto) para o prompt do estilo.
     traducao = {'leitura','sujeito'} vinda de traducao_psi: o sentido psicologico do tema manda no sujeito."""
     d = ESTILOS_V71[estilo]
+    if traducao and "rotulo_sujeito" not in d:
+        # Estilos poeticos: a IA de texto ja leu o TITULO junto com o PROMPT DO ESTILO e escolheu a cena. Nao se acrescenta nada por cima
+        # (sem bancos sorteados de enquadramento/clima, sem regras gerais, sem acabamento macro): so o sujeito, a leitura e a luz do estilo.
+        luz = d["luz"][_baralho((estilo, "luz"), len(d["luz"]))]
+        print(f"[v71] estilo={estilo} traducao=sim (titulo + prompt do estilo lidos pela IA)")
+        return d["conceito"], luz, (f"MAIN SUBJECT: {traducao['sujeito']}. Emotional reading of the image: {traducao['leitura']}. "
+                                     f"Make this image clearly different from other generations of the same style (variation {int(seed) % 997}).")
     fam = _proxima_familia(estilo, grupo)
     sujeitos = d["familias"][fam]["s"]
     sujeito = sujeitos[_baralho((estilo, fam), len(sujeitos))]
@@ -763,8 +761,6 @@ def montar(estilo, grupo, leitura, seed, traducao=None):
             "No people, faces, hands or body parts anywhere in the frame.",
             "A person appears only if the subject describes one, seen from behind or at a distance with the face not visible; "
             "never faces, hands or close-ups of people.")
-    if traducao:  # regra global: estado psicologico, nao a cena literal da frase
-        partes.append(_REGRA_PSI)
     try:  # v99: regra propria do estilo, somada a regra geral
         from estilos_novos_v99 import REGRAS_ESTILOS as _R99
         if _R99.get(estilo):
