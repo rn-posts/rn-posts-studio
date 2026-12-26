@@ -337,14 +337,20 @@ _SYS_GUARDIAO = (
     "Confira se a legenda preserva: a marca; o tom de um psicólogo especialista em autismo e TDAH "
     "(empático, com autoridade, SEM autoajuda, SEM coach, SEM jargão); o público (adolescentes, jovens e adultos, "
     "não pais/crianças); e a assinatura do profissional no fim. "
+    "Faça também uma revisão SEMÂNTICA obrigatória: a legenda precisa responder ao título/briefing recebido, permanecer "
+    "centrada na experiência interna da pessoa e desenvolver a tensão emocional implícita, sem trocar a dor por uma cena externa. "
+    "Reprove se inventar redes sociais, internet, telas, mensagens, perfis, sorrisos observados, hábitos ou qualquer contexto "
+    "que não esteja no título/briefing. Reprove também se introduzir diagnóstico, condição ou emoção não mencionada, ou se a legenda "
+    "puder servir igualmente para qualquer título por ser genérica. O estilo visual da imagem não é fonte de conteúdo para a legenda. "
     "Responda APENAS um JSON: "
     '{"ok": true|false, "motivo": "texto curto", "reescrever": true|false} . '
-    'Só use "ok": false e "reescrever": true se houver VIOLAÇÃO REAL de identidade ou tom. Na dúvida, aprove.'
+    'Use "ok": false e "reescrever": true quando houver desvio semântico, contexto inventado, superficialidade ou violação de identidade. '
+    'Não aprove apenas porque o texto está gramaticalmente correto.'
 )
 
 
 def agente_guardiao(tema, legenda, rel, deadline=None):
-    """7. Guardião da Identidade (IA) — revisa tom/marca da legenda final e pode vetar."""
+    """7. Guardião da Identidade (IA) — revisa tom, marca e fidelidade emocional ao título; pode vetar e pedir reescrita."""
     user = (
         f"TEMA: {tema}\n\n"
         f"LEGENDA FINAL (com assinatura):\n{str(legenda)[:1600]}\n\n"

@@ -52,3 +52,9 @@
 - **Feedback incorporado:** flores podem usar azul claro, petróleo, sálvia, creme ou marinho da identidade AlvoreSer; uma flor menor deve aparecer levemente murcha, ainda viva; o título não pode ficar sobre a flor.
 - **Correção efetiva:** `cenario_ronilson_v73.py`, `traducao_psi.py` e `qualidade_v84.py` agora reservam o UPPER-LEFT 40% para o título, empurram flores para a faixa inferior, impedem cabeças de flores/vasos na zona tipográfica, restringem a paleta floral e transformam a reprovação do QA em instrução de refação.
 - **Regra de identidade:** o contraste magenta forte observado no card é considerado desvio de identidade, não escolha estética válida; a correção deve ser aplicada na geração e também na refação.
+
+### 2026-12-26 — Guardião semântico ativo para legendas
+
+- **Falha identificada:** as regras de `vicios_legenda.py` apenas tentavam evitar padrões de texto; não julgavam se a legenda correspondia emocionalmente ao título. O Guardião também validava principalmente marca, tom e assinatura.
+- **Correção:** `agentes_pensantes.py` agora exige que o Guardião confira fidelidade ao título/briefing, foco na experiência interna da pessoa, desenvolvimento da tensão emocional e ausência de redes sociais, cenas, diagnósticos ou emoções inventadas.
+- **Ação obrigatória:** legenda gramaticalmente correta, mas genérica, superficial ou semanticamente desviada, deve ser reprovada com `ok=false` e `reescrever=true`; o fluxo chama novamente `gerar_legenda_ia()` para produzir outra versão.
