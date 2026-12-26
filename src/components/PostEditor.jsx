@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import TituloEditor from "./TituloEditor";  // v79: editor local do título
 import { db } from "../firebase";
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs, query, limit } from "firebase/firestore";
 
 const RENDER_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_RENDER_URL || "http://localhost:5000")
@@ -128,6 +128,8 @@ export default function PostEditor({ post, onClose, onNotify }) {
 
   const [tema,          setTema]          = useState(post?.tema || "");
   const [legenda,       setLegenda]       = useState(post?.legenda || "");
+  const [legendaBase,   setLegendaBase]   = useState(post?.legenda || "");
+  const [legendaAprovada, setLegendaAprovada] = useState(false);
   const [previewUrl,    setPreviewUrl]    = useState(post?.cloudinaryUrl || "");
   const [modo,          setModo]          = useState(post?.modo || "manual");
   const [dadosCard,     setDadosCard]     = useState(null);
@@ -149,6 +151,7 @@ export default function PostEditor({ post, onClose, onNotify }) {
   const [loadingCard,    setLoadingCard]    = useState(false);
   const [loadingLegenda, setLoadingLegenda] = useState(false);
   const [loadingAprovar, setLoadingAprovar] = useState(false);
+  const [loadingAprovarLegenda, setLoadingAprovarLegenda] = useState(false);
 
   const temaRef = useRef(null);
 
@@ -158,14 +161,23 @@ export default function PostEditor({ post, onClose, onNotify }) {
     if (!tema.trim()) { onNotify("Informe o tema.", "error"); return; }
     setLoadingLegenda(true);
     try {
+      let referencias_aprovadas = [];
+      try {
+        const snap = await getDocs(query(collection(db, "legendas_aprovadas"), limit(8)));
+        referencias_aprovadas = snap.docs.map(d => d.data()?.legenda).filter(Boolean).map(t => String(t).slice(0, 1200));
+      } catch (e) {
+        console.warn("Memória de legendas indisponível:", e);
+      }
       const res  = await fetch(`${RENDER_URL}/gerar-legenda`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tema }),
+        body: JSON.stringify({ tema, referencias_aprovadas }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.erro || "Erro ao gerar legenda");
       setLegenda(data.legenda);
+      setLegendaBase(data.legenda);
+      setLegendaAprovada(false);
       onNotify("Legenda gerada ✓");
     } catch (e) {
       onNotify(e.message, "error");
@@ -202,6 +214,8 @@ export default function PostEditor({ post, onClose, onNotify }) {
       setPalavras(data.palavras || []);
       setPalavraSel("");
       setLegenda(data.legenda);
+      setLegendaBase(data.legenda);
+      setLegendaAprovada(false);
       if (data.aviso_estilo) onNotify(data.aviso_estilo, "error");
       else if (data.aviso_legenda) onNotify("Card gerado, mas a legenda automática falhou: " + String(data.aviso_legenda).slice(0, 220), "error");
       else onNotify("Card gerado — revise e aprove ✓");
@@ -386,6 +400,24 @@ export default function PostEditor({ post, onClose, onNotify }) {
       onNotify(e.message, "error");
     } finally {
       setLoadingAprovar(false);
+    }
+  };
+
+  const handleAprovarLegenda = async () => {
+    if (!legenda.trim()) { onNotify("Gere ou escreva uma legenda antes de aprovar.", "error"); return; }
+    setLoadingAprovarLegenda(true);
+    try {
+      const editada = legenda.trim() !== legendaBase.trim();
+      await addDoc(collection(db, "legendas_aprovadas"), {
+        tema: tema.trim(), legenda: legenda.trim(), estilo: estilo || "automatico",
+        origem: editada ? "manual" : "gerada", criadoEm: serverTimestamp(),
+      });
+      setLegendaAprovada(true);
+      onNotify(editada ? "Legenda editada manualmente e aprovada — aprendizado registrado ✓" : "Legenda aprovada — aprendizado registrado ✓");
+    } catch (e) {
+      onNotify("Não foi possível registrar a legenda aprovada: " + e.message, "error");
+    } finally {
+      setLoadingAprovarLegenda(false);
     }
   };
 
@@ -829,6 +861,12 @@ export default function PostEditor({ post, onClose, onNotify }) {
           <p className="field__hint">
             A assinatura (Ronilson Nogueira · CRP 04/57327) é incluída automaticamente.
           </p>
+          {legenda && (
+            <button type="button" className="btn btn--outline" onClick={handleAprovarLegenda}
+              disabled={loadingAprovarLegenda} style={{ marginTop: "0.5rem", borderColor: "var(--sucesso, #2E7D32)" }}>
+              {loadingAprovarLegenda ? <><span className="spinner" /> Registrando...</> : (legendaAprovada ? "✓ Legenda aprovada e registrada" : "✅ Aprovar legenda")}
+            </button>
+          )}
         </div>
 
         {/* ── Modo de publicação ── */}

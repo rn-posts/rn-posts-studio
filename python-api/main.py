@@ -579,10 +579,22 @@ def _gemini_legenda(tema, extra=""):
         except Exception as e: ultimo = e
     raise Exception(f"Gemini falhou: {ultimo}")
 
-def gerar_legenda_ia(tema):
+def gerar_legenda_ia(tema, referencias_aprovadas=None):
     erros = []
+    refs = [str(r).strip() for r in (referencias_aprovadas or []) if str(r).strip()]
+    referencia_extra = ""
+    if refs:
+        referencia_extra = (
+            "\n\nREFERÊNCIAS DE QUALIDADE APROVADAS PELO USUÁRIO:\n"
+            + "\n---\n".join(refs[:8])
+            + "\n\nUse essas referências somente para aprender o nível de humanidade, ritmo e profundidade. "
+              "NÃO copie frases, temas específicos ou estruturas inteiras delas."
+        )
     for fn in [_groq_legenda, _gemini_legenda]:
-        try: return _vicios.gerar_revisada(fn, tema) + ASSINATURA
+        try:
+            def fn_com_referencias(tema_fn, extra=""):
+                return fn(tema_fn, extra + referencia_extra)
+            return _vicios.gerar_revisada(fn_com_referencias, tema) + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
 
@@ -3397,7 +3409,8 @@ def rota_gerar_legenda():
     data = request.get_json() or {}
     tema = data.get("tema", "").strip()
     if not tema: return jsonify({"erro": "Tema obrigatorio"}), 400
-    try: return jsonify({"legenda": gerar_legenda_ia(tema)})
+    referencias_aprovadas = data.get("referencias_aprovadas") or []
+    try: return jsonify({"legenda": gerar_legenda_ia(tema, referencias_aprovadas)})
     except Exception as e: return jsonify({"erro": str(e)}), 500
 
 @app.route("/preview-card", methods=["POST"])

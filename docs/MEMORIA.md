@@ -63,3 +63,11 @@
 
 - **Critérios:** o Guardião agora atribui nota de 0 a 10 considerando fidelidade ao título, reconhecimento emocional, precisão psicológica sem jargão, força da escrita, identidade e assinatura.
 - **Regra de entrega:** notas abaixo de 9,5 acionam reescrita automática pelo agente. O objetivo é aproximar a legenda de 10/10 sem aceitar textos apenas gramaticalmente corretos.
+
+### 2026-12-26 — Memória persistente de legendas aprovadas
+
+- **Frontend:** `PostEditor.jsx` consulta até 8 documentos da coleção `legendas_aprovadas` antes de gerar uma legenda e envia essas referências à rota `/gerar-legenda`.
+- **Aprovação independente:** o botão `✅ Aprovar legenda` fica junto da textarea e não depende de card gerado. Ele registra `tema`, `legenda`, `estilo`, `origem` e `criadoEm` no Firestore.
+- **Edição manual:** a origem é `manual` quando o texto aprovado, após `trim()`, diverge da versão-base gerada; caso contrário, é `gerada`. A versão editada é salva integralmente, sem ser substituída pela versão automática.
+- **Backend:** a rota `/gerar-legenda` agora passa `referencias_aprovadas` para `gerar_legenda_ia()`. As referências servem como padrão de humanidade, ritmo e profundidade, nunca como texto para cópia.
+- **Portão preservado:** a assinatura continua sendo adicionada pelo backend, e o botão `Aprovar e salvar` continua separado, aprovando o card inteiro como antes.
