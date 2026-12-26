@@ -58,3 +58,8 @@
 - **Falha identificada:** as regras de `vicios_legenda.py` apenas tentavam evitar padrões de texto; não julgavam se a legenda correspondia emocionalmente ao título. O Guardião também validava principalmente marca, tom e assinatura.
 - **Correção:** `agentes_pensantes.py` agora exige que o Guardião confira fidelidade ao título/briefing, foco na experiência interna da pessoa, desenvolvimento da tensão emocional e ausência de redes sociais, cenas, diagnósticos ou emoções inventadas.
 - **Ação obrigatória:** legenda gramaticalmente correta, mas genérica, superficial ou semanticamente desviada, deve ser reprovada com `ok=false` e `reescrever=true`; o fluxo chama novamente `gerar_legenda_ia()` para produzir outra versão.
+
+### 2026-12-26 — Portão de qualidade 9,5/10 para legendas
+
+- **Critérios:** o Guardião agora atribui nota de 0 a 10 considerando fidelidade ao título, reconhecimento emocional, precisão psicológica sem jargão, força da escrita, identidade e assinatura.
+- **Regra de entrega:** notas abaixo de 9,5 acionam reescrita automática pelo agente. O objetivo é aproximar a legenda de 10/10 sem aceitar textos apenas gramaticalmente corretos.

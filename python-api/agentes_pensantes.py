@@ -341,10 +341,16 @@ _SYS_GUARDIAO = (
     "centrada na experiência interna da pessoa e desenvolver a tensão emocional implícita, sem trocar a dor por uma cena externa. "
     "Reprove se inventar redes sociais, internet, telas, mensagens, perfis, sorrisos observados, hábitos ou qualquer contexto "
     "que não esteja no título/briefing. Reprove também se introduzir diagnóstico, condição ou emoção não mencionada, ou se a legenda "
-    "puder servir igualmente para qualquer título por ser genérica. O estilo visual da imagem não é fonte de conteúdo para a legenda. "
+    "puder servir igualmente para qualquer título por ser genérica. Reprove ainda quando a legenda trocar a experiência humana por "
+    "jargão procedural ou abstrato, como 'autocobertura', 'descompasso entre experiência interna e avaliação externa', "
+    "'medida implícita de normalidade' ou 'separar o que realmente sente'. A referência de qualidade é uma escrita íntima, clara, "
+    "concreta e emocional, que reconhece a dor antes de explicá-la. O estilo visual da imagem não é fonte de conteúdo para a legenda. "
+    "Dê uma nota geral de 0 a 10 (aceite decimais) usando estes critérios: fidelidade ao título 30%, reconhecimento emocional "
+    "e humanidade 30%, precisão psicológica sem jargão 20%, originalidade e força da escrita 10%, identidade e assinatura 10%. "
+    "Nota 9,5 ou 10 só quando a legenda for publicável sem reescrita; uma legenda apenas correta, genérica ou técnica deve ficar abaixo de 8. "
     "Responda APENAS um JSON: "
-    '{"ok": true|false, "motivo": "texto curto", "reescrever": true|false} . '
-    'Use "ok": false e "reescrever": true quando houver desvio semântico, contexto inventado, superficialidade ou violação de identidade. '
+    '{"ok": true|false, "nota": 0-10, "motivo": "texto curto", "reescrever": true|false} . '
+    'Use "ok": false e "reescrever": true quando houver desvio semântico, contexto inventado, superficialidade, nota abaixo de 9,5 ou violação de identidade. '
     'Não aprove apenas porque o texto está gramaticalmente correto.'
 )
 
@@ -552,16 +558,22 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         try:
             d_gua = agente_guardiao(tema, legenda, rel, deadline=deadline) if time.time() < deadline else None
             if d_gua:
-                relatorio["agentes"]["guardiao"] = {"ok": d_gua.get("ok"), "motivo": d_gua.get("motivo"),
-                                                    "reescrever": d_gua.get("reescrever")}
+                try:
+                    _nota_leg = float(d_gua.get("nota"))
+                except (TypeError, ValueError):
+                    _nota_leg = None
+                _abaixo_portao = _nota_leg is not None and _nota_leg < 9.5
+                relatorio["agentes"]["guardiao"] = {"ok": d_gua.get("ok"), "nota": _nota_leg,
+                                                    "motivo": d_gua.get("motivo"),
+                                                    "reescrever": bool(d_gua.get("reescrever")) or _abaixo_portao}
                 if d_gua.get("_fonte"):
                     relatorio["fontes_ia"].append(d_gua["_fonte"])
-                if d_gua.get("ok") is False and d_gua.get("reescrever"):
+                if (d_gua.get("ok") is False or _abaixo_portao) and (d_gua.get("reescrever") or _abaixo_portao):
                     try:
                         nova = M.gerar_legenda_ia(tema)
                         if nova and "CRP 04/57327" in nova:
                             legenda_final = nova
-                            correcoes.append("legenda reescrita pelo Guardião da Identidade")
+                            correcoes.append(f"legenda reescrita pelo Guardião: nota {_nota_leg if _nota_leg is not None else 'sem nota'}")
                     except Exception as e:
                         print(f"[agentes] reescrita da legenda falhou: {type(e).__name__}: {e}")
         except Exception as e:
