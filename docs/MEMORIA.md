@@ -45,3 +45,10 @@
 - **Causa:** o prompt tratava todo o campo como um simples “tema” e não diferenciava o título, que define a tese, do restante do briefing, que serve como material psicológico de apoio.
 - **Correção:** `main.py` agora instrui a IA a ler o início como título, interpretar o restante como briefing, construir uma tese própria, explicar a função psicológica do comportamento e desenvolver a consequência sem copiar, resumir ou reduzir o assunto a fórmulas como “parecer bem não significa estar bem”. O tamanho passou para 110–180 palavras em 2 ou 3 parágrafos curtos.
 - **Assinatura:** continua sendo adicionada automaticamente por `gerar_legenda_ia()` e protegida pelas rotas contra duplicação; a IA permanece proibida de escrevê-la.
+
+### 2026-12-24 — Aprendizado visual aplicado ao card floral
+
+- **Por que os agentes não aprendiam:** os agentes eram revisores de execução. Eles avaliavam o card atual e, no máximo, refaziam o título ou o cenário naquela requisição; não havia uma camada que convertesse o feedback aprovado pelo usuário em regra persistente para as próximas gerações. Descrever o erro no relatório, portanto, não alterava o gerador futuro.
+- **Feedback incorporado:** flores podem usar azul claro, petróleo, sálvia, creme ou marinho da identidade AlvoreSer; uma flor menor deve aparecer levemente murcha, ainda viva; o título não pode ficar sobre a flor.
+- **Correção efetiva:** `cenario_ronilson_v73.py`, `traducao_psi.py` e `qualidade_v84.py` agora reservam o UPPER-LEFT 40% para o título, empurram flores para a faixa inferior, impedem cabeças de flores/vasos na zona tipográfica, restringem a paleta floral e transformam a reprovação do QA em instrução de refação.
+- **Regra de identidade:** o contraste magenta forte observado no card é considerado desvio de identidade, não escolha estética válida; a correção deve ser aplicada na geração e também na refação.

@@ -175,8 +175,11 @@ _CAMERA = (
     "gently out of focus; no macro look, no tilt-shift, no heavy blur. "
     "SCALE: every object at real-life size relative to a 1.75 m tall adult who will later stand in the right-hand "
     "foreground: doors about 2 m, mirrors under 1.2 m, normal window heights, natural plants and trees. "
-    "COMPOSITION: the main element of the place sits in the LEFT 45% and the middle ground; the RIGHT 45% of the frame "
-    "is calm open floor or ground with a plain, softly lit background where the person will stand, with nothing in it. "
+    "COMPOSITION: reserve the UPPER-LEFT 40% as plain, calm negative space for large typography; never place a flower, vase, "
+    "bright leaf or focal object behind that title zone. If flowers are present, keep their stems and heads in the LOWER-LEFT "
+    "or lower middle, clearly below the title, with one smaller bloom slightly wilted but still alive. The main element sits "
+    "in the lower-left/middle ground; the RIGHT 45% of the frame is calm open floor or ground with a plain, softly lit background "
+    "where the person will stand, with nothing in it. "
     "LIGHT: soft warm morning light from the left or front with gentle shadows falling to the right and slightly toward "
     "the viewer, one consistent direction, mid-to-high key, never gloomy; no sun disc, lamp or glare behind the right "
     "side. "
@@ -184,6 +187,9 @@ _CAMERA = (
 
 _REGRAS = (
     "No water, sea, lake or wet reflective ground. No chairs, armchairs, sofas or benches in the frame. "
+    "FLORAL PALETTE: if flowers appear, use AlvoreSer identity colors only — pale blue, petroleum teal, sage, cream or restrained "
+    "navy; never saturated magenta, fuchsia or neon. Keep the arrangement sparse and natural, with one smaller bloom gently "
+    "wilted and less open, not dead or collapsed. "
     "The scene is EMPTY of people: no figures, faces, hands, silhouettes, ghostly or blurred human shapes, reflections "
     "of people, statues, mannequins or portraits anywhere, especially not in the right-hand area. "
 )

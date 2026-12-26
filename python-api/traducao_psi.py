@@ -1,15 +1,18 @@
 """Leitura psicologica do titulo + estilo para a cena da imagem (todos os estilos).
 
-A IA de texto recebe SO duas coisas: o titulo do post e o prompt do estilo escrito pela clinica.
-Ela le os dois juntos, como psicologa, e devolve:
+A IA de texto recebe SO duas coisas sobre o post: o titulo e o prompt do estilo escrito pela clinica (mais uma frase
+com a identidade fotografica da marca). Ela le os dois juntos, como psicologa, e devolve:
   - mecanismo (experiencia): o que quem le esse titulo esta vivendo por dentro (pensamentos, emocoes, comportamentos, existencia);
   - relacao (olhar do estilo): como o prompt do estilo ilumina essa experiencia;
   - leitura: o que quem ve a imagem deve sentir;
-  - sujeito: a fotografia que mostra isso, descrita para o gerador de imagem.
+  - candidatas: tres fotografias diferentes que poderiam carregar isso;
+  - escolha: qual delas carrega melhor titulo E estilo, e por que;
+  - sujeito: a fotografia escolhida, descrita curta para o gerador de imagem.
 Nao ha mundos sorteados, exemplos prontos, listas de objetos preferidos ou proibidos: a escolha da cena e da IA,
-a partir do titulo e do estilo. Os unicos limites sao tecnicos (pessoa so como o gerador consegue desenhar) e de
-SEGURANCA (a imagem nao pode sugerir autoagressao; ha tambem um filtro de palavras como rede de protecao).
+a partir do titulo e do estilo. Os unicos limites sao tecnicos (pessoa so como o gerador consegue desenhar; cena simples)
+e de SEGURANCA (a imagem nao pode sugerir autoagressao; ha tambem um filtro de palavras como rede de protecao).
 Se algo falhar (sem chave, erro, resposta fora do formato), devolve None e o fluxo antigo segue como estava.
+A revisao da foto consulta a leitura feita por `contexto()` para conferir a imagem contra ela.
 """
 import json
 import re
@@ -37,6 +40,8 @@ _PROMPT = (
     "POST TITLE (Portuguese, exactly as it will be printed over the image; keep its meaning, do not flip it): \"{tema}\"\n\n"
     "STYLE BRIEF (the clinic's own text for this visual language; it describes the psychological territory this style speaks about):\n"
     "{conceito}\n\n"
+    "CLINIC PHOTOGRAPHIC IDENTITY (from its brand manual): authentic, warm, welcoming photography in soft natural light with a "
+    "hopeful dawn atmosphere; real, ordinary life.\n\n"
     "Think as a psychologist first and as a designer second:\n"
     "1. experiencia: what a person who reads this title is living inside: the thoughts, emotions, behaviours or the existential "
     "question behind the words. Name it precisely, the way a therapist would. Do not illustrate the words of the title; "
@@ -44,23 +49,36 @@ _PROMPT = (
     "2. olhar_do_estilo: how the style brief looks at that experience: which part of it this style illuminates and what it "
     "offers to the person (dignity, loosening, integration, shelter, presence, whatever the brief says).\n"
     "3. leitura: one sentence on what the person looking at the image must feel.\n"
-    "4. sujeito: 25 to 60 words describing the photograph that lets the reader recognise that experience, seen through the style's "
-    "look, at first glance and without a caption. The image generator draws only what is described literally, so describe what is "
-    "visible (what is in front of the camera, materials, scale, the hour, where the light falls), not the idea. Do not take the "
-    "first idea that comes to mind: the clinic posts many images and they must not look alike. Leave calm space in the upper left, "
-    "where the title will be printed.\n\n"
+    "4. candidatas: three DIFFERENT photographs that could carry that experience through the style (different subjects in "
+    "different places, 15 to 30 words each, not variations of the same idea). Do not settle for the first idea that comes to mind: "
+    "the clinic posts many images and they must not look alike.\n"
+    "5. escolha: which candidate carries BOTH the experience of the title AND the style's psychological look best, and why, in one sentence.\n"
+    "6. sujeito: the chosen photograph, 20 to 40 words, ready for the image generator. The generator is a fast model that draws ONE "
+    "clear subject in ONE setting well (at most three visible elements) and fails with crowded scenes, so keep it simple. It draws only "
+    "what is described literally, so describe what is visible (what is in front of the camera, materials, scale, the hour, where the "
+    "light falls), not the idea. Leave calm space in the upper left, where the title will be printed.\n\n"
     "Fixed limits (the only ones):\n"
     "- It is a real photograph. No text, letters, numbers or logos in the image.\n"
     "- {pessoas}\n"
     "- SAFETY: the title is printed over this image and the clinic's audience includes people in pain. The image must never "
     "suggest self-harm, suicide or danger to life, alone or together with the title.\n\n"
     "Answer with JSON only, in English, exactly: {{\"experiencia\": \"...\", \"olhar_do_estilo\": \"...\", "
-    "\"leitura\": \"...\", \"sujeito\": \"...\"}}"
+    "\"leitura\": \"...\", \"candidatas\": [\"...\", \"...\", \"...\"], \"escolha\": \"...\", \"sujeito\": \"...\"}}"
 )
 
 
+def _motivo_recusa(sujeito, permitir_pessoa):
+    """'' se a cena pode seguir; senao o motivo (limite tecnico ou seguranca)."""
+    if (_HUMANO_ROSTO if permitir_pessoa else _HUMANO).search(sujeito):
+        return "pessoa/rosto/maos na cena"
+    if _RISCO.search(sujeito):  # seguranca: nada que sugira autoagressao
+        return "SEGURANCA: elemento de risco na cena"
+    return ""
+
+
 def _extrair(txt, permitir_pessoa=False):
-    """Devolve (resultado, motivo). resultado None => motivo diz por que foi recusado."""
+    """Devolve (resultado, motivo). resultado None => motivo diz por que foi recusado.
+    Tenta primeiro o sujeito escolhido; se ele violar um limite, usa a primeira candidata que passar."""
     m = re.search(r"\{.*\}", txt or "", re.S)
     if not m:
         return None, "sem JSON"
@@ -69,17 +87,32 @@ def _extrair(txt, permitir_pessoa=False):
     except Exception:
         return None, "JSON invalido"
     leitura = str(d.get("leitura", "")).strip()
-    sujeito = str(d.get("sujeito", "")).strip()
-    if len(leitura) < 20 or len(sujeito) < 25:
-        return None, "campos curtos demais"
-    if (_HUMANO_ROSTO if permitir_pessoa else _HUMANO).search(sujeito):
-        return None, "pessoa/rosto/maos na cena"
-    if _RISCO.search(sujeito):  # seguranca: nada que sugira autoagressao
-        return None, "SEGURANCA: elemento de risco na cena"
-    return {"leitura": leitura.rstrip("."), "sujeito": sujeito.rstrip("."),
-            "mecanismo": str(d.get("experiencia", "")).strip(),
-            "relacao": str(d.get("olhar_do_estilo", "")).strip(),
-            "estilo_visivel": ""}, ""
+    if len(leitura) < 20:
+        return None, "leitura curta demais"
+    opcoes = [str(d.get("sujeito", "")).strip()]
+    cands = d.get("candidatas")
+    if isinstance(cands, list):
+        opcoes += [str(c).strip() for c in cands]
+    motivo = "sem sujeito valido"
+    for i, sujeito in enumerate(opcoes):
+        if len(sujeito) < 25:
+            continue
+        motivo = _motivo_recusa(sujeito, permitir_pessoa)
+        if motivo:
+            continue
+        return {"leitura": leitura.rstrip("."), "sujeito": sujeito.rstrip("."),
+                "mecanismo": str(d.get("experiencia", "")).strip(),
+                "relacao": str(d.get("olhar_do_estilo", "")).strip(),
+                "escolha": str(d.get("escolha", "")).strip(),
+                "usou_candidata": i > 0,
+                "estilo_visivel": ""}, ""
+    return None, motivo
+
+
+def contexto(estilo, tema, seed, com_pessoa=False):
+    """Leitura ja feita para este titulo/estilo/seed (ou None). A revisao da foto confere a imagem contra ela."""
+    tema = " ".join((tema or "").split())
+    return _CACHE.get((estilo, tema, int(seed or 0), bool(com_pessoa)))
 
 
 def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
@@ -102,13 +135,13 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],
-                     "max_tokens": 900, "temperature": 0.9}
+                     "max_tokens": 1500, "temperature": 0.9}
             if modelo.startswith("openai/gpt-oss"):
-                corpo["max_tokens"] = 2500
+                corpo["max_tokens"] = 3200
                 corpo["reasoning_effort"] = "medium"
             r = requests.post(M.GROQ_URL,
                               headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                              json=corpo, timeout=40)
+                              json=corpo, timeout=45)
             r.raise_for_status()
             _txt = r.json()["choices"][0]["message"].get("content") or ""
             res, motivo = _extrair(_txt, permitir_pessoa=not com_pessoa)
@@ -116,7 +149,8 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
                 print(f"[traducao_psi] {modelo}: resposta recusada ({motivo}): {_txt[:160]!r}")
                 continue
             res["pessoa_permitida"] = not com_pessoa
-            print(f"[traducao_psi] {estilo} | experiencia={res['mecanismo'][:80]} | olhar={res['relacao'][:80]} | sujeito={res['sujeito'][:140]}")
+            print(f"[traducao_psi] {estilo} | experiencia={res['mecanismo'][:80]} | olhar={res['relacao'][:80]} | "
+                  f"escolha={res['escolha'][:80]} | sujeito={res['sujeito'][:140]}")
             if len(_CACHE) > 200:
                 _CACHE.clear()
             _CACHE[chave] = res

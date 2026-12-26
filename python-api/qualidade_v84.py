@@ -311,8 +311,9 @@ LUGARES_CLINICOS = ("consultorio", "biblioteca", "galeria", "patio")
 _PEDIDO_FOTO = {
     "coerencia": "The place must clearly be a sober professional environment for a psychologist (consulting room, "
                  "study, library, gallery or calm clinic courtyard), never a wild landscape.",
-    "espaco_texto": "The LEFT 45% of the frame is plain and calm (wall, soft blur or empty space) with no bright "
-                    "light shafts, foliage or objects.",
+    "espaco_texto": "The UPPER-LEFT 40% of the frame is plain and calm (wall, soft blur or empty space) for large typography: "
+                    "no flower heads, vase, bright foliage, focal object or glare behind the title. If flowers appear, they stay "
+                    "below this zone, in pale blue, petroleum, sage or cream, with one smaller bloom slightly wilted but alive.",
     "cor_roupa_pele": "Neutral, color-balanced light with no strong green, blue or orange color cast anywhere in the "
                       "scene (warm wood, cream and soft white tones), so a white shirt and skin keep their natural color.",
     "integracao": "Soft, even light from the front-left at standing eye level, NO lamp, bright window or glowing square "
@@ -321,7 +322,8 @@ _PEDIDO_FOTO = {
                         "or like a tourist landscape.",
     "identidade_idv": "Follow AlvoreSer Clinic's visual identity: soft natural daylight, dawn warmth, sage green (#779993), "
                       "warm beige/linen/cream, petroleum teal (#1B797D) or deep navy (#024059) with solar orange (#F9AB0B) "
-                      "only as subtle warm light — never neon, never artificial CGI or muddy smudges.",
+                      "only as subtle warm light; floral accents may use pale blue, petroleum, sage or cream — never saturated "
+                      "magenta/fuchsia, neon, artificial CGI or muddy smudges.",
 }
 
 
