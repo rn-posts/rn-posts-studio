@@ -555,6 +555,39 @@ def mesclar_foto(rel, foto):
 
 
 # ───────────────────── 3) revisão da foto e do cenário por visão ─────────────────────
+_REFS_IDV = None
+
+
+def _refs_identidade(maximo=3):
+    """Fotos de referencia da identidade fotografica da clinica (src/Brand/IDENTIDADE FOTOGRAFICA/IDV FOTO IA), em miniatura e em cache.
+    A revisao compara a cena com elas; sem a pasta (ou com erro) devolve [] e a revisao segue sem referencias."""
+    global _REFS_IDV
+    if _REFS_IDV is not None:
+        return _REFS_IDV
+    refs = []
+    try:
+        import glob
+        import os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "Brand")
+        pasta = None
+        for nome in os.listdir(base):
+            if nome.upper().startswith("IDENTIDADE FOTOGR"):
+                pasta = os.path.join(base, nome)
+        arquivos = sorted(glob.glob(os.path.join(pasta, "IDV FOTO IA*.png")))[:maximo] if pasta else []
+        for caminho in arquivos:
+            with Image.open(caminho) as im:
+                mini = im.convert("RGB")
+                mini.thumbnail((320, 400), Image.Resampling.LANCZOS)
+                b = io.BytesIO()
+                mini.save(b, format="JPEG", quality=80)
+                refs.append(base64.b64encode(b.getvalue()).decode())
+    except Exception as e:
+        print(f"[qa-foto] referencias de identidade ignoradas: {type(e).__name__}: {e}")
+    _REFS_IDV = refs
+    print(f"[qa-foto] referencias de identidade carregadas: {len(refs)}")
+    return refs
+
+
 def _json_de(txt):
     txt = (txt or "").replace("```json", "").replace("```", "").strip()
     i, j = txt.find("{"), txt.rfind("}")
@@ -572,11 +605,26 @@ def _parse_revisao_dict(d, criterios_lista, modelo):
             pass
     if len(notas) < max(3, len(criterios_lista) - 1):
         return None
+    # Leitura psicologica (so no fluxo dos estilos): "titulo" = a imagem torna reconhecivel a experiencia que o titulo diz por dentro;
+    # "estilo" = carrega o olhar psicologico do estilo (nao so a luz e as cores). Qualquer uma baixa derruba a coerencia.
+    lidas = {}
+    for _k_ps, _msg_ps in (("titulo", "A imagem nao torna reconhecivel a experiencia que o titulo diz por dentro."),
+                           ("estilo", "A imagem nao carrega o olhar psicologico do estilo escolhido (so a luz e as cores).")):
+        try:
+            _v_ps = max(0.0, min(10.0, float(d.get(_k_ps))))
+        except (TypeError, ValueError):
+            continue
+        lidas[_k_ps] = (_v_ps, _msg_ps)
+        if "coerencia" in notas and _v_ps < notas["coerencia"]:
+            notas["coerencia"] = _v_ps
     menor = min(notas.values())
     ok = menor >= NOTA_FOTO_OK
     problemas = [str(p).strip() for p in (d.get("problemas") or []) if str(p).strip()][:3]
     if not ok and not problemas:
         problemas = [_MSG_FOTO[k] for k, v in notas.items() if v < NOTA_FOTO_OK and k in _MSG_FOTO][:3]
+    for _k_ps, (_v_ps, _msg_ps) in lidas.items():
+        if _v_ps < NOTA_FOTO_OK and len(problemas) < 3 and _msg_ps not in problemas:
+            problemas.append(_msg_ps)
     _r = d.get("risco")  # SEGURANCA: imagem que possa sugerir autoagressao/perigo reprova sempre, qualquer que seja a nota
     risco = (_r is True) or (str(_r).strip().lower() in ("true", "1", "sim", "yes"))
     if risco:
@@ -590,8 +638,9 @@ def _parse_revisao_dict(d, criterios_lista, modelo):
         "criterios": {k: int(round(v)) for k, v in notas.items()},
         "modelo": modelo,
         "risco": risco,
+        "leitura_psi": {k: int(round(v[0])) for k, v in lidas.items()},
     }
-    print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} risco={risco} criterios={out['criterios']}")
+    print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} risco={risco} criterios={out['criterios']} leitura_psi={out['leitura_psi']}")
     return out
 
 
@@ -692,7 +741,7 @@ def _auditoria_local_foto(img, com_pessoa=True):
         return None
 
 
-def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
+def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, contexto=None):
     """Nota a foto/cenário SEM o título (com ou sem Ronilson) avaliando estética, integração e identidade AlvoreSer.
     Retorna {"nota": 0-100 (menor critério x10), "ok": bool, "problemas": [...], "criterios": {nome: 0-10}}."""
     try:
@@ -726,6 +775,19 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
                      'alone or together with the caption, could suggest suicide, self-harm or danger to life: a rope, cord, cable or belt '
                      '(especially hanging, knotted or forming a loop), a noose, any hanging object, pills or medicine, blades, guns, a person or '
                      'object at the edge of a height, a bridge, railing, train tracks, or deep dark water. Otherwise "risco" is false.\n')
+
+        refs = [] if com_pessoa else _refs_identidade()
+        prefixo_refs = (f"The first {len(refs)} images are the clinic's own photographic identity references (do NOT copy their subjects). "
+                        "The LAST image is the one under review: judge identidade_idv by whether it belongs to the same visual family "
+                        "(natural light, warmth, authenticity, harmony of colours).\n") if refs else ""
+        ctx_txt, json_extra = "", ""
+        if contexto and not com_pessoa:
+            ctx_txt = ("What the art director intended for this image (use it to judge, but score what is actually VISIBLE, not what was "
+                       f"intended): experience behind the title: {contexto.get('mecanismo', '')}; how the style looks at it: "
+                       f"{contexto.get('relacao', '')}; what the viewer must feel: {contexto.get('leitura', '')}.\n"
+                       'Also score "titulo" (0-10): does the image make that experience recognisable to someone who reads the title? '
+                       'And "estilo" (0-10): does it carry the psychological look of the style brief above, not just its light and colours?\n')
+            json_extra = ',"titulo":n,"estilo":n'
 
         if com_pessoa:
             criterios_lista = _CRITERIOS_FOTO
@@ -764,17 +826,19 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
                 "4. espaco_texto: there is a clear, calm, uncluttered negative-space zone (especially upper-left/mid-left) where large typography "
                 "can sit without competing with bright glare, faces, or busy foliage.\n"
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
-                f"{intencao}{seguranca}"
-                'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n,"problemas":["..."],"risco":false} '
+                f"{intencao}{ctx_txt}{seguranca}"
+                'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n' + json_extra
+                + ',"problemas":["..."],"risco":false} '
                 "(up to 3 short sentences in Brazilian Portuguese)."
             )
 
         if chave:
             payload = {
-                "contents": [{"parts": [
-                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_jpg}},
-                    {"text": pergunta},
-                ]}],
+                "contents": [{"parts": (
+                    [{"inline_data": {"mime_type": "image/jpeg", "data": _ref}} for _ref in refs]
+                    + [{"inline_data": {"mime_type": "image/jpeg", "data": b64_jpg}},
+                       {"text": prefixo_refs + pergunta}]
+                )}],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
             }
             for modelo in FOTO_MODELOS:
@@ -810,7 +874,7 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1):
             print("[qa-foto] sem resposta de visão IA; tentando 2ª vez")
             import time as _tm87
             _tm87.sleep(1.0)
-            return revisar_foto(M, img, tema, estilo, com_pessoa=com_pessoa, _tentativa=2)
+            return revisar_foto(M, img, tema, estilo, com_pessoa=com_pessoa, _tentativa=2, contexto=contexto)
 
         return _auditoria_local_foto(img, com_pessoa=com_pessoa)
     except Exception as e:
@@ -868,7 +932,7 @@ def acalmar_zona_titulo(img, lado_x="dir", x_esq=None, x_dir=None):
         return img
 
 
-def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reintegrar=None, estado=None, com_pessoa=True):
+def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reintegrar=None, estado=None, com_pessoa=True, contexto=None):
     """v87/v99: o que a revisão reprovou e dá para corrigir SEM gerar outro cenário é corrigido aqui:
       - integração ("pessoa colada"): refaz a integração com luz, contorno e sombras reforçados (`reintegrar(reforço)`);
       - identidade_idv / profissionalismo: harmoniza paleta com a clínica e suaviza luz estourada;
@@ -911,7 +975,7 @@ def corrigir_foto_local(M, img, foto, tema, estilo, lado_x, x_esq, x_dir, reinte
                 feito.append("zona_titulo")
         if not feito:
             return img, foto, False
-        nova = revisar_foto(M, novo, tema, estilo, com_pessoa=com_pessoa)
+        nova = revisar_foto(M, novo, tema, estilo, com_pessoa=com_pessoa, contexto=contexto)
         _crit_nova = (nova or {}).get("criterios") or {}
         _melhorou_defeito = (
             ("integracao" in feito and float(_crit_nova.get("integracao", 0)) > float(crit.get("integracao", 0)))

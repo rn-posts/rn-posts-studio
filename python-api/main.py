@@ -474,64 +474,16 @@ ASSINATURA = (
     "\U0001f9e9 Referência em Autismo e TDAH\n"
     "CRP 04/57327"
 )
-import vicios_legenda as _vicios
-
 PROMPT_LEGENDA = (
     "Escreva uma legenda autoral para um post de Instagram a partir deste briefing: '{tema}'.\n\n"
-    "COMO LER O BRIEFING: o início geralmente traz o TÍTULO, que é a ideia central do post. "
-    "O restante pode trazer uma explicação técnica, uma hipótese psicológica ou um texto-base do usuário. "
-    "Não trate esse material como um texto para resumir nem como frases para parafrasear. "
-    "Use-o para compreender o fenômeno e escreva uma legenda nova, com a densidade psicológica que o briefing pede. "
-    "A legenda deve ser construída exclusivamente a partir do título e do texto fornecido; o estilo visual, a imagem e o nome do estilo não fazem parte do conteúdo da legenda.\n\n"
-    "VARIAR O ESTILO A CADA VEZ! ESCOLHA UMA DAS OPÇÕES ABAIXO (ALEATORIAMENTE) PARA ABRIR E ENCERRAR:\n"
-    "Opção 1: abrir com a tese, sem introdução, e encerrar na consequência dela\n"
-    "Opção 2: abrir por uma ideia comum que está errada e encerrar na explicação correta\n"
-    "Opção 3: abrir por um comportamento específico e encerrar no que ele revela\n"
-    "Opção 4: abrir por uma distinção que o leigo não faz e encerrar sem conclusão\n"
-    "Opção 5: abrir com uma afirmação que contraria o esperado e encerrar com uma única pergunta (apenas às vezes)\n\n"
-    "TOM DE VOZ E ESTRUTURA (NÃO COPIE FRASES — SIGA OS PADRÕES):\n"
-    "1. **VOZ**: Escreva como Ronilson Nogueira, psicólogo especialista em autismo e TDAH — com empatia, autoridade sem arrogância.\n"
-    "2. **PÚBLICO**: Fale diretamente com adolescentes, jovens e adultos (+12) — NÃO fale sobre crianças ou pais.\n"
-    "3. **DETALHES**:\n"
-    "   - Português claro e preciso, de quem estuda o assunto e explica sem jargão. Nada de tom de autoajuda, blog ou coach.\n"
-    "   - Antes de escrever, identifique em silêncio quatro coisas: a emoção dominante do título, a ferida ou falta de pertencimento sugerida, "
-    "a comparação que está machucando e a compreensão psicológica que pode aliviar uma conclusão injusta sobre si. Só depois escolha o mecanismo psicológico.\n"
-    "   - Fique no núcleo emocional do título. Quando ele trouxer contraste como 'todos parecem bem, menos você', preserve a experiência de estar do lado de fora, "
-    "a solidão de não se reconhecer na aparência dos outros e a vergonha ou inadequação que pode surgir dessa comparação. Não troque isso por uma explicação neutra sobre comportamento.\n"
-    "   - Escreva sobre a pessoa e o que essa experiência produz nela: percepção de si, dor, conflito, medo, desejo de pertencimento ou conclusão injusta. "
-    "Não desloque o foco para redes sociais, telas, sorrisos observados, hábitos, rotinas ou situações externas, a menos que isso esteja escrito no briefing.\n"
-    "   - Construa uma linha de raciocínio humana: comece pela dor ou pela pergunta implícita do título, aprofunde o que essa comparação faz com a pessoa e introduza a leitura psicológica "
-    "sem apagar a emoção. A psicologia deve iluminar o sofrimento, não substituí-lo por um relatório.\n"
-    "   - A qualidade desejada é íntima, direta e reconhecível: o leitor deve sentir que a legenda compreendeu sua experiência antes de explicá-la. "
-    "Prefira palavras concretas como ficar para trás, não se reconhecer, sentir-se de fora, comparar-se e duvidar do próprio valor, quando forem coerentes com o título.\n"
-    "   - Explique o mecanismo psicológico somente depois de reconhecer a experiência. Evite transformar a legenda em aula sobre máscara social, cérebro, fachada, roteiro, identidade fragmentada ou desconexão; "
-    "essas expressões soam artificiais quando usadas como resposta automática.\n"
-    "   - Não faça uma paráfrase do briefing, não transforme o texto em definição acadêmica e não encerre com uma moral pronta.\n"
-    "   - Só use um conceito emocional, clínico ou diagnóstico se ele estiver presente no título ou no texto-base. Não acrescente ansiedade, autismo, TDAH, depressão, trauma, luto, neurodivergência, máscara social ou qualquer outro tema por associação automática.\n"
-    "   - Se o briefing trouxer um conceito específico, preserve-o e explique-o em linguagem humana, sem ampliar o assunto para diagnósticos ou experiências que não foram citados.\n"
-    "   - No máximo 1 emoji, ou nenhum.\n"
-    "   - DIVERSIFIQUE AS FRASES! NÃO repita 'Isso me', 'No meu', 'vejo' várias vezes na mesma legenda.\n\n"
-    "REGRAS ABSOLUTAS (NÃO VIOLAR NENHUMA):\n"
-    "- NÃO copie frases prontas de nenhum lugar — crie frases originais.\n"
-    "- NÃO repita o texto-base com sinônimos. Cada parágrafo deve acrescentar interpretação psicológica, não apenas reformular informação já dada.\n"
-    "- NÃO reduza o tema a 'parecer bem não significa estar bem' ou a qualquer fórmula equivalente. Desenvolva o mecanismo específico que torna essa aparência possível.\n"
-    "- NÃO neutralize um título doloroso. Se houver solidão, comparação, vergonha, sensação de exclusão ou não pertencimento, isso precisa aparecer na legenda com delicadeza e precisão.\n"
-    "- NÃO use sequência de termos técnicos para parecer profundo, como 'máscara social', 'roteiro esperado', 'o cérebro aprende', 'fachada', 'desconexão' ou 'identidade fragmentada', salvo se o próprio título exigir um deles e você o explicar em linguagem comum.\n"
-    "- NÃO transforme a legenda em procedimento clínico com expressões como 'autocobertura', 'descompasso entre experiência interna e avaliação externa', 'medida implícita de normalidade' ou 'separar o que realmente sente'; prefira uma formulação humana e emocional.\n"
-    "- NÃO invente a causa, o diagnóstico ou a emoção do personagem. Não cite autismo, TDAH, ansiedade ou qualquer condição/estado que não esteja escrito no briefing.\n"
-    "- NÃO invente redes sociais, internet, comparação de perfis, mensagens, telas, sorrisos observados ou qualquer cena externa que não esteja no título ou no texto-base.\n"
-    "- NÃO use a imagem, o cenário ou o estilo visual como pista para criar a legenda; a legenda responde somente ao título e ao texto fornecidos.\n"
-    "- NÃO comece com '[Tema] é...'\n"
-    "- NÃO use nomes de autores.\n"
-    "- NÃO dê definições de dicionário.\n"
-    "- NÃO fale como se você tivesse o problema — fale como o profissional que acompanha.\n"
-    "- NÃO use linguagem rebuscada.\n"
-    "- NÃO use saudações, hashtags ou marketing.\n"
-    "- NÃO adicione a assinatura (ela é adicionada automaticamente).\n"
-    "- NÃO forçe termos técnicos ou conceitos que não cabem no tema.\n\n"
-    + _vicios.REGRAS +
-    "TAMANHO: 110-180 palavras, em 2 ou 3 parágrafos curtos.\n"
-    "RETORNE APENAS A LEGENDA, SEM NADA MAIS."
+    "Leia o início como o título e o restante como material psicológico de apoio. O título é a verdade emocional que organiza o texto; "
+    "o apoio ajuda a compreender o fenômeno, mas não deve ser repetido como resumo. O estilo visual não participa do conteúdo da legenda.\n\n"
+    "Antes de redigir, compreenda silenciosamente: qual falta, dor ou conflito o título revela; o que essa experiência faz a pessoa concluir sobre si; "
+    "qual tensão psicológica sustenta essa conclusão; e qual compreensão mais justa pode iluminar essa experiência.\n\n"
+    "Escreva em 2 ou 3 parágrafos curtos, com 110 a 180 palavras. Comece pela experiência que o leitor reconhece em si. Aprofunde a ferida, o contraste ou o sentimento de não pertencimento presente no título. Em seguida, ofereça uma leitura psicológica precisa, concreta e humana, sem transformar o texto em aula. Cada parágrafo deve avançar o pensamento.\n\n"
+    "Use a voz de Ronilson Nogueira: psicólogo, professor, empático, claro e intelectualmente honesto. Fale com adolescentes, jovens e adultos. Prefira palavras que uma pessoa usaria para descrever o que vive, mantendo a profundidade profissional. A legenda deve soar como reconhecimento real da experiência, não como fórmula de conteúdo.\n\n"
+    "Trabalhe somente com as emoções, causas e conceitos que o briefing oferece. Quando o título trouxer uma comparação, preserve a dor de ficar de fora e a dúvida sobre o próprio valor. Quando trouxer uma contradição, explore essa contradição. Quando trouxer sofrimento, não o suavize antes de compreendê-lo. Termine no ponto de maior clareza da própria reflexão, sem assinatura, hashtags ou explicações sobre o processo.\n\n"
+    "RETORNE APENAS A LEGENDA."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
@@ -594,7 +546,9 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
         try:
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
-            return _vicios.gerar_revisada(fn_com_referencias, tema) + ASSINATURA
+            # A qualidade é decidida pelo Guardião semântico, não por uma lista
+            # de vícios ou por substituições automáticas de palavras.
+            return fn_com_referencias(tema) + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
 

@@ -603,6 +603,7 @@ except Exception as _ex88:
 
 
 def _prompt(estilo, tema="", variante=None, seed=None):
+    _ETAPA["aviso_traducao"] = None  # a tela avisa quando a leitura psicologica falha e o banco antigo de cenas entra no lugar
     e = ESTILOS[estilo]
     M = _m()
     tema_limpo = (
@@ -637,16 +638,21 @@ def _prompt(estilo, tema="", variante=None, seed=None):
                                    tema_limpo, seed, com_pessoa=bool(variante))
             except Exception as _etr:
                 print(f"[traducao_psi] ignorada: {_etr}")
+            if not _tr:
+                _ETAPA["aviso_traducao"] = "A leitura psicologica do titulo (IA de texto) nao respondeu; usei o banco antigo de cenas deste estilo."
             cena_txt, luz_txt, _enr = _v71.montar(estilo, _g, _LEITURA_PSI[_g], seed, _tr)
             enriq = _enr + " "
             if _tr:  # o gerador reserva (FLUX) so le o comeco do prompt: o sentido psicologico vai primeiro
                 _psi_vis = ""
                 if _tr.get("mecanismo"):
                     _psi_vis += f" What it expresses psychologically: {_tr['mecanismo']}."
+                if _tr.get("relacao"):
+                    _psi_vis += f" Seen through the style: {_tr['relacao']}."
                 _sujeito_ini = (f"Photorealistic photograph of: {_tr['sujeito']}.{_psi_vis} "
                                 f"Emotional idea: {_tr['leitura']}. Light: {luz_txt}. ")
         except Exception as _ex:
             print(f"[v71] ignorado, usando prompt anterior: {_ex}")
+            _ETAPA["aviso_traducao"] = "Os prompts v71 falharam; usei o banco antigo de cenas deste estilo."
             cena_txt, luz_txt = e["cena"], e["luz"]
 
     out = (
@@ -909,6 +915,18 @@ def _card_titulo_inteligente(M, base, tema, seed, foto_rel=None):
         print(f"[qa] titulo inteligente sem portao: {_eqa}")
         out, _ = M.desenhar_titulo(img, tema, seed, **kw)
         return out
+
+
+def _contexto_psi(estilo, tema, seed):
+    """Leitura psicologica (traducao_psi) feita para este titulo/estilo/seed, para a revisao da foto conferir a imagem contra ela."""
+    try:
+        import traducao_psi as _tp
+        M = _m()
+        limpar = getattr(M, "_texto_tema_limpo", None)
+        tl = limpar(tema) if callable(limpar) else str(tema or "")
+        return _tp.contexto(estilo, tl, seed, _ETAPA.get("variante") not in (None, "-"))
+    except Exception:
+        return None
 
 
 def _base_cena(estilo, seed, tema="", variante_pedida=None):
@@ -2967,6 +2985,16 @@ def _responder_com_ronilson(M, tema, legenda, erros_leg, estilo, seed):
     return jsonify(resp)
 
 
+@bp.route("/estilos-conceitos", methods=["GET"])
+def rota_estilos_conceitos():
+    """Fonte unica do texto de cada estilo: o MESMO prompt que a IA de texto le (ESTILOS_V71[estilo]['conceito']); a tela mostra este texto."""
+    try:
+        import estilos_prompts_v71 as _v71
+        return jsonify({k: v.get("conceito", "") for k, v in _v71.ESTILOS_V71.items()})
+    except Exception as e:
+        return jsonify({"erro": str(e)[:200]}), 500
+
+
 @bp.route("/preview-card-estilo", methods=["POST"])
 def rota_preview_card_estilo():
     import cloudinary.uploader
@@ -3007,38 +3035,48 @@ def rota_preview_card_estilo():
     _t_est0 = time.time()
     try:
         base, aviso = _base_cena(estilo, seed, tema, data.get("variante"))
+        _aviso_leitura = _ETAPA.get("aviso_traducao")  # leitura psicologica falhou? (vai para a tela)
+        _ctx_psi = _contexto_psi(estilo, tema, seed)
         foto_rel = None
         try:  # v99: avalia e corrige cenário sem Ronilson contra a identidade AlvoreSer e legibilidade
             import qualidade_v84 as _v84
-            foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False)
+            foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False, contexto=_ctx_psi)
             if foto_rel and foto_rel.get("risco"):  # SEGURANCA: imagem que possa sugerir autoagressao nunca e entregue
                 print("[qa-foto] RISCO de leitura de autoagressao: imagem descartada, gerando outra")
-                _base_r, _av_r = _base_cena(estilo, (int(seed) + 104729) % 999983, tema, data.get("variante"))
-                _f_r = _v84.revisar_foto(M, _base_r, tema, estilo, com_pessoa=False)
+                _seed_r = (int(seed) + 104729) % 999983
+                _base_r, _av_r = _base_cena(estilo, _seed_r, tema, data.get("variante"))
+                _aviso_leitura_r = _ETAPA.get("aviso_traducao")
+                _ctx_r = _contexto_psi(estilo, tema, _seed_r)
+                _f_r = _v84.revisar_foto(M, _base_r, tema, estilo, com_pessoa=False, contexto=_ctx_r)
                 if _f_r and not _f_r.get("risco") and _av_r is None:
-                    base, aviso, foto_rel = _base_r, _av_r, _f_r
+                    base, aviso, foto_rel, _aviso_leitura, _ctx_psi = _base_r, _av_r, _f_r, _aviso_leitura_r, _ctx_r
                 else:
                     print("[qa-foto] RISCO persistiu: usando o gradiente da paleta")
                     base = M._gerar_fundo_gradiente(M.MARINHO, M.PETROLEO, seed)
                     aviso = "A imagem gerada foi descartada por seguranca (podia sugerir autoagressao); usei o gradiente da paleta."
-                    foto_rel = None
+                    foto_rel, _aviso_leitura = None, None
             if foto_rel and not foto_rel.get("ok"):
                 base, foto_rel, _ = _v84.corrigir_foto_local(
-                    M, base, foto_rel, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False
+                    M, base, foto_rel, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False, contexto=_ctx_psi
                 )
             if (foto_rel and not foto_rel.get("ok") and int(foto_rel.get("nota") or 0) < 65
-                    and time.time() - _t_est0 < 35.0 and aviso is None):
+                    and time.time() - _t_est0 < 45.0 and aviso is None):
                 print(f"[qa-foto] cenário sem Ronilson reprovado (nota {foto_rel.get('nota')}): regenerando 1x")
-                _base2, _av2 = _base_cena(estilo, (int(seed) + 7919) % 999983, tema, data.get("variante"))
-                _f2 = _v84.revisar_foto(M, _base2, tema, estilo, com_pessoa=False)
+                _seed_2 = (int(seed) + 7919) % 999983
+                _base2, _av2 = _base_cena(estilo, _seed_2, tema, data.get("variante"))
+                _aviso_leitura_2 = _ETAPA.get("aviso_traducao")
+                _ctx_2 = _contexto_psi(estilo, tema, _seed_2)
+                _f2 = _v84.revisar_foto(M, _base2, tema, estilo, com_pessoa=False, contexto=_ctx_2)
                 if _f2 and not _f2.get("ok"):
                     _base2, _f2, _ = _v84.corrigir_foto_local(
-                        M, _base2, _f2, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False
+                        M, _base2, _f2, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False, contexto=_ctx_2
                     )
                 if _f2 and int(_f2.get("nota") or 0) >= int(foto_rel.get("nota") or 0):
-                    base, aviso, foto_rel = _base2, _av2, _f2
+                    base, aviso, foto_rel, _aviso_leitura = _base2, _av2, _f2, _aviso_leitura_2
         except Exception as _ef_est:
             print(f"[qa-foto] revisao estilo sem Ronilson ignorada: {_ef_est}")
+        if _aviso_leitura:  # a leitura psicologica falhou e o banco antigo de cenas foi usado: a tela precisa saber
+            aviso = f"{aviso} | {_aviso_leitura}" if aviso else _aviso_leitura
 
         # Envia a base como arquivo temporário no Cloudinary para usar o motor de tipografia
         _ETAPA["v"] = "upload temporario no Cloudinary"

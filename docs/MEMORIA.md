@@ -71,3 +71,11 @@
 - **Edição manual:** a origem é `manual` quando o texto aprovado, após `trim()`, diverge da versão-base gerada; caso contrário, é `gerada`. A versão editada é salva integralmente, sem ser substituída pela versão automática.
 - **Backend:** a rota `/gerar-legenda` agora passa `referencias_aprovadas` para `gerar_legenda_ia()`. As referências servem como padrão de humanidade, ritmo e profundidade, nunca como texto para cópia.
 - **Portão preservado:** a assinatura continua sendo adicionada pelo backend, e o botão `Aprovar e salvar` continua separado, aprovando o card inteiro como antes.
+
+### 2026-12-26 — Remoção efetiva dos vícios de legenda
+
+- **Problema confirmado:** o fluxo ainda injetava `vicios_legenda.REGRAS` no prompt e passava cada texto por `gerar_revisada()`. Isso fazia a IA obedecer listas de proibições e repetir estruturas artificiais, mesmo com o Guardião ativo.
+- **Correção aplicada:** o gerador principal não importa mais `vicios_legenda`, não injeta suas regras e não faz reescrita por regex. A legenda agora nasce de um briefing positivo de compreensão emocional, especificidade e avanço de raciocínio.
+- **Guardião:** o revisor foi convertido em avaliador editorial semântico. Ele atribui nota e explica o que falta aprofundar, sem procurar palavras proibidas ou impor um vocabulário fixo.
+- **Objetivo:** a memória de legendas aprovadas e a revisão ativa devem ensinar nível de humanidade e fidelidade ao título, não acumular bloqueios que produzam textos mecânicos.
+- **Limpeza concluída:** `python-api/vicios_legenda.py` foi removido depois de confirmar que nenhuma rota ativa o importava. O `render.yaml` usa `python-api/main.py`; a pasta `rn-posts-studio` é uma cópia antiga fora do comando de produção.

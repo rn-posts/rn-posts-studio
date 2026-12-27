@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import TituloEditor from "./TituloEditor";  // v79: editor local do título
 import { db } from "../firebase";
 import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs, query, limit } from "firebase/firestore";
@@ -134,6 +134,7 @@ export default function PostEditor({ post, onClose, onNotify }) {
   const [modo,          setModo]          = useState(post?.modo || "manual");
   const [dadosCard,     setDadosCard]     = useState(null);
   const [estilo,         setEstilo]        = useState("");
+  const [conceitos,      setConceitos]     = useState({});  // v110: fonte unica do texto do estilo (o MESMO prompt que a IA de texto le)
   const [comRonilson,    setComRonilson]   = useState(false);
 
   // v76: revisão automática + ajuste manual do título
@@ -154,6 +155,16 @@ export default function PostEditor({ post, onClose, onNotify }) {
   const [loadingAprovarLegenda, setLoadingAprovarLegenda] = useState(false);
 
   const temaRef = useRef(null);
+
+  // v110: o servidor devolve o prompt de cada estilo que a IA realmente le; a descricao fixa de ESTILOS e so o plano B
+  // (Automatico, Cinematic e Showcase nao passam pela leitura psicologica e mantem o texto local).
+  useEffect(() => {
+    fetch(`${RENDER_URL}/estilos-conceitos`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d && !d.erro) setConceitos(d); })
+      .catch(() => {});
+  }, []);
+  const textoEstilo = (e) => ((e.id && e.id !== "cinematic" && e.id !== "showcase" && conceitos[e.id]) || e.desc);
 
   const getCursor = () => temaRef.current?.selectionStart ?? tema.length;
 
@@ -544,7 +555,7 @@ export default function PostEditor({ post, onClose, onNotify }) {
                     <button
                       key={e.id || "auto"}
                       type="button"
-                      title={e.desc}
+                      title={textoEstilo(e)}
                       onClick={() => setEstilo(e.id)}
                       disabled={loadingCard}
                       style={{
@@ -564,7 +575,7 @@ export default function PostEditor({ post, onClose, onNotify }) {
             </div>
           ))}
           <p className="field__hint" style={{ marginTop: "0.4rem" }}>
-            {(ESTILOS.find(e => e.id === estilo) || ESTILOS[0]).desc}
+            {textoEstilo(ESTILOS.find(e => e.id === estilo) || ESTILOS[0])}
           </p>
         </div>
 
