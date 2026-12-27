@@ -389,7 +389,11 @@ def revisar_legenda_ativa(M, tema, legenda, referencias_aprovadas=None, max_tent
         if tentativa + 1 >= max_tentativas:
             break
         try:
-            nova = M.gerar_legenda_ia(tema, referencias_aprovadas)
+            nova = M.gerar_legenda_ia(
+                tema,
+                referencias_aprovadas,
+                orientacao_revisao=avaliacao.get("motivo") or "Aprofunde a fidelidade ao briefing e retire generalizações.",
+            )
         except Exception as e:
             print(f"[agentes] nova legenda semântica falhou: {type(e).__name__}: {e}")
             break

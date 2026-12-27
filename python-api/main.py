@@ -562,7 +562,7 @@ def _retirar_titulo_repetido(texto, titulo):
         texto = re.sub(r"^" + re.escape(alvo) + r"[.!?…]?\s+", "", texto, count=1, flags=re.I)
     return texto.strip()
 
-def gerar_legenda_ia(tema, referencias_aprovadas=None):
+def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
     erros = []
     titulo, apoio = _separar_briefing(tema)
     briefing = f"TÍTULO PRINCIPAL:\n{titulo}\n\nMATERIAL DE APOIO:\n{apoio or '(não fornecido)'}"
@@ -574,6 +574,12 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
             + "\n---\n".join(refs[:8])
             + "\n\nUse essas referências somente para aprender o nível de humanidade, ritmo e profundidade. "
               "NÃO copie frases, temas específicos ou estruturas inteiras delas."
+        )
+    if orientacao_revisao:
+        referencia_extra += (
+            "\n\nRETORNO DO REVISOR SOBRE A TENTATIVA ANTERIOR:\n"
+            + str(orientacao_revisao)[:900]
+            + "\nRefaça o texto corrigindo exatamente esse ponto, com linguagem própria e fidelidade ao briefing."
         )
     for fn in [_groq_legenda, _gemini_legenda]:
         try:
