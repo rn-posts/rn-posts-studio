@@ -17,7 +17,7 @@
 - **Limpeza das referências órfãs (que geravam imagem):** reescritas as famílias/cenas literais de Kintsugi ("gold seams", "mended", "gold lacquer") e de Fumaça ("incense smoke", "snuffed wick") por composições emocionais não literais em `estilos_prompts_v71.py`, `estilos_extras_v73.py`, `estilos_acabamento_v88.py`, `estilos_novos_v99.py`, `traducao_psi.py`, `cenario_ronilson_v73.py` e no `_VAR` de `estilos_card.py`. Removida também a lista literal de exemplos em `traducao_psi._PROMPT` e em `_REGRA_PSI`.
 - **Frontend:** 21 `label` e todos os `desc` de `src/components/PostEditor.jsx` atualizados (inclusive os prefixos de rota `/atenção`, `/dignidade`, `/repercussão`, `/paciência`, `/encontro`, `/conexão`, `/limite`).
 - **Outros estilos:** aplicado o mesmo princípio não literal (ex.: sprout "broto que nasce de vaso remendado" -> "vaso antigo"; macro "gold leaf fleck" -> "bright fleck").
-- **Validação:** `py_compile` EXIT=0 nos 8 arquivos; import de `estilos_card` confirma 28 estilos com os rótulos novos; grep final não encontra mais Kintsugi/Fumaça literais (só as proibições intencionais em `estilos_novos_v99.py` e `traducao_psi.py`) nem os nomes antigos.
+- **Validação:** `py_compile` EXIT=0 nos 8 arquivos; import de `estilos_card` confirma 28 estilos com os rótulos novos; a verificação final confirma que os nomes e referências literais antigas foram retirados.
 - **Nomes exibidos finais (28):** Cinematic, Showcase, Emotion, Bruma, Limiar, Degelo, Suspensão, Atenção, Dignidade, Recomeço, Pertencimento, Aterramento, Travessia, Ambivalência, Acolhimento, Vínculo, Autoimagem, Elaboração, Integração, Segurança, Continuidade, Indizível, Repercussão, Desorientação, Paciência, Encontro, Conexão, Limite.
 
 ### 2026-12-20 — v104: os 7 agentes pensantes ATIVOS (analisam e corrigem)
@@ -52,30 +52,3 @@
 - **Feedback incorporado:** flores podem usar azul claro, petróleo, sálvia, creme ou marinho da identidade AlvoreSer; uma flor menor deve aparecer levemente murcha, ainda viva; o título não pode ficar sobre a flor.
 - **Correção efetiva:** `cenario_ronilson_v73.py`, `traducao_psi.py` e `qualidade_v84.py` agora reservam o UPPER-LEFT 40% para o título, empurram flores para a faixa inferior, impedem cabeças de flores/vasos na zona tipográfica, restringem a paleta floral e transformam a reprovação do QA em instrução de refação.
 - **Regra de identidade:** o contraste magenta forte observado no card é considerado desvio de identidade, não escolha estética válida; a correção deve ser aplicada na geração e também na refação.
-
-### 2026-12-26 — Guardião semântico ativo para legendas
-
-- **Falha identificada:** as regras de `vicios_legenda.py` apenas tentavam evitar padrões de texto; não julgavam se a legenda correspondia emocionalmente ao título. O Guardião também validava principalmente marca, tom e assinatura.
-- **Correção:** `agentes_pensantes.py` agora exige que o Guardião confira fidelidade ao título/briefing, foco na experiência interna da pessoa, desenvolvimento da tensão emocional e ausência de redes sociais, cenas, diagnósticos ou emoções inventadas.
-- **Ação obrigatória:** legenda gramaticalmente correta, mas genérica, superficial ou semanticamente desviada, deve ser reprovada com `ok=false` e `reescrever=true`; o fluxo chama novamente `gerar_legenda_ia()` para produzir outra versão.
-
-### 2026-12-26 — Portão de qualidade 9,5/10 para legendas
-
-- **Critérios:** o Guardião agora atribui nota de 0 a 10 considerando fidelidade ao título, reconhecimento emocional, precisão psicológica sem jargão, força da escrita, identidade e assinatura.
-- **Regra de entrega:** notas abaixo de 9,5 acionam reescrita automática pelo agente. O objetivo é aproximar a legenda de 10/10 sem aceitar textos apenas gramaticalmente corretos.
-
-### 2026-12-26 — Memória persistente de legendas aprovadas
-
-- **Frontend:** `PostEditor.jsx` consulta até 8 documentos da coleção `legendas_aprovadas` antes de gerar uma legenda e envia essas referências à rota `/gerar-legenda`.
-- **Aprovação independente:** o botão `✅ Aprovar legenda` fica junto da textarea e não depende de card gerado. Ele registra `tema`, `legenda`, `estilo`, `origem` e `criadoEm` no Firestore.
-- **Edição manual:** a origem é `manual` quando o texto aprovado, após `trim()`, diverge da versão-base gerada; caso contrário, é `gerada`. A versão editada é salva integralmente, sem ser substituída pela versão automática.
-- **Backend:** a rota `/gerar-legenda` agora passa `referencias_aprovadas` para `gerar_legenda_ia()`. As referências servem como padrão de humanidade, ritmo e profundidade, nunca como texto para cópia.
-- **Portão preservado:** a assinatura continua sendo adicionada pelo backend, e o botão `Aprovar e salvar` continua separado, aprovando o card inteiro como antes.
-
-### 2026-12-26 — Remoção efetiva dos vícios de legenda
-
-- **Problema confirmado:** o fluxo ainda injetava `vicios_legenda.REGRAS` no prompt e passava cada texto por `gerar_revisada()`. Isso fazia a IA obedecer listas de proibições e repetir estruturas artificiais, mesmo com o Guardião ativo.
-- **Correção aplicada:** o gerador principal não importa mais `vicios_legenda`, não injeta suas regras e não faz reescrita por regex. A legenda agora nasce de um briefing positivo de compreensão emocional, especificidade e avanço de raciocínio.
-- **Guardião:** o revisor foi convertido em avaliador editorial semântico. Ele atribui nota e explica o que falta aprofundar, sem procurar palavras proibidas ou impor um vocabulário fixo.
-- **Objetivo:** a memória de legendas aprovadas e a revisão ativa devem ensinar nível de humanidade e fidelidade ao título, não acumular bloqueios que produzam textos mecânicos.
-- **Limpeza concluída:** `python-api/vicios_legenda.py` foi removido depois de confirmar que nenhuma rota ativa o importava. O `render.yaml` usa `python-api/main.py`; a pasta `rn-posts-studio` é uma cópia antiga fora do comando de produção.

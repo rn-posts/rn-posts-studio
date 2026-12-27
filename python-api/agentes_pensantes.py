@@ -364,6 +364,38 @@ def agente_guardiao(tema, legenda, rel, deadline=None):
     return d
 
 
+def revisar_legenda_ativa(M, tema, legenda, referencias_aprovadas=None, max_tentativas=2):
+    """Revisa uma legenda isolada e pede nova versão quando ela perde o título.
+
+    Este caminho é usado pela rota /gerar-legenda, que não cria card e por isso
+    não passa pelo orquestrador visual. A decisão é semântica: o Guardião aponta
+    qual ligação emocional precisa amadurecer e a nova geração recebe o mesmo
+    briefing para corrigir o pensamento, não para trocar palavras.
+    """
+    atual = legenda
+    avaliacao = None
+    for tentativa in range(max(1, max_tentativas)):
+        avaliacao = agente_guardiao(tema, atual, {}, deadline=None)
+        if not isinstance(avaliacao, dict):
+            break
+        try:
+            nota = float(avaliacao.get("nota"))
+        except (TypeError, ValueError):
+            nota = None
+        if nota is not None and nota >= 9.5 and avaliacao.get("ok") is not False:
+            break
+        if tentativa + 1 >= max_tentativas:
+            break
+        try:
+            nova = M.gerar_legenda_ia(tema, referencias_aprovadas)
+        except Exception as e:
+            print(f"[agentes] nova legenda semântica falhou: {type(e).__name__}: {e}")
+            break
+        if nova and nova.strip() != atual.strip():
+            atual = nova
+    return atual, avaliacao
+
+
 def agente_prompts_ia(agentes):
     """4. Prompts e IA (código) — valida/normaliza as respostas da IA; não aceita JSON incompleto em silêncio."""
     validados, invalidos = [], []

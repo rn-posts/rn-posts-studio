@@ -546,8 +546,6 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
         try:
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
-            # A qualidade é decidida pelo Guardião semântico, não por uma lista
-            # de vícios ou por substituições automáticas de palavras.
             return fn_com_referencias(tema) + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
@@ -3364,7 +3362,25 @@ def rota_gerar_legenda():
     tema = data.get("tema", "").strip()
     if not tema: return jsonify({"erro": "Tema obrigatorio"}), 400
     referencias_aprovadas = data.get("referencias_aprovadas") or []
-    try: return jsonify({"legenda": gerar_legenda_ia(tema, referencias_aprovadas)})
+    try:
+        legenda = gerar_legenda_ia(tema, referencias_aprovadas)
+        revisao = None
+        try:
+            import agentes_pensantes as _ag
+            legenda, revisao = _ag.revisar_legenda_ativa(
+                _sys.modules[__name__], tema, legenda,
+                referencias_aprovadas=referencias_aprovadas,
+            )
+        except Exception as e:
+            print(f"[agentes] revisão da legenda ignorada: {type(e).__name__}: {e}")
+        resposta = {"legenda": legenda}
+        if revisao:
+            resposta["revisao_legenda"] = {
+                "nota": revisao.get("nota"),
+                "motivo": revisao.get("motivo"),
+                "reescrever": revisao.get("reescrever"),
+            }
+        return jsonify(resposta)
     except Exception as e: return jsonify({"erro": str(e)}), 500
 
 @app.route("/preview-card", methods=["POST"])
