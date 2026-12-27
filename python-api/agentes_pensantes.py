@@ -340,6 +340,8 @@ _SYS_GUARDIAO = (
     "(4) originalidade, concretude e força da escrita, (5) coerência com a voz profissional do AlvoreSer. "
     "Uma legenda forte faz o leitor se reconhecer antes de explicar; desenvolve o conflito específico do título; "
     "mantém o foco na pessoa; e chega a uma compreensão que não serviria igualmente para qualquer assunto. "
+    "A legenda começa no desenvolvimento da experiência e não repete o título como primeira frase ou cabeçalho. "
+    "Imagens, cenas e conceitos só entram quando estiverem sustentados pelo briefing; uma palavra emocional genérica não autoriza inventar ansiedade, redes sociais, festas, filmes ou diagnósticos. "
     "Considere a assinatura apenas como parte da identidade quando ela estiver presente. O estilo visual não interfere no julgamento. "
     "Dê uma nota geral de 0 a 10, com decimais. Notas de 9,5 ou 10 são reservadas para texto publicável, humano, específico e emocionalmente fiel. "
     "Quando a nota for menor, explique em uma frase qual pensamento, emoção ou ligação com o título precisa ser aprofundado para uma nova versão. "

@@ -116,7 +116,7 @@ Tipografia: (sem símbolo) AGILERA | * AGILERA estilizada | : MALGUN | - fundo p
 Layout: cada linha do tema = um bloco visual independente
 """
 
-import os, io, uuid, random, json, math, base64, hashlib
+import os, io, uuid, random, json, math, base64, hashlib, re
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import requests, cloudinary, cloudinary.uploader, cloudinary.api
@@ -476,7 +476,8 @@ ASSINATURA = (
 )
 PROMPT_LEGENDA = (
     "Escreva uma legenda autoral para um post de Instagram a partir deste briefing: '{tema}'.\n\n"
-    "Leia o início como o título e o restante como material psicológico de apoio. O título é a verdade emocional que organiza o texto; "
+    "O bloco TÍTULO PRINCIPAL contém a ideia emocional do post. O MATERIAL DE APOIO explica o fenômeno e serve para aprofundar o pensamento. "
+    "A resposta começa desenvolvendo a experiência da pessoa; ela não repete nem anuncia o título. "
     "o apoio ajuda a compreender o fenômeno, mas não deve ser repetido como resumo. O estilo visual não participa do conteúdo da legenda.\n\n"
     "Antes de redigir, compreenda silenciosamente: qual falta, dor ou conflito o título revela; o que essa experiência faz a pessoa concluir sobre si; "
     "qual tensão psicológica sustenta essa conclusão; e qual compreensão mais justa pode iluminar essa experiência.\n\n"
@@ -531,8 +532,44 @@ def _gemini_legenda(tema, extra=""):
         except Exception as e: ultimo = e
     raise Exception(f"Gemini falhou: {ultimo}")
 
+
+def _separar_briefing(tema):
+    """Transforma as linhas formatadas do editor em título e apoio sem misturar papéis."""
+    linhas = [l.strip() for l in str(tema).splitlines() if l.strip()]
+    if not linhas:
+        return "", ""
+    titulo = []
+    apoio = []
+    for i, linha in enumerate(linhas):
+        marcado = linha.startswith(("*", ":", "-"))
+        limpo = re.sub(r"^[*:-]\s*", "", linha).strip()
+        if i == 0 or (marcado and len(titulo) < 4):
+            titulo.append(limpo)
+        else:
+            apoio.append(limpo)
+    return " ".join(titulo), "\n".join(apoio)
+
+
+def _retirar_titulo_repetido(texto, titulo):
+    """Remove apenas a repetição literal inicial do título, preservando a reflexão."""
+    texto = str(texto or "").strip()
+    alvo = re.sub(r"\s+", " ", titulo.lower()).strip(" .!?…")
+    linhas = texto.splitlines()
+    while linhas and not linhas[0].strip():
+        linhas.pop(0)
+    if linhas:
+        primeira = re.sub(r"\s+", " ", linhas[0].strip().lower()).strip(" .!?…")
+        if alvo and primeira == alvo:
+            linhas = linhas[1:]
+    texto = "\n".join(linhas).strip()
+    if alvo and re.match(r"^" + re.escape(alvo) + r"[.!?…]?\s+", re.sub(r"\s+", " ", texto.lower())):
+        texto = re.sub(r"^" + re.escape(alvo) + r"[.!?…]?\s+", "", texto, count=1, flags=re.I)
+    return texto.strip()
+
 def gerar_legenda_ia(tema, referencias_aprovadas=None):
     erros = []
+    titulo, apoio = _separar_briefing(tema)
+    briefing = f"TÍTULO PRINCIPAL:\n{titulo}\n\nMATERIAL DE APOIO:\n{apoio or '(não fornecido)'}"
     refs = [str(r).strip() for r in (referencias_aprovadas or []) if str(r).strip()]
     referencia_extra = ""
     if refs:
@@ -546,7 +583,9 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
         try:
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
-            return fn_com_referencias(tema) + ASSINATURA
+            texto = fn_com_referencias(briefing)
+            texto = _retirar_titulo_repetido(texto, titulo)
+            return texto + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
 
