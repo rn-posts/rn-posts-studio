@@ -2,3 +2,6 @@ credentials.json
 _estado_estrategia.json
 .u2net/
 
+__pycache__/
+*.pyc
+output_cards_TESTE/
