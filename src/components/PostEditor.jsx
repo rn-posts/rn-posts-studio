@@ -175,7 +175,10 @@ export default function PostEditor({ post, onClose, onNotify }) {
       let referencias_aprovadas = [];
       try {
         const snap = await getDocs(query(collection(db, "legendas_aprovadas"), limit(8)));
-        referencias_aprovadas = snap.docs.map(d => d.data()?.legenda).filter(Boolean).map(t => String(t).slice(0, 1200));
+        referencias_aprovadas = snap.docs
+          .map(d => d.data())
+          .filter(d => d?.origem === "manual" && d?.legenda)
+          .map(d => String(d.legenda).slice(0, 1200));
       } catch (e) {
         console.warn("Memória de legendas indisponível:", e);
       }

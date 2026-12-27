@@ -573,7 +573,7 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
             "\n\nREFERÊNCIAS DE QUALIDADE APROVADAS PELO USUÁRIO:\n"
             + "\n---\n".join(refs[:8])
             + "\n\nUse essas referências somente para aprender o nível de humanidade, ritmo e profundidade. "
-              "NÃO copie frases, temas específicos ou estruturas inteiras delas."
+              "Aprenda apenas o nível de humanidade, ritmo e profundidade; escreva uma solução própria para o briefing atual."
         )
     if orientacao_revisao:
         referencia_extra += (
@@ -581,7 +581,9 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
             + str(orientacao_revisao)[:900]
             + "\nRefaça o texto corrigindo exatamente esse ponto, com linguagem própria e fidelidade ao briefing."
         )
-    for fn in [_groq_legenda, _gemini_legenda]:
+    # Gemini fica como primeira escolha por preservar melhor nuance e contexto;
+    # Groq permanece apenas como fallback gratuito quando Gemini falhar.
+    for fn in [_gemini_legenda, _groq_legenda]:
         try:
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
