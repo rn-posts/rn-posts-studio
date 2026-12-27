@@ -476,14 +476,10 @@ ASSINATURA = (
 )
 PROMPT_LEGENDA = (
     "Escreva uma legenda autoral para um post de Instagram a partir deste briefing: '{tema}'.\n\n"
-    "O bloco TÍTULO PRINCIPAL contém a ideia emocional do post. O MATERIAL DE APOIO explica o fenômeno e serve para aprofundar o pensamento. "
-    "A resposta começa desenvolvendo a experiência da pessoa; ela não repete nem anuncia o título. "
-    "o apoio ajuda a compreender o fenômeno, mas não deve ser repetido como resumo. O estilo visual não participa do conteúdo da legenda.\n\n"
-    "Antes de redigir, compreenda silenciosamente: qual falta, dor ou conflito o título revela; o que essa experiência faz a pessoa concluir sobre si; "
-    "qual tensão psicológica sustenta essa conclusão; e qual compreensão mais justa pode iluminar essa experiência.\n\n"
-    "Escreva em 2 ou 3 parágrafos curtos, com 110 a 180 palavras. Comece pela experiência que o leitor reconhece em si. Aprofunde a ferida, o contraste ou o sentimento de não pertencimento presente no título. Em seguida, ofereça uma leitura psicológica precisa, concreta e humana, sem transformar o texto em aula. Cada parágrafo deve avançar o pensamento.\n\n"
-    "Use a voz de Ronilson Nogueira: psicólogo, professor, empático, claro e intelectualmente honesto. Fale com adolescentes, jovens e adultos. Prefira palavras que uma pessoa usaria para descrever o que vive, mantendo a profundidade profissional. A legenda deve soar como reconhecimento real da experiência, não como fórmula de conteúdo.\n\n"
-    "Trabalhe somente com as emoções, causas e conceitos que o briefing oferece. Quando o título trouxer uma comparação, preserve a dor de ficar de fora e a dúvida sobre o próprio valor. Quando trouxer uma contradição, explore essa contradição. Quando trouxer sofrimento, não o suavize antes de compreendê-lo. Termine no ponto de maior clareza da própria reflexão, sem assinatura, hashtags ou explicações sobre o processo.\n\n"
+    "O bloco TÍTULO PRINCIPAL contém a ideia central do post. O MATERIAL DE APOIO, quando existir, traz contexto para ser interpretado. "
+    "Descubra por conta própria qual é a experiência humana específica presente nesse conjunto. Não receba uma interpretação pronta: escolha a perspectiva, o ritmo e a forma de desenvolver o texto.\n\n"
+    "Escreva 2 ou 3 parágrafos curtos, com 110 a 180 palavras. Desenvolva uma reflexão autoral, concreta e emocionalmente precisa. Aprofunde o sentido particular deste briefing e faça cada parágrafo acrescentar uma camada nova. A resposta começa diretamente na reflexão e não repete nem anuncia o título.\n\n"
+    "Use uma voz profissional, humana, clara e sensível, preservando a identidade do AlvoreSer. O leitor deve reconhecer uma experiência verdadeira, sem receber uma fórmula pronta, uma aula ou uma conclusão genérica. O estilo visual não participa do conteúdo da legenda. Termine no ponto de maior clareza da própria reflexão, sem assinatura, hashtags ou explicações sobre o processo.\n\n"
     "RETORNE APENAS A LEGENDA."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
