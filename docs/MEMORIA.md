@@ -1,5 +1,14 @@
 
 
+### 2026-12-28 — v120: memória de legendas aprovadas religada com `gemini-3.5-flash`
+
+- **Pedido:** Opção B — religar a memória do botão **Aprovar legenda** junto com `gemini-3.5-flash`.
+- **Alterações:**
+  - `python-api/main.py`: `_gemini_legenda` atualizado para `("gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite")` com `timeout=40`; `gerar_legenda_ia(tema, referencias_aprovadas=None)` remove a assinatura oficial apenas das referências e envia os exemplos aprovados no formato `Exemplos de referência: ... Agora escreva um texto novo...` (sem a palavra `"legenda"` quando há referências, sem proibições, sem cortes e sem Guardião). `/gerar-legenda`, `/preview-card` e `/preview-card-estilo` (`estilos_card.py`) passam `referencias_aprovadas`.
+  - `src/components/PostEditor.jsx`: helper `buscarReferenciasAprovadas()` busca as 8 legendas mais recentes de `legendas_aprovadas` (`orderBy("criadoEm", "desc"), limit(8)` com fallback sem `orderBy`), aceitando tanto legendas editadas quanto aprovadas diretamente; usado em `handleGerarLegenda` e em `handleGerarCard` quando a legenda está vazia.
+- **Ponto de atenção:** com 1 referência apenas, o modelo tende a copiar o molde (abertura/fechamento); aprovar 4–5+ legendas variadas ajuda a preservar apenas o tom.
+- **Validação:** `npm.cmd run build` OK (438 ms); `eslint` sem erros nas linhas alteradas de `PostEditor.jsx` (2 erros pré-existentes: `iniciarArrasto` e `iniciarRedim`). `py_compile` indisponível localmente (`0x800700C1`).
+
 ### 2026-12-27 — v119: remoção total de qualquer interferência nas legendas
 
 - **Pedido:** "não qeuro nada interferindo nas legendas".

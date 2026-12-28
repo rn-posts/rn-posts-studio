@@ -3017,7 +3017,7 @@ def rota_preview_card_estilo():
     erros_leg = None
     if not legenda:
         try:
-            legenda = M.gerar_legenda_ia(tema)
+            legenda = M.gerar_legenda_ia(tema, data.get("referencias_aprovadas") or [])
         except Exception as e:
             erros_leg = str(e)
             legenda = ""

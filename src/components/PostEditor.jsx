@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import TituloEditor from "./TituloEditor";  // v79: editor local do título
 import { db } from "../firebase";
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs, query, orderBy, limit } from "firebase/firestore";
 
 const RENDER_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_RENDER_URL || "http://localhost:5000")
@@ -168,14 +168,33 @@ export default function PostEditor({ post, onClose, onNotify }) {
 
   const getCursor = () => temaRef.current?.selectionStart ?? tema.length;
 
+  const buscarReferenciasAprovadas = async () => {
+    try {
+      let snap;
+      try {
+        snap = await getDocs(query(collection(db, "legendas_aprovadas"), orderBy("criadoEm", "desc"), limit(8)));
+      } catch {
+        snap = await getDocs(query(collection(db, "legendas_aprovadas"), limit(8)));
+      }
+      return snap.docs
+        .map(d => d.data())
+        .filter(d => d?.legenda && String(d.legenda).trim())
+        .map(d => String(d.legenda).trim().slice(0, 1500));
+    } catch (e) {
+      console.warn("Memória de legendas indisponível:", e);
+      return [];
+    }
+  };
+
   const handleGerarLegenda = async () => {
     if (!tema.trim()) { onNotify("Informe o tema.", "error"); return; }
     setLoadingLegenda(true);
     try {
+      const referencias_aprovadas = await buscarReferenciasAprovadas();
       const res  = await fetch(`${RENDER_URL}/gerar-legenda`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tema }),
+        body: JSON.stringify({ tema, referencias_aprovadas }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.erro || "Erro ao gerar legenda");
@@ -200,12 +219,13 @@ export default function PostEditor({ post, onClose, onNotify }) {
       // na rota de sempre (/preview-card), que nao conhece os estilos.
       // v57: "Com Ronilson" (foto sem fundo integrada ao cenario) usa a mesma rota de estilos.
       const rota = (estilo || comRonilson) ? "/preview-card-estilo" : "/preview-card";
+      const referencias_aprovadas = legenda.trim() ? [] : await buscarReferenciasAprovadas();
       const res = await fetch(`${RENDER_URL}${rota}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify((estilo || comRonilson)
-          ? { tema, legenda: legenda || "", estilo, ...(comRonilson ? { com_ronilson: true } : {}) }
-          : { tema, legenda: legenda || "" }),
+          ? { tema, legenda: legenda || "", estilo, referencias_aprovadas, ...(comRonilson ? { com_ronilson: true } : {}) }
+          : { tema, legenda: legenda || "", referencias_aprovadas }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.erro || "Erro ao gerar card");

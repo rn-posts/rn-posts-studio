@@ -483,14 +483,14 @@ PROMPT_LEGENDA = (
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
 GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "llama-4-scout"]
 
-def _groq_legenda(tema):
+def _groq_legenda(prompt):
     if not GROQ_API_KEY: raise Exception("GROQ_API_KEY nao configurada")
     ultimo = None
     import random
     seed = random.randint(0, 1000000)
     for m in GROQ_MODELOS:
         try:
-            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema)}], "max_tokens": 900, "seed": seed}
+            corpo = {"model": m, "messages": [{"role": "user", "content": prompt}], "max_tokens": 900, "seed": seed}
             if m.startswith("openai/gpt-oss"):
                 # v47: modelos de raciocinio gastam tokens "pensando" — mais folga e raciocinio curto
                 corpo["max_tokens"] = 3000
@@ -506,16 +506,16 @@ def _groq_legenda(tema):
         except Exception as e: ultimo = e
     raise Exception(f"Groq falhou: {ultimo}")
 
-def _gemini_legenda(tema):
+def _gemini_legenda(prompt):
     if not GEMINI_API_KEY: raise Exception("GEMINI_API_KEY nao configurada")
     import random
     seed = random.randint(0, 1000000)
     ultimo = None
     # v47: gemini-2.0-flash foi desligado em 01/06/2026; usa os modelos atuais.
-    for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for modelo in ("gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema)}]}], "generationConfig": {"seed": seed}}, timeout=25)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"seed": seed}}, timeout=40)
             if r.status_code == 429: raise Exception(f"{modelo} 429")
             r.raise_for_status()
             partes = r.json()["candidates"][0]["content"]["parts"]
@@ -543,15 +543,33 @@ def _separar_briefing(tema):
     return " ".join(titulo), "\n".join(apoio)
 
 
-def gerar_legenda_ia(tema):
+def _limpar_assinatura_ref(texto):
+    """Remove apenas a assinatura oficial do final de uma referência salva."""
+    return re.sub(r"\n*\s*(?:\U0001f468\u200d\U0001f4bc\s*)?Ronilson Nogueira[\s\S]*?CRP\s*04/57327\s*$", "", str(texto or "").strip(), flags=re.I).strip()
+
+def gerar_legenda_ia(tema, referencias_aprovadas=None):
     erros = []
     titulo, apoio = _separar_briefing(tema)
     briefing = f"{titulo}\n\n{apoio}" if apoio else titulo
+    refs = [_limpar_assinatura_ref(r) for r in (referencias_aprovadas or [])]
+    refs = [r for r in refs if r]
+    if refs:
+        exemplos = "\n\n---\n\n".join(refs[:8])
+        prompt = (
+            "Exemplos de referência:\n\n"
+            f"{exemplos}\n\n"
+            "---\n\n"
+            "Agora escreva um texto novo em português do Brasil desenvolvendo o raciocínio a partir de:\n\n"
+            f"{briefing}\n\n"
+            "Responda apenas com o texto."
+        )
+    else:
+        prompt = PROMPT_LEGENDA.format(tema=briefing)
     # Gemini fica como primeira escolha por preservar melhor nuance e contexto;
     # Groq permanece apenas como fallback gratuito quando Gemini falhar.
     for fn in [_gemini_legenda, _groq_legenda]:
         try:
-            texto = fn(briefing)
+            texto = fn(prompt)
             return texto.strip() + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
@@ -3367,8 +3385,9 @@ def rota_gerar_legenda():
     data = request.get_json() or {}
     tema = data.get("tema", "").strip()
     if not tema: return jsonify({"erro": "Tema obrigatorio"}), 400
+    referencias_aprovadas = data.get("referencias_aprovadas") or []
     try:
-        legenda = gerar_legenda_ia(tema)
+        legenda = gerar_legenda_ia(tema, referencias_aprovadas)
         return jsonify({"legenda": legenda})
     except Exception as e: return jsonify({"erro": str(e)}), 500
 
@@ -3381,7 +3400,7 @@ def rota_preview_card():
 
     erros_leg = None
     if not legenda:
-        try: legenda = gerar_legenda_ia(tema)
+        try: legenda = gerar_legenda_ia(tema, data.get("referencias_aprovadas") or [])
         except Exception as e: erros_leg = str(e); legenda = ""
     if legenda and "CRP 04/57327" not in legenda:
         legenda = legenda.rstrip() + ASSINATURA
