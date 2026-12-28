@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import TituloEditor from "./TituloEditor";  // v79: editor local do título
 import { db } from "../firebase";
-import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs, query, orderBy, limit } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs } from "firebase/firestore";
 
 const RENDER_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_RENDER_URL || "http://localhost:5000")
@@ -170,16 +170,16 @@ export default function PostEditor({ post, onClose, onNotify }) {
 
   const buscarReferenciasAprovadas = async () => {
     try {
-      let snap;
-      try {
-        snap = await getDocs(query(collection(db, "legendas_aprovadas"), orderBy("criadoEm", "desc"), limit(8)));
-      } catch {
-        snap = await getDocs(query(collection(db, "legendas_aprovadas"), limit(8)));
-      }
-      return snap.docs
+      const snap = await getDocs(collection(db, "legendas_aprovadas"));
+      const todas = snap.docs
         .map(d => d.data())
         .filter(d => d?.legenda && String(d.legenda).trim())
         .map(d => String(d.legenda).trim().slice(0, 1500));
+      for (let i = todas.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [todas[i], todas[j]] = [todas[j], todas[i]];
+      }
+      return todas.slice(0, 8);
     } catch (e) {
       console.warn("Memória de legendas indisponível:", e);
       return [];

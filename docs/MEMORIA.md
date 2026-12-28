@@ -1,5 +1,11 @@
 
 
+### 2026-12-28 — v121: sortear 8 referências entre todas as legendas aprovadas
+
+- **Pedido:** em vez de limitar a consulta às 8 mais recentes, buscar todas as legendas aprovadas e sortear 8 diferentes a cada geração.
+- **Alteração (`src/components/PostEditor.jsx`):** `buscarReferenciasAprovadas()` lê toda a coleção `legendas_aprovadas`, embaralha (Fisher-Yates) e envia até 8 referências por chamada (mantendo payload leve e cota gratuita segura). Removidos imports `query`, `orderBy`, `limit`.
+- **Validação:** `npm.cmd run build` OK (474 ms); `eslint` sem erros nas linhas alteradas de `PostEditor.jsx` (2 erros pré-existentes: `iniciarArrasto` e `iniciarRedim`).
+
 ### 2026-12-28 — v120: memória de legendas aprovadas religada com `gemini-3.5-flash`
 
 - **Pedido:** Opção B — religar a memória do botão **Aprovar legenda** junto com `gemini-3.5-flash`.
