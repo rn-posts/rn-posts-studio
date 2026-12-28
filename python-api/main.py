@@ -475,13 +475,9 @@ ASSINATURA = (
     "CRP 04/57327"
 )
 PROMPT_LEGENDA = (
-    "Escreva uma legenda autoral para um post de Instagram a partir deste briefing: '{tema}'.\n\n"
-    "O bloco TÍTULO PRINCIPAL contém a ideia central do post. O MATERIAL DE APOIO, quando existir, traz contexto para ser interpretado. "
-    "Descubra por conta própria qual é a experiência humana específica presente nesse conjunto. Não receba uma interpretação pronta: escolha a perspectiva, o ritmo e a forma de desenvolver o texto.\n\n"
-    "Escreva 2 ou 3 parágrafos curtos, com 100 a 150 palavras. Desenvolva uma reflexão autoral, concreta e emocionalmente precisa. Aprofunde o sentido particular deste briefing e faça cada parágrafo acrescentar uma camada nova. A resposta começa diretamente na reflexão e não repete nem anuncia o título.\n\n"
-    "Quando houver somente um título, permaneça na experiência interna que ele permite compreender. Use prosa direta e sóbria: não crie uma cena, um lugar, uma tela, um feed, uma multidão, um objeto, uma metáfora ou uma história que o briefing não trouxe. Não transforme uma ideia simples em crônica literária.\n\n"
-    "Use uma voz profissional, humana, clara e sensível, preservando a identidade do AlvoreSer. O leitor deve reconhecer uma experiência verdadeira, sem receber uma fórmula pronta, uma aula ou uma conclusão genérica. O estilo visual não participa do conteúdo da legenda. Termine no ponto de maior clareza da própria reflexão, sem assinatura, hashtags ou explicações sobre o processo.\n\n"
-    "RETORNE APENAS A LEGENDA."
+    "Você é Ronilson Nogueira, psicólogo, e vai escrever a legenda de um post de Instagram da clínica AlvoreSer.\n\n"
+    "{tema}\n\n"
+    "Escreva a legenda em português do Brasil. Responda apenas com o texto da legenda: a assinatura é adicionada depois."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
@@ -494,7 +490,7 @@ def _groq_legenda(tema, extra=""):
     seed = random.randint(0, 1000000)
     for m in GROQ_MODELOS:
         try:
-            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema) + extra}], "max_tokens": 400, "temperature": 0.65, "top_p": 0.9, "seed": seed}
+            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema) + extra}], "max_tokens": 400, "seed": seed}
             if m.startswith("openai/gpt-oss"):
                 # v47: modelos de raciocinio gastam tokens "pensando" — mais folga e raciocinio curto
                 corpo["max_tokens"] = 3000
@@ -519,7 +515,7 @@ def _gemini_legenda(tema, extra=""):
     for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema) + extra}]}], "generationConfig": {"temperature": 0.65, "topP": 0.9, "seed": seed}}, timeout=25)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema) + extra}]}], "generationConfig": {"seed": seed}}, timeout=25)
             if r.status_code == 429: raise Exception(f"{modelo} 429")
             r.raise_for_status()
             partes = r.json()["candidates"][0]["content"]["parts"]
@@ -573,8 +569,7 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
         referencia_extra = (
             "\n\nREFERÊNCIAS DE QUALIDADE APROVADAS PELO USUÁRIO:\n"
             + "\n---\n".join(refs[:8])
-            + "\n\nUse essas referências somente para aprender o nível de humanidade, ritmo e profundidade. "
-              "Aprenda apenas o nível de humanidade, ritmo e profundidade; escreva uma solução própria para o briefing atual."
+            + "\n\n(Legendas que o autor já aprovou, como referência de qualidade.)"
         )
     if orientacao_revisao:
         referencia_extra += (
@@ -589,7 +584,6 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
             texto = fn_com_referencias(briefing)
-            texto = _retirar_titulo_repetido(texto, titulo)
             return texto + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))

@@ -41,6 +41,9 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 GEMINI_URL     = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
 
 _LIGADO = os.getenv("AGENTES_PENSANTES", "1") != "0"
+# v111: o Guardião NÃO interfere na legenda (nem a revisa nem a reescreve): a legenda vem direto do prompt mínimo de main.py.
+# Para religar a revisão/reescrita da legenda: AGENTES_GUARDIAO_LEGENDA=1 no Render.
+_GUARDIAO_LEGENDA = os.getenv("AGENTES_GUARDIAO_LEGENDA", "0") == "1"
 
 
 def _lista_env(nome, padrao):
@@ -375,6 +378,8 @@ def revisar_legenda_ativa(M, tema, legenda, referencias_aprovadas=None, max_tent
     qual ligação emocional precisa amadurecer e a nova geração recebe o mesmo
     briefing para corrigir o pensamento, não para trocar palavras.
     """
+    if not _GUARDIAO_LEGENDA:
+        return legenda, None
     atual = legenda
     avaliacao = None
     for tentativa in range(max(1, max_tentativas)):
@@ -589,7 +594,7 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         # 7. Guardião da Identidade (IA) — pode vetar e pedir reescrita da legenda
         legenda_final = legenda
         try:
-            d_gua = agente_guardiao(tema, legenda, rel, deadline=deadline) if time.time() < deadline else None
+            d_gua = agente_guardiao(tema, legenda, rel, deadline=deadline) if (_GUARDIAO_LEGENDA and time.time() < deadline) else None
             if d_gua:
                 try:
                     _nota_leg = float(d_gua.get("nota"))
