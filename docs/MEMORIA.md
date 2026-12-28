@@ -1,5 +1,13 @@
 
 
+### 2026-12-27 — v112: identidade fotográfica lida das imagens de referência (sem fixar modelos)
+
+- **Pedido:** a usuária enviou 19 imagens (3 pranchas "ID Visual", "11 Padrão", "10 Logo", posts reais do Ronilson e da clínica) só para eu entender a identidade; "não é para fixar modelos".
+- **O que a identidade mostra:** fotografia autêntica e não posada de momentos humanos reais (pensativo, cansado, esperançoso, alegre), com a conexão no olhar, no toque, em mãos dadas; espaços terapêuticos calmos com plantas e sombras suaves de janela; natureza em luz quente (amanhecer, hora dourada, broto, floresta) como símbolo de crescimento; luz natural suave; paleta âmbar, verde-oliva, azul-petróleo e creme; tipografia serifada elegante com traço caligráfico e a marca discreta (sol sobre campos em círculo). Os posts reais e a prancha "Padrão" mostram ROSTOS e MÃOS visíveis, com emoção espontânea.
+- **`traducao_psi.py`:** a frase de identidade do prompt (antes escrita só a partir do texto do manual, sem as fotos) foi reescrita como descrição da identidade, terminando em "use da identidade só o que a experiência do título pede". Nenhuma imagem virou exemplo fixo.
+- **Conflito conhecido (decisão pendente da usuária):** o limite técnico atual manda mostrar pessoa só de costas/à distância, sem rosto nem mãos (o FLUX schnell deforma), mas a identidade é feita de rostos e mãos. Liberar rostos/mãos aumenta regenerações (cota Cloudflare ~130 imagens/dia) e depende da revisão barrar deformidades.
+- **Validação:** o prompt formata sem erro (3139 caracteres).
+
 ### 2026-12-27 — v111: legenda do zero (prompt mínimo, sem Guardião, sem amostragem apertada)
 
 - **Pedido:** a legenda estava pobre; eliminar tudo que interfere (orientações, Guardião, tradução) e recomeçar do zero. Exemplo de qualidade dado pela usuária para o título "Todo mundo parece bom, menos você": uma reflexão curta, com metáfora ("o chão deixa de ser um lugar de inadequação"), que reconhece a experiência antes de explicar.

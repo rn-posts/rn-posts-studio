@@ -346,6 +346,7 @@ _SYS_GUARDIAO = (
     "A legenda começa no desenvolvimento da experiência e não repete o título como primeira frase ou cabeçalho. "
     "Imagens, cenas e conceitos só entram quando estiverem sustentados pelo briefing; uma palavra emocional genérica não autoriza inventar ansiedade, redes sociais, festas, filmes ou diagnósticos. "
     "Quando houver somente um título, uma legenda publicável permanece sóbria e centrada na experiência interna; trate como falha transformar o texto em crônica metafórica ou em narrativa sobre um cenário não fornecido. "
+    "O encerramento deve ser a conclusão da reflexão. Conselho, convite para terapia, validação pronta, saudação ou assinatura escrita pela IA reduzem a qualidade; a identificação oficial será acrescentada pelo sistema. "
     "Considere a assinatura apenas como parte da identidade quando ela estiver presente. O estilo visual não interfere no julgamento. "
     "Dê uma nota geral de 0 a 10, com decimais. Notas de 9,5 ou 10 são reservadas para texto publicável, humano, específico e emocionalmente fiel. "
     "Quando a nota for menor, explique em uma frase qual pensamento, emoção ou ligação com o título precisa ser aprofundado para uma nova versão. "
@@ -591,7 +592,7 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
         except Exception as e:
             print(f"[agentes] cenario ignorado: {type(e).__name__}: {e}")
 
-        # 7. Guardião da Identidade (IA) — pode vetar e pedir reescrita da legenda
+        # 7. Guardião da Identidade — registra avaliação, sem substituir a legenda do autor
         legenda_final = legenda
         try:
             d_gua = agente_guardiao(tema, legenda, rel, deadline=deadline) if (_GUARDIAO_LEGENDA and time.time() < deadline) else None
@@ -603,17 +604,9 @@ def orquestrar(M, card, tema, legenda, foto_rel=None, max_ciclos=2):
                 _abaixo_portao = _nota_leg is not None and _nota_leg < 9.5
                 relatorio["agentes"]["guardiao"] = {"ok": d_gua.get("ok"), "nota": _nota_leg,
                                                     "motivo": d_gua.get("motivo"),
-                                                    "reescrever": bool(d_gua.get("reescrever")) or _abaixo_portao}
+                                                    "reescrever": False}
                 if d_gua.get("_fonte"):
                     relatorio["fontes_ia"].append(d_gua["_fonte"])
-                if (d_gua.get("ok") is False or _abaixo_portao) and (d_gua.get("reescrever") or _abaixo_portao):
-                    try:
-                        nova = M.gerar_legenda_ia(tema)
-                        if nova and "CRP 04/57327" in nova:
-                            legenda_final = nova
-                            correcoes.append(f"legenda reescrita pelo Guardião: nota {_nota_leg if _nota_leg is not None else 'sem nota'}")
-                    except Exception as e:
-                        print(f"[agentes] reescrita da legenda falhou: {type(e).__name__}: {e}")
         except Exception as e:
             print(f"[agentes] guardiao ignorado: {type(e).__name__}: {e}")
 

@@ -475,9 +475,11 @@ ASSINATURA = (
     "CRP 04/57327"
 )
 PROMPT_LEGENDA = (
-    "Você é Ronilson Nogueira, psicólogo, e vai escrever a legenda de um post de Instagram da clínica AlvoreSer.\n\n"
+    "Escreva uma legenda natural em português do Brasil para este título/briefing:\n\n"
     "{tema}\n\n"
-    "Escreva a legenda em português do Brasil. Responda apenas com o texto da legenda: a assinatura é adicionada depois."
+    "Escreva como uma pessoa inteligente e humana escreveria normalmente. Desenvolva o sentido do título com clareza e sensibilidade, sem repetir o título. "
+    "Use 2 ou 3 parágrafos e termine a reflexão de forma natural. Não dê conselho, não faça saudação, não use hashtags e não escreva assinatura: ela será acrescentada depois. "
+    "Responda apenas com a legenda."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
@@ -559,6 +561,25 @@ def _retirar_titulo_repetido(texto, titulo):
         texto = re.sub(r"^" + re.escape(alvo) + r"[.!?…]?\s+", "", texto, count=1, flags=re.I)
     return texto.strip()
 
+
+def _limpar_fechamento_ia(texto):
+    """Retira encerramentos orientativos e identificações que pertencem ao sistema."""
+    texto = re.sub(r"```(?:text|markdown)?\s*|```", "", str(texto or "")).strip()
+    blocos = [b.strip() for b in re.split(r"\n\s*\n", texto) if b.strip()]
+    cortes = re.compile(
+        r"^(com carinho|com afeto|atenciosamente|um abraço|abraços|que tal\b|"
+        r"se você\b|caso você\b|procure\b|busque\b|permita-se\b|lembre-se\b|"
+        r"você não está sozinh|não há nada de errado|a terapia\b|ronilson nogueira\b|"
+        r"cl[ií]nica\s+alvore\s*ser\b|psic[oó]logo\b|crp\b)",
+        re.I,
+    )
+    limpos = []
+    for bloco in blocos:
+        if cortes.search(bloco.strip()):
+            break
+        limpos.append(bloco)
+    return "\n\n".join(limpos).strip()
+
 def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
     erros = []
     titulo, apoio = _separar_briefing(tema)
@@ -584,6 +605,8 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
             def fn_com_referencias(tema_fn, extra=""):
                 return fn(tema_fn, extra + referencia_extra)
             texto = fn_com_referencias(briefing)
+            texto = _retirar_titulo_repetido(texto, titulo)
+            texto = _limpar_fechamento_ia(texto)
             return texto + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
@@ -3402,23 +3425,7 @@ def rota_gerar_legenda():
     referencias_aprovadas = data.get("referencias_aprovadas") or []
     try:
         legenda = gerar_legenda_ia(tema, referencias_aprovadas)
-        revisao = None
-        try:
-            import agentes_pensantes as _ag
-            legenda, revisao = _ag.revisar_legenda_ativa(
-                _sys.modules[__name__], tema, legenda,
-                referencias_aprovadas=referencias_aprovadas,
-            )
-        except Exception as e:
-            print(f"[agentes] revisão da legenda ignorada: {type(e).__name__}: {e}")
-        resposta = {"legenda": legenda}
-        if revisao:
-            resposta["revisao_legenda"] = {
-                "nota": revisao.get("nota"),
-                "motivo": revisao.get("motivo"),
-                "reescrever": revisao.get("reescrever"),
-            }
-        return jsonify(resposta)
+        return jsonify({"legenda": legenda})
     except Exception as e: return jsonify({"erro": str(e)}), 500
 
 @app.route("/preview-card", methods=["POST"])
