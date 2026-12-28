@@ -41,9 +41,8 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 GEMINI_URL     = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
 
 _LIGADO = os.getenv("AGENTES_PENSANTES", "1") != "0"
-# v111: o Guardião NÃO interfere na legenda (nem a revisa nem a reescreve): a legenda vem direto do prompt mínimo de main.py.
-# Para religar a revisão/reescrita da legenda: AGENTES_GUARDIAO_LEGENDA=1 no Render.
-_GUARDIAO_LEGENDA = os.getenv("AGENTES_GUARDIAO_LEGENDA", "0") == "1"
+# v119: nenhuma revisão ou interferência automática nas legendas (mesmo se AGENTES_GUARDIAO_LEGENDA estiver definido).
+_GUARDIAO_LEGENDA = False
 
 
 def _lista_env(nome, padrao):
@@ -372,41 +371,8 @@ def agente_guardiao(tema, legenda, rel, deadline=None):
 
 
 def revisar_legenda_ativa(M, tema, legenda, referencias_aprovadas=None, max_tentativas=2):
-    """Revisa uma legenda isolada e pede nova versão quando ela perde o título.
-
-    Este caminho é usado pela rota /gerar-legenda, que não cria card e por isso
-    não passa pelo orquestrador visual. A decisão é semântica: o Guardião aponta
-    qual ligação emocional precisa amadurecer e a nova geração recebe o mesmo
-    briefing para corrigir o pensamento, não para trocar palavras.
-    """
-    if not _GUARDIAO_LEGENDA:
-        return legenda, None
-    atual = legenda
-    avaliacao = None
-    for tentativa in range(max(1, max_tentativas)):
-        avaliacao = agente_guardiao(tema, atual, {}, deadline=None)
-        if not isinstance(avaliacao, dict):
-            break
-        try:
-            nota = float(avaliacao.get("nota"))
-        except (TypeError, ValueError):
-            nota = None
-        if nota is not None and nota >= 9.5 and avaliacao.get("ok") is not False:
-            break
-        if tentativa + 1 >= max_tentativas:
-            break
-        try:
-            nova = M.gerar_legenda_ia(
-                tema,
-                referencias_aprovadas,
-                orientacao_revisao=avaliacao.get("motivo") or "Aprofunde a fidelidade ao briefing e retire generalizações.",
-            )
-        except Exception as e:
-            print(f"[agentes] nova legenda semântica falhou: {type(e).__name__}: {e}")
-            break
-        if nova and nova.strip() != atual.strip():
-            atual = nova
-    return atual, avaliacao
+    """Mantida por compatibilidade; nunca altera ou revisa a legenda."""
+    return legenda, None
 
 
 def agente_prompts_ia(agentes):

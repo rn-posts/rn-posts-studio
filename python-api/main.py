@@ -475,24 +475,22 @@ ASSINATURA = (
     "CRP 04/57327"
 )
 PROMPT_LEGENDA = (
-    "Escreva uma legenda natural em português do Brasil para este título/briefing:\n\n"
+    "Escreva uma legenda em português do Brasil desenvolvendo o raciocínio a partir de:\n\n"
     "{tema}\n\n"
-    "Escreva como uma pessoa inteligente e humana escreveria normalmente. Desenvolva o sentido do título com clareza e sensibilidade, sem repetir o título. "
-    "Use 2 ou 3 parágrafos e termine a reflexão de forma natural. Não dê conselho, não faça saudação, não use hashtags e não escreva assinatura: ela será acrescentada depois. "
-    "Responda apenas com a legenda."
+    "Responda apenas com o texto da legenda."
 )
 # v47: Groq desligou llama-3.3-70b-versatile e llama-3.1-8b-instant em 16/08/2026;
 # os modelos atuais vem primeiro, os antigos ficam so como ultima reserva.
 GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "llama-4-scout"]
 
-def _groq_legenda(tema, extra=""):
+def _groq_legenda(tema):
     if not GROQ_API_KEY: raise Exception("GROQ_API_KEY nao configurada")
     ultimo = None
     import random
     seed = random.randint(0, 1000000)
     for m in GROQ_MODELOS:
         try:
-            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema) + extra}], "max_tokens": 400, "seed": seed}
+            corpo = {"model": m, "messages": [{"role": "user", "content": PROMPT_LEGENDA.format(tema=tema)}], "max_tokens": 900, "seed": seed}
             if m.startswith("openai/gpt-oss"):
                 # v47: modelos de raciocinio gastam tokens "pensando" — mais folga e raciocinio curto
                 corpo["max_tokens"] = 3000
@@ -508,7 +506,7 @@ def _groq_legenda(tema, extra=""):
         except Exception as e: ultimo = e
     raise Exception(f"Groq falhou: {ultimo}")
 
-def _gemini_legenda(tema, extra=""):
+def _gemini_legenda(tema):
     if not GEMINI_API_KEY: raise Exception("GEMINI_API_KEY nao configurada")
     import random
     seed = random.randint(0, 1000000)
@@ -517,7 +515,7 @@ def _gemini_legenda(tema, extra=""):
     for modelo in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema) + extra}]}], "generationConfig": {"seed": seed}}, timeout=25)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": PROMPT_LEGENDA.format(tema=tema)}]}], "generationConfig": {"seed": seed}}, timeout=25)
             if r.status_code == 429: raise Exception(f"{modelo} 429")
             r.raise_for_status()
             partes = r.json()["candidates"][0]["content"]["parts"]
@@ -545,69 +543,16 @@ def _separar_briefing(tema):
     return " ".join(titulo), "\n".join(apoio)
 
 
-def _retirar_titulo_repetido(texto, titulo):
-    """Remove apenas a repetição literal inicial do título, preservando a reflexão."""
-    texto = str(texto or "").strip()
-    alvo = re.sub(r"\s+", " ", titulo.lower()).strip(" .!?…")
-    linhas = texto.splitlines()
-    while linhas and not linhas[0].strip():
-        linhas.pop(0)
-    if linhas:
-        primeira = re.sub(r"\s+", " ", linhas[0].strip().lower()).strip(" .!?…")
-        if alvo and primeira == alvo:
-            linhas = linhas[1:]
-    texto = "\n".join(linhas).strip()
-    if alvo and re.match(r"^" + re.escape(alvo) + r"[.!?…]?\s+", re.sub(r"\s+", " ", texto.lower())):
-        texto = re.sub(r"^" + re.escape(alvo) + r"[.!?…]?\s+", "", texto, count=1, flags=re.I)
-    return texto.strip()
-
-
-def _limpar_fechamento_ia(texto):
-    """Retira encerramentos orientativos e identificações que pertencem ao sistema."""
-    texto = re.sub(r"```(?:text|markdown)?\s*|```", "", str(texto or "")).strip()
-    blocos = [b.strip() for b in re.split(r"\n\s*\n", texto) if b.strip()]
-    cortes = re.compile(
-        r"^(com carinho|com afeto|atenciosamente|um abraço|abraços|que tal\b|"
-        r"se você\b|caso você\b|procure\b|busque\b|permita-se\b|lembre-se\b|"
-        r"você não está sozinh|não há nada de errado|a terapia\b|ronilson nogueira\b|"
-        r"cl[ií]nica\s+alvore\s*ser\b|psic[oó]logo\b|crp\b)",
-        re.I,
-    )
-    limpos = []
-    for bloco in blocos:
-        if cortes.search(bloco.strip()):
-            break
-        limpos.append(bloco)
-    return "\n\n".join(limpos).strip()
-
-def gerar_legenda_ia(tema, referencias_aprovadas=None, orientacao_revisao=None):
+def gerar_legenda_ia(tema):
     erros = []
     titulo, apoio = _separar_briefing(tema)
-    briefing = f"TÍTULO PRINCIPAL:\n{titulo}\n\nMATERIAL DE APOIO:\n{apoio or '(não fornecido)'}"
-    refs = [str(r).strip() for r in (referencias_aprovadas or []) if str(r).strip()]
-    referencia_extra = ""
-    if refs:
-        referencia_extra = (
-            "\n\nREFERÊNCIAS DE QUALIDADE APROVADAS PELO USUÁRIO:\n"
-            + "\n---\n".join(refs[:8])
-            + "\n\n(Legendas que o autor já aprovou, como referência de qualidade.)"
-        )
-    if orientacao_revisao:
-        referencia_extra += (
-            "\n\nRETORNO DO REVISOR SOBRE A TENTATIVA ANTERIOR:\n"
-            + str(orientacao_revisao)[:900]
-            + "\nRefaça o texto corrigindo exatamente esse ponto, com linguagem própria e fidelidade ao briefing."
-        )
+    briefing = f"{titulo}\n\n{apoio}" if apoio else titulo
     # Gemini fica como primeira escolha por preservar melhor nuance e contexto;
     # Groq permanece apenas como fallback gratuito quando Gemini falhar.
     for fn in [_gemini_legenda, _groq_legenda]:
         try:
-            def fn_com_referencias(tema_fn, extra=""):
-                return fn(tema_fn, extra + referencia_extra)
-            texto = fn_com_referencias(briefing)
-            texto = _retirar_titulo_repetido(texto, titulo)
-            texto = _limpar_fechamento_ia(texto)
-            return texto + ASSINATURA
+            texto = fn(briefing)
+            return texto.strip() + ASSINATURA
         except Exception as e: erros.append(str(e))
     raise Exception("IAs falharam: " + " | ".join(erros))
 
@@ -3422,9 +3367,8 @@ def rota_gerar_legenda():
     data = request.get_json() or {}
     tema = data.get("tema", "").strip()
     if not tema: return jsonify({"erro": "Tema obrigatorio"}), 400
-    referencias_aprovadas = data.get("referencias_aprovadas") or []
     try:
-        legenda = gerar_legenda_ia(tema, referencias_aprovadas)
+        legenda = gerar_legenda_ia(tema)
         return jsonify({"legenda": legenda})
     except Exception as e: return jsonify({"erro": str(e)}), 500
 

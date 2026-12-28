@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import TituloEditor from "./TituloEditor";  // v79: editor local do título
 import { db } from "../firebase";
-import { collection, addDoc, doc, updateDoc, serverTimestamp, getDocs, query, limit } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 const RENDER_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_RENDER_URL || "http://localhost:5000")
@@ -172,20 +172,10 @@ export default function PostEditor({ post, onClose, onNotify }) {
     if (!tema.trim()) { onNotify("Informe o tema.", "error"); return; }
     setLoadingLegenda(true);
     try {
-      let referencias_aprovadas = [];
-      try {
-        const snap = await getDocs(query(collection(db, "legendas_aprovadas"), limit(8)));
-        referencias_aprovadas = snap.docs
-          .map(d => d.data())
-          .filter(d => d?.origem === "manual" && d?.legenda)
-          .map(d => String(d.legenda).slice(0, 1200));
-      } catch (e) {
-        console.warn("Memória de legendas indisponível:", e);
-      }
       const res  = await fetch(`${RENDER_URL}/gerar-legenda`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tema, referencias_aprovadas }),
+        body: JSON.stringify({ tema }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.erro || "Erro ao gerar legenda");

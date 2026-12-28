@@ -1,5 +1,23 @@
 
 
+### 2026-12-27 — v119: remoção total de qualquer interferência nas legendas
+
+- **Pedido:** "não qeuro nada interferindo nas legendas".
+- **Alterações:**
+  - `src/components/PostEditor.jsx`: `/gerar-legenda` não busca nem envia mais `referencias_aprovadas` de `legendas_aprovadas` (Firestore). Removidos imports `getDocs`, `query`, `limit` não utilizados.
+  - `python-api/main.py`: removidos `referencias_aprovadas`, `referencia_extra`, `orientacao_revisao` e o parâmetro `extra` de `_gemini_legenda`, `_groq_legenda`, `gerar_legenda_ia` e `/gerar-legenda`. A geração recebe apenas o prompt mínimo com o texto limpo de `tema` e devolve `texto.strip() + ASSINATURA`.
+  - `python-api/agentes_pensantes.py`: `_GUARDIAO_LEGENDA = False` fixo e `revisar_legenda_ativa` devolve `(legenda, None)` diretamente, garantindo zero interferência mesmo se `AGENTES_GUARDIAO_LEGENDA=1` existir no Render.
+- **Validação:** `npm.cmd run build` OK (978 ms); `eslint` sem erros nas linhas alteradas de `PostEditor.jsx` (2 erros pré-existentes: `iniciarArrasto` e `iniciarRedim`). `py_compile` pendente (Python local indisponível com erro `0x800700C1`).
+
+### 2026-12-27 — v118: legenda sem proibições, sem moldura de briefing e sem cortes
+
+- **Pedido:** as legendas ainda saíam piores do que quando o mesmo título ("Todo mundo parece bem, menos você") é colocado em uma IA fora do projeto; desenvolver o raciocínio do título sem proibições ou direcionamentos.
+- **Causa raiz (evidência no código):** o commit `93bc85f` (v117) reintroduziu regras em `PROMPT_LEGENDA` ("sem repetir o título", "Use 2 ou 3 parágrafos", "Não dê conselho, não faça saudação, não use hashtags") e ativou dois pós-processamentos em `gerar_legenda_ia()`: `_retirar_titulo_repetido` (cortava a abertura) e `_limpar_fechamento_ia` (usava `break` e descartava o parágrafo e tudo que viesse depois quando começava com expressões como "Se você", "Lembre-se", "Permita-se", "Você não está sozinh", "A terapia"). Além disso, `_separar_briefing` ainda empacotava o título em `TÍTULO PRINCIPAL:` / `MATERIAL DE APOIO: (não fornecido)`, e `_groq_legenda` limitava modelos não-`gpt-oss` a `max_tokens: 400`.
+- **Correção (`python-api/main.py`):** `PROMPT_LEGENDA` reduzido ao pedido direto ("Escreva uma legenda em português do Brasil desenvolvendo o raciocínio a partir de: {tema}. Responda apenas com o texto da legenda."); `briefing` passa apenas `{titulo}` (ou `{titulo}\n\n{apoio}` se houver apoio, sem rótulos nem "(não fornecido)"); removidos `_retirar_titulo_repetido` e `_limpar_fechamento_ia`; `max_tokens` do fallback Groq subido de 400 para 900. Assinatura automática e `AGENTES_GUARDIAO_LEGENDA=0` mantidos.
+- **Ponto de atenção (fora do código):** em `/gerar-legenda`, `PostEditor.jsx` ainda envia até 8 documentos de `legendas_aprovadas` com `origem === "manual"` do Firestore; se houver legendas antigas salvas lá, elas influenciam o texto. Também não foi possível confirmar as variáveis de ambiente e o deploy no Render.
+- **Validação:** testado o novo prompt direto na API `gemini-2.5-flash` (2 execuções HTTP 200 com texto natural e completo); sintaxe Python não validada localmente porque o executável `python.exe` da máquina retornou erro `0x800700C1`.
+- **Não repetir:** não recolocar proibições, contagem fixa de parágrafos, moldura `TÍTULO PRINCIPAL / MATERIAL DE APOIO: (não fornecido)` ou regex de corte de encerramento no fluxo de legenda.
+
 ### 2026-12-27 — v112: identidade fotográfica lida das imagens de referência (sem fixar modelos)
 
 - **Pedido:** a usuária enviou 19 imagens (3 pranchas "ID Visual", "11 Padrão", "10 Logo", posts reais do Ronilson e da clínica) só para eu entender a identidade; "não é para fixar modelos".
