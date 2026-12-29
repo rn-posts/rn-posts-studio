@@ -554,17 +554,18 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
     refs = [_limpar_assinatura_ref(r) for r in (referencias_aprovadas or [])]
     refs = [r for r in refs if r]
     print(f"[memoria-legendas] backend recebeu {len(refs)} referencias aprovadas")
-    for i, ref in enumerate(refs[:8], 1):
+    for i, ref in enumerate(refs[:1], 1):
         print(f"[memoria-legendas] referencia {i}: {ref[:90].replace(chr(10), ' ')}...")
     if refs:
-        exemplos = "\n\n---\n\n".join(refs[:8])
+        modelo = refs[0]
         prompt = (
-            "Estas são legendas que o autor aprovou. Use-as apenas como referência de qualidade, "
-            "tom humano, clareza e profundidade. Não copie frases, não repita a estrutura inteira "
-            "e não mencione as referências:\n\n"
-            f"{exemplos}\n\n"
-            "---\n\n"
-            "Agora escreva uma legenda nova, em português do Brasil, desenvolvendo naturalmente o raciocínio a partir de:\n\n"
+            "Siga o texto aprovado abaixo como um único modelo de construção. Preserve o mesmo nível "
+            "de naturalidade, ritmo, profundidade e desenvolvimento da ideia, mas escreva um texto novo "
+            "adequado ao título. Não copie frases, não mencione o modelo e não herde automaticamente "
+            "os temas, metáforas ou vícios dele; use apenas a forma de construir o texto:\n\n"
+            "MODELO APROVADO:\n"
+            f"{modelo}\n\n"
+            "Agora escreva a nova legenda, em português do Brasil, a partir de:\n\n"
             f"{briefing}\n\n"
             "Mantenha o foco no sentido emocional do título e responda apenas com o texto."
         )

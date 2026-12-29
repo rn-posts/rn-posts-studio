@@ -174,12 +174,13 @@ export default function PostEditor({ post, onClose, onNotify }) {
       const todas = snap.docs
         .map(d => d.data())
         .filter(d => d?.legenda && String(d.legenda).trim())
-        .sort((a, b) => {
-          const tempo = d => d?.criadoEm?.toMillis?.() || d?.criadoEm?.seconds * 1000 || 0;
-          return tempo(b) - tempo(a);
-        })
-        .map(d => String(d.legenda).trim().slice(0, 1500));
-      return todas.slice(0, 8);
+        .map(d => String(d.legenda).trim().slice(0, 3000));
+      for (let i = todas.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [todas[i], todas[j]] = [todas[j], todas[i]];
+      }
+      // Sorteia uma única aprovação entre todas, sem misturar modelos.
+      return todas.slice(0, 1);
     } catch (e) {
       console.warn("Memória de legendas indisponível:", e);
       return [];
