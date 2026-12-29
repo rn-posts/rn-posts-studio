@@ -631,6 +631,12 @@ def _parse_revisao_dict(d, criterios_lista, modelo):
         ok = False
         menor = 0.0
         problemas = ["Risco: a imagem pode sugerir autoagressao ou perigo; descartada por seguranca."] + problemas
+    _dfm = d.get("deformada")  # pessoa com rosto/maos deformados: descartada como o risco (a identidade usa rostos e maos reais)
+    deformada = (_dfm is True) or (str(_dfm).strip().lower() in ("true", "1", "sim", "yes"))
+    if deformada and not risco:
+        ok = False
+        menor = 0.0
+        problemas = ["Pessoa com rosto ou maos deformados; imagem descartada."] + problemas
     out = {
         "nota": int(round(menor * 10)),
         "ok": ok,
@@ -638,6 +644,7 @@ def _parse_revisao_dict(d, criterios_lista, modelo):
         "criterios": {k: int(round(v)) for k, v in notas.items()},
         "modelo": modelo,
         "risco": risco,
+        "deformada": deformada,
         "leitura_psi": {k: int(round(v[0])) for k, v in lidas.items()},
     }
     print(f"[qa-foto] {modelo}: nota={out['nota']} ok={ok} risco={risco} criterios={out['criterios']} leitura_psi={out['leitura_psi']}")
@@ -781,6 +788,8 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                         "The LAST image is the one under review: judge identidade_idv by whether it belongs to the same visual family "
                         "(natural light, warmth, authenticity, harmony of colours).\n") if refs else ""
         ctx_txt, json_extra = "", ""
+        deformacao = ('Also set "deformada" to true if a person in the image has a deformed or uncanny face, extra, fused or missing fingers, '
+                      'doubled limbs or melted features: a flaw a viewer would notice at once. Otherwise "deformada" is false.\n')
         if contexto and not com_pessoa:
             ctx_txt = ("What the art director intended for this image (use it to judge, but score what is actually VISIBLE, not what was "
                        f"intended): experience behind the title: {contexto.get('mecanismo', '')}; how the style looks at it: "
@@ -819,16 +828,17 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                 "1. coerencia: does the image express, in relation to the post title and the style brief, a psychological experience (thoughts, "
                 "emotions, behaviours or existence) that a real person would recognise as true? It must look like a real photograph of something "
                 "that could exist. Score low if it is generic, unrelated to the title or to the style, or looks surreal, illogical or like a "
-                "strange symbolic object. If a person appears, score low when the body, face or hands look deformed, doubled or uncanny.\n"
+                "strange symbolic object. If a person appears, score coerencia low when the face or hands look deformed (melted or asymmetric "
+                "features, extra, fused or missing fingers), the limbs are doubled, or the person looks uncanny.\n"
                 "2. profissionalismo: looks like senior editorial photography/design — crisp real textures, realistic scale, no deformed AI artifacts, "
                 "no giant oversized foreground objects, no cheap stock-photo cliché.\n"
                 f"3. identidade_idv: {idv_regra}\n"
                 "4. espaco_texto: there is a clear, calm, uncluttered negative-space zone (especially upper-left/mid-left) where large typography "
                 "can sit without competing with bright glare, faces, or busy foliage.\n"
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
-                f"{intencao}{ctx_txt}{seguranca}"
+                f"{intencao}{ctx_txt}{seguranca}{deformacao}"
                 'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n' + json_extra
-                + ',"problemas":["..."],"risco":false} '
+                + ',"problemas":["..."],"risco":false,"deformada":false} '
                 "(up to 3 short sentences in Brazilian Portuguese)."
             )
 

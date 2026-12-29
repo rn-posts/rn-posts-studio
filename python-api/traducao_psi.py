@@ -9,7 +9,7 @@ com a identidade fotografica da marca). Ela le os dois juntos, como psicologa, e
   - escolha: qual delas carrega melhor titulo E estilo, e por que;
   - sujeito: a fotografia escolhida, descrita curta para o gerador de imagem.
 Nao ha mundos sorteados, exemplos prontos, listas de objetos preferidos ou proibidos: a escolha da cena e da IA,
-a partir do titulo e do estilo. Os unicos limites sao tecnicos (pessoa so como o gerador consegue desenhar; cena simples)
+a partir do titulo e do estilo. Os unicos limites sao tecnicos (nenhuma pessoa quando o Ronilson e recortado depois; cena simples)
 e de SEGURANCA (a imagem nao pode sugerir autoagressao; ha tambem um filtro de palavras como rede de protecao).
 Se algo falhar (sem chave, erro, resposta fora do formato), devolve None e o fluxo antigo segue como estava.
 A revisao da foto consulta a leitura feita por `contexto()` para conferir a imagem contra ela.
@@ -23,8 +23,6 @@ _CACHE = {}
 
 # Limite tecnico: quando o Ronilson e recortado depois, o cenario nao pode ter pessoa nenhuma.
 _HUMANO = re.compile(r"\b(person|people|man|woman|girl|boy|child|children|hand|hands|finger|fingers|face|faces|silhouette|figure|portrait|body)\b", re.I)
-# Limite tecnico: sem Ronilson, uma pessoa pode aparecer, mas o gerador deforma rosto, maos e retratos.
-_HUMANO_ROSTO = re.compile(r"\b(face|faces|hand|hands|finger|fingers|portrait|selfie)\b|close-up of a (?:person|man|woman)", re.I)
 
 # SEGURANCA (rede de protecao): o titulo e impresso sobre a imagem, entao nada na cena pode sugerir autoagressao ou
 # perigo de vida, sozinho ou junto do titulo. O principio esta no prompt; este filtro so barra o que escapar.
@@ -72,7 +70,7 @@ _PROMPT = (
 
 def _motivo_recusa(sujeito, permitir_pessoa):
     """'' se a cena pode seguir; senao o motivo (limite tecnico ou seguranca)."""
-    if (_HUMANO_ROSTO if permitir_pessoa else _HUMANO).search(sujeito):
+    if not permitir_pessoa and _HUMANO.search(sujeito):
         return "pessoa/rosto/maos na cena"
     if _RISCO.search(sujeito):  # seguranca: nada que sugira autoagressao
         return "SEGURANCA: elemento de risco na cena"
@@ -132,8 +130,8 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
         return None
     pessoas = ("A person may be added later by another step: describe only the place, objects and light, never a person."
                if com_pessoa else
-               "A person may appear if it makes the experience clearer, but the generator distorts faces and hands: show them from "
-               "behind or at a distance, never a face, hands or a close-up of a person.")
+               "A person may appear if it makes the experience clearer; the face and the hands may be visible, as in the clinic's own "
+               "photographs, natural and relaxed. Keep it to one or two people, simply framed.")
     prompt = _PROMPT.format(tema=tema, conceito=conceito, pessoas=pessoas)
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:

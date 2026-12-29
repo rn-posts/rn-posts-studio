@@ -3041,19 +3041,20 @@ def rota_preview_card_estilo():
         try:  # v99: avalia e corrige cenário sem Ronilson contra a identidade AlvoreSer e legibilidade
             import qualidade_v84 as _v84
             foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False, contexto=_ctx_psi)
-            if foto_rel and foto_rel.get("risco"):  # SEGURANCA: imagem que possa sugerir autoagressao nunca e entregue
-                print("[qa-foto] RISCO de leitura de autoagressao: imagem descartada, gerando outra")
+            if foto_rel and (foto_rel.get("risco") or foto_rel.get("deformada")):  # SEGURANCA/qualidade: nunca entregar imagem que sugira autoagressao ou com rosto/maos deformados
+                _motivo_desc = "risco de leitura de autoagressao" if foto_rel.get("risco") else "pessoa com rosto ou maos deformados"
+                print(f"[qa-foto] {_motivo_desc}: imagem descartada, gerando outra")
                 _seed_r = (int(seed) + 104729) % 999983
                 _base_r, _av_r = _base_cena(estilo, _seed_r, tema, data.get("variante"))
                 _aviso_leitura_r = _ETAPA.get("aviso_traducao")
                 _ctx_r = _contexto_psi(estilo, tema, _seed_r)
                 _f_r = _v84.revisar_foto(M, _base_r, tema, estilo, com_pessoa=False, contexto=_ctx_r)
-                if _f_r and not _f_r.get("risco") and _av_r is None:
+                if _f_r and not _f_r.get("risco") and not _f_r.get("deformada") and _av_r is None:
                     base, aviso, foto_rel, _aviso_leitura, _ctx_psi = _base_r, _av_r, _f_r, _aviso_leitura_r, _ctx_r
                 else:
-                    print("[qa-foto] RISCO persistiu: usando o gradiente da paleta")
+                    print(f"[qa-foto] {_motivo_desc} persistiu: usando o gradiente da paleta")
                     base = M._gerar_fundo_gradiente(M.MARINHO, M.PETROLEO, seed)
-                    aviso = "A imagem gerada foi descartada por seguranca (podia sugerir autoagressao); usei o gradiente da paleta."
+                    aviso = f"A imagem gerada foi descartada ({_motivo_desc}); usei o gradiente da paleta."
                     foto_rel, _aviso_leitura = None, None
             if foto_rel and not foto_rel.get("ok"):
                 base, foto_rel, _ = _v84.corrigir_foto_local(

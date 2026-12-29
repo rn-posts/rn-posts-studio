@@ -1,5 +1,15 @@
 
 
+### 2026-12-28 — v122: rosto e mãos liberados nas imagens dos estilos (sem Ronilson) + trava de pessoa deformada
+
+- **Pedido:** "Libera o rosto e mãos" (a identidade da clínica é feita de rostos e mãos visíveis; ver v112).
+- **`traducao_psi.py`:** o prompt agora diz que a pessoa pode aparecer com rosto e mãos visíveis, naturais e relaxados, 1 ou 2 pessoas, enquadramento simples. Removido `_HUMANO_ROSTO`; com Ronilson (`com_pessoa=True`) continua proibida qualquer pessoa (ele é recortado depois). O filtro `_RISCO` segue valendo.
+- **`estilos_prompts_v71.py`:** no caminho antigo (Cinematic/Showcase), a regra substituída passa a dizer que rosto e mãos visíveis são permitidos.
+- **`qualidade_v84.py`:** nova saída `deformada` (rosto/mãos deformados, dedos a mais/fundidos/faltando, membros dobrados, traços derretidos): zera a nota como o `risco`. Critério de coerência cita rosto e mãos.
+- **`estilos_card.py`:** o bloco que descartava imagem com `risco` agora também descarta imagem `deformada` (gera outra com semente diferente; se persistir, usa o gradiente da paleta, com aviso na tela explicando o motivo).
+- **Validação:** `py_compile` OK (6 arquivos); testes simulados: cena com rosto/mãos aceita sem Ronilson e recusada com Ronilson, objeto de risco barrado mesmo com rosto, parser com `deformada`, pedido ao Gemini com o campo novo. **Não validado:** a taxa real de rostos/mãos deformados do FLUX schnell e de falsos positivos do Gemini flash-lite (mais gradientes e mais regenerações = mais cota do Cloudflare, ~130 imagens/dia).
+- **Não repetir:** não voltar a limitar pessoa a "de costas/distância" por causa do gerador: quem barra o defeito é a revisão.
+
 ### 2026-12-28 — v121: sortear 8 referências entre todas as legendas aprovadas
 
 - **Pedido:** em vez de limitar a consulta às 8 mais recentes, buscar todas as legendas aprovadas e sortear 8 diferentes a cada geração.
