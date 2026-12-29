@@ -131,7 +131,8 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
     pessoas = ("A person may be added later by another step: describe only the place, objects and light, never a person."
                if com_pessoa else
                "A person may appear if it makes the experience clearer; the face and the hands may be visible, as in the clinic's own "
-               "photographs, natural and relaxed. Keep it to one or two people, simply framed.")
+               "photographs, natural and relaxed. Keep it to one or two people, simply framed. Show the whole head and shoulders and do not "
+               "hide the face behind a cup, a hand or any object: the generator draws a hidden face as a missing head.")
     prompt = _PROMPT.format(tema=tema, conceito=conceito, pessoas=pessoas)
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:

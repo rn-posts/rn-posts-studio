@@ -788,8 +788,9 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                         "The LAST image is the one under review: judge identidade_idv by whether it belongs to the same visual family "
                         "(natural light, warmth, authenticity, harmony of colours).\n") if refs else ""
         ctx_txt, json_extra = "", ""
-        deformacao = ('Also set "deformada" to true if a person in the image has a deformed or uncanny face, extra, fused or missing fingers, '
-                      'doubled limbs or melted features: a flaw a viewer would notice at once. Otherwise "deformada" is false.\n')
+        deformacao = ('Also set "deformada" to true if a person in the image has a missing, hidden or detached head, a deformed or uncanny face, '
+                      'extra, fused or missing fingers, hands or arms that do not connect to a body, doubled limbs or melted features: a flaw a '
+                      'viewer would notice at once. Otherwise "deformada" is false.\n')
         if contexto and not com_pessoa:
             ctx_txt = ("What the art director intended for this image (use it to judge, but score what is actually VISIBLE, not what was "
                        f"intended): experience behind the title: {contexto.get('mecanismo', '')}; how the style looks at it: "
@@ -829,7 +830,7 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                 "emotions, behaviours or existence) that a real person would recognise as true? It must look like a real photograph of something "
                 "that could exist. Score low if it is generic, unrelated to the title or to the style, or looks surreal, illogical or like a "
                 "strange symbolic object. If a person appears, score coerencia low when the face or hands look deformed (melted or asymmetric "
-                "features, extra, fused or missing fingers), the limbs are doubled, or the person looks uncanny.\n"
+                "features, extra, fused or missing fingers), the head is missing or hidden, the limbs are doubled, or the person looks uncanny.\n"
                 "2. profissionalismo: looks like senior editorial photography/design — crisp real textures, realistic scale, no deformed AI artifacts, "
                 "no giant oversized foreground objects, no cheap stock-photo cliché.\n"
                 f"3. identidade_idv: {idv_regra}\n"

@@ -556,12 +556,14 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
     if refs:
         exemplos = "\n\n---\n\n".join(refs[:8])
         prompt = (
-            "Exemplos de referência:\n\n"
+            "Estas são legendas que o autor aprovou. Use-as apenas como referência de qualidade, "
+            "tom humano, clareza e profundidade. Não copie frases, não repita a estrutura inteira "
+            "e não mencione as referências:\n\n"
             f"{exemplos}\n\n"
             "---\n\n"
-            "Agora escreva um texto novo em português do Brasil desenvolvendo o raciocínio a partir de:\n\n"
+            "Agora escreva uma legenda nova, em português do Brasil, desenvolvendo naturalmente o raciocínio a partir de:\n\n"
             f"{briefing}\n\n"
-            "Responda apenas com o texto."
+            "Mantenha o foco no sentido emocional do título e responda apenas com o texto."
         )
     else:
         prompt = PROMPT_LEGENDA.format(tema=briefing)
