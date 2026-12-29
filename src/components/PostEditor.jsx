@@ -191,6 +191,10 @@ export default function PostEditor({ post, onClose, onNotify }) {
     setLoadingLegenda(true);
     try {
       const referencias_aprovadas = await buscarReferenciasAprovadas();
+      console.info("[memoria-legendas] Firebase -> referencias aprovadas:", {
+        quantidade: referencias_aprovadas.length,
+        previas: referencias_aprovadas.map((texto, i) => `${i + 1}: ${texto.slice(0, 90)}...`),
+      });
       const res  = await fetch(`${RENDER_URL}/gerar-legenda`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

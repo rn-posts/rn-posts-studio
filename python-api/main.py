@@ -553,6 +553,9 @@ def gerar_legenda_ia(tema, referencias_aprovadas=None):
     briefing = f"{titulo}\n\n{apoio}" if apoio else titulo
     refs = [_limpar_assinatura_ref(r) for r in (referencias_aprovadas or [])]
     refs = [r for r in refs if r]
+    print(f"[memoria-legendas] backend recebeu {len(refs)} referencias aprovadas")
+    for i, ref in enumerate(refs[:8], 1):
+        print(f"[memoria-legendas] referencia {i}: {ref[:90].replace(chr(10), ' ')}...")
     if refs:
         exemplos = "\n\n---\n\n".join(refs[:8])
         prompt = (
