@@ -1,5 +1,14 @@
 
 
+### 2026-12-31 — v126: defeito da foto gera nova imagem com a correção
+
+- **Pedido:** se o projeto vê o defeito, deve resolvê-lo no processo.
+- **Causa:** nota 70 aprovava; só abaixo de 65 havia nova geração, e ela não recebia as críticas.
+- **`estilos_card.py` (sem Ronilson):** qualquer defeito apontado gera até 2 novas imagens (início antes de 50s); o que sobrar aparece como reprovado.
+- **`traducao_psi.py`:** `definir_correcao` leva as críticas à nova leitura.
+- **`qualidade_v84.py`:** texto inventado em objetos é defeito.
+- **Limites:** não executado; fluxo com Ronilson não mudou; ortografia do título não é conferida.
+
 ### 2026-12-31 — v125: problema descrito na revisão passa a ser corrigido
 
 - **Pedido:** não descrever o erro sem corrigir; o projeto precisa corrigir ou ter ferramenta para isso.

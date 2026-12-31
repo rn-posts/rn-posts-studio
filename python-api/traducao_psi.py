@@ -17,10 +17,18 @@ A revisao da foto consulta a leitura feita por `contexto()` para conferir a imag
 import json
 import random
 import re
+import threading
 
 import requests
 
 _CACHE = {}
+
+# v126: defeitos apontados pela revisao na imagem anterior (por thread, para nao vazar entre pedidos simultaneos).
+_CORRECAO = threading.local()
+
+
+def definir_correcao(notas):
+    _CORRECAO.notas = (notas or "").strip()[:600]
 
 # Presenca humana nas imagens sem Ronilson: 1 a cada 5 tem presenca; dessas, 1 em cada 4 e so maos (1 em 20 no total).
 # O ponto de partida e sorteado para o ciclo nao comecar sempre igual quando o servidor reinicia.
@@ -157,6 +165,10 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
     pessoas = ("A person may be added later by another step: describe only the place, objects and light, never a person."
                if com_pessoa else _TEXTO_PRESENCA[presenca])
     prompt = _PROMPT.format(tema=tema, conceito=conceito, pessoas=pessoas)
+    notas = getattr(_CORRECAO, "notas", "")
+    if notas:
+        prompt += ("\n\nA reviewer rejected the previous photograph for this same title. Design a different one that does not repeat "
+                   f"these problems (notes in Portuguese): {notas}")
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],

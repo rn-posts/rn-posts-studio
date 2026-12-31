@@ -3067,11 +3067,22 @@ def rota_preview_card_estilo():
                 base, foto_rel, _ = _v84.corrigir_foto_local(
                     M, base, foto_rel, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False, contexto=_ctx_psi
                 )
-            if (foto_rel and not foto_rel.get("ok") and int(foto_rel.get("nota") or 0) < 65
-                    and time.time() - _t_est0 < 45.0 and aviso is None):
-                print(f"[qa-foto] cenário sem Ronilson reprovado (nota {foto_rel.get('nota')}): regenerando 1x")
-                _seed_2 = (int(seed) + 7919) % 999983
-                _base2, _av2 = _base_cena(estilo, _seed_2, tema, data.get("variante"))
+            # v126: defeito descrito pela revisao (mesmo com nota suficiente) gera outra imagem ja sabendo o que corrigir
+            def _peso(r):
+                return (not r.get("ok"), len(r.get("problemas") or []), -int(r.get("nota") or 0))
+            import traducao_psi as _tp126
+            for _i126 in (1, 2):
+                if not (foto_rel and (foto_rel.get("problemas") or not foto_rel.get("ok"))):
+                    break
+                if time.time() - _t_est0 >= 50.0 or aviso is not None:
+                    break
+                print(f"[qa-foto] defeito apontado (nota {foto_rel.get('nota')}): nova imagem {_i126} com a correcao")
+                _seed_2 = (int(seed) + _i126 * 7919) % 999983
+                try:
+                    _tp126.definir_correcao(" ".join(foto_rel.get("problemas") or []))
+                    _base2, _av2 = _base_cena(estilo, _seed_2, tema, data.get("variante"))
+                finally:
+                    _tp126.definir_correcao("")
                 _aviso_leitura_2 = _ETAPA.get("aviso_traducao")
                 _ctx_2 = _contexto_psi(estilo, tema, _seed_2)
                 _f2 = _v84.revisar_foto(M, _base2, tema, estilo, com_pessoa=False, contexto=_ctx_2)
@@ -3079,9 +3090,11 @@ def rota_preview_card_estilo():
                     _base2, _f2, _ = _v84.corrigir_foto_local(
                         M, _base2, _f2, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False, contexto=_ctx_2
                     )
-                if (_f2 and not _f2.get("risco") and not _f2.get("deformada") and not _pessoa_sem_conferencia(_ctx_2, _f2)
-                        and int(_f2.get("nota") or 0) >= int(foto_rel.get("nota") or 0)):
-                    base, aviso, foto_rel, _aviso_leitura = _base2, _av2, _f2, _aviso_leitura_2
+                if (_f2 and _av2 is None and _f2.get("modelo") != "auditoria_local" and not _f2.get("risco")
+                        and not _f2.get("deformada") and _peso(_f2) < _peso(foto_rel)):
+                    base, aviso, foto_rel, _aviso_leitura, _ctx_psi = _base2, _av2, _f2, _aviso_leitura_2, _ctx_2
+            if foto_rel and foto_rel.get("problemas"):
+                foto_rel = dict(foto_rel, ok=False)  # o que restou sem correcao nao aparece como aprovado
         except Exception as _ef_est:
             print(f"[qa-foto] revisao estilo sem Ronilson ignorada: {_ef_est}")
         if _aviso_leitura:  # a leitura psicologica falhou e o banco antigo de cenas foi usado: a tela precisa saber
