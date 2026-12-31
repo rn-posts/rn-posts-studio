@@ -1,5 +1,14 @@
 
 
+### 2026-12-31 — v125: problema descrito na revisão passa a ser corrigido
+
+- **Pedido:** não descrever o erro sem corrigir; o projeto precisa corrigir ou ter ferramenta para isso.
+- **Causa:** um "Contraste baixo" de 30% tirava 27 pontos, a nota ficava 73 (corte 72) e o card passava sem correção.
+- **`qualidade_v84.py`:** qualquer problema de leitura reprova; cor por linha corrige a partir de 0.15; a visão não devolve elogios como problemas.
+- **`qualidade_card.py`:** correção final de cor/luz sobre o melhor resultado se o problema persistir.
+- **Limites:** não executado. Ortografia do título ("AUSTISMO") ainda não é conferida.
+- **Não repetir:** nota por soma de pontos não pode aprovar um defeito descrito.
+
 ### 2026-12-31 — v124: 1 imagem com presença humana a cada 5, conferida pela IA
 
 - **Pedido:** só as mãos raramente; a cada 5, somente 1 com pessoa(s), bem verificada.

@@ -196,7 +196,7 @@ def complementar(av, res, info, kw=None):
 
     criterios = {
         "legibilidade": {"nota": int(round(max(0.0, nota_leg))),
-                         "ok": bool(res.get("ok")) and nota_leg >= NOTA_OK and not pior, "medido": True},  # v90: palavra com contraste fraco reprova (antes passava com 76 e ficava só no aviso)
+                         "ok": bool(res.get("ok")) and nota_leg >= NOTA_OK and not pior and not res.get("problemas"), "medido": True},  # v125: problema de leitura descrito = reprovado, para ser corrigido
         "tamanho": {"nota": int(round(max(0.0, nota_tam))), "ok": (not tam_falhou) and nota_tam >= NOTA_OK, "medido": True},
         "destaque": {"nota": int(round(max(0.0, nota_des))), "ok": nota_des >= NOTA_OK, "medido": True},
     }
@@ -463,7 +463,7 @@ def corrigir_contraste(base, info, kw, permitir_escurecer=True):
                 def _fr(_c, _reg=_reg):
                     return float((_razao(_reg, float(_lum_rel(np.array(_c, dtype=np.float32)))) < RAZAO_MIN_PEQUENA).mean())
                 _atual = _fr(cor)
-                if _atual <= FRAC_RUIM_PALAVRA:
+                if _atual <= 0.15:  # v125: a revisão acusa a linha a partir de 0.30; corrige com folga
                     continue
                 _melhor_l = min((_fr(_c), _i, _n, _c) for _i, (_n, _c) in enumerate(cands))
                 if _melhor_l[0] < _atual:
@@ -820,7 +820,8 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                 f'Post theme: "{tema_limpo}". Style: "{estilo}".\n'
                 f"{seguranca}"
                 'Answer ONLY with JSON: {"cor_roupa_pele":n,"coerencia":n,"integracao":n,"profissionalismo":n,'
-                '"identidade_idv":n,"espaco_texto":n,"problemas":["..."],"risco":false} (up to 3 short sentences in Brazilian Portuguese).'
+                '"identidade_idv":n,"espaco_texto":n,"problemas":["..."],"risco":false} (up to 3 short sentences in Brazilian Portuguese; '
+                'only real defects that need fixing, never praise; [] if there is none).'
             )
         else:
             criterios_lista = _CRITERIOS_CENARIO_SEM_PESSOA
@@ -842,7 +843,7 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                 f"{intencao}{ctx_txt}{seguranca}{deformacao}"
                 'Answer ONLY with JSON: {"coerencia":n,"profissionalismo":n,"identidade_idv":n,"espaco_texto":n' + json_extra
                 + ',"problemas":["..."],"risco":false,"deformada":false} '
-                "(up to 3 short sentences in Brazilian Portuguese)."
+                "(up to 3 short sentences in Brazilian Portuguese; only real defects that need fixing, never praise; [] if there is none)."
             )
 
         if chave:

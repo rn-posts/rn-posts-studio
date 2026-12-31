@@ -362,6 +362,26 @@ def renderizar_titulo(M, base, tema, seed, kw, tentativas=MAX_TENTATIVAS, foto_r
             print("[qa] orcamento de tempo esgotado")
             break
     card, rel, sd, kw_usado, info = melhor
+    # v125: problema de leitura descrito não sai sem correção: ajusta cor e luz sobre o melhor resultado e mede de novo
+    def _leitura(r):
+        return [p for p in (r.get("problemas") or []) if "ontraste" in p or "detalhado" in p]
+    for forca in (None, 0.55, 0.75):
+        if not _leitura(rel) or not info:
+            break
+        try:
+            import qualidade_v84 as _v84
+            alvo = melhor_base if forca is None else _v84.escurecer_atras(melhor_base, info, forca, 0.30)
+            kw_c, alvo = _v84.corrigir_contraste(alvo, info, kw_usado, SCRIM_CORRETIVO)
+            kw_c = dict(kw_c, estrategia_fixa=info.get("estrategia"), forma_fixa=info.get("forma"))
+            card_c, kw_cu, info_c = _render(M, alvo, tema, sd, kw_c, encaixar=True)
+            rel_c = AvaliadorCard(alvo).avaliar(card_c, info_c, kw_cu)
+            n += 1
+            print(f"[qa] correcao final de leitura: nota={rel_c['nota']} problemas={len(_leitura(rel_c))}")
+            if (len(_leitura(rel_c)), -(rel_c["nota"] or 0)) < (len(_leitura(rel)), -(rel["nota"] or 0)):
+                card, rel, kw_usado, info, melhor_base = card_c, rel_c, kw_cu, info_c, alvo
+        except Exception as _e125:
+            print(f"[qa] correcao final ignorada: {type(_e125).__name__}: {_e125}")
+            break
     rel = dict(rel)
     rel["tentativas"] = n
     try:  # v84: critério "foto e cenário" e nota = menor critério medido (sem foto avaliada, o relatório fica parcial)
