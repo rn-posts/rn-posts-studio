@@ -15,11 +15,36 @@ Se algo falhar (sem chave, erro, resposta fora do formato), devolve None e o flu
 A revisao da foto consulta a leitura feita por `contexto()` para conferir a imagem contra ela.
 """
 import json
+import random
 import re
 
 import requests
 
 _CACHE = {}
+
+# Presenca humana nas imagens sem Ronilson: 1 a cada 5 tem presenca; dessas, 1 em cada 4 e so maos (1 em 20 no total).
+# O ponto de partida e sorteado para o ciclo nao comecar sempre igual quando o servidor reinicia.
+_CONTADOR_PRESENCA = random.randrange(20)
+
+
+def _sortear_presenca():
+    global _CONTADOR_PRESENCA
+    n = _CONTADOR_PRESENCA
+    _CONTADOR_PRESENCA += 1
+    if n % 5 != 4:
+        return "sem"
+    return "maos" if (n // 5) % 4 == 3 else "pessoa"
+
+
+_TEXTO_PRESENCA = {
+    "sem": ("This image has no people and no body parts: carry the experience through the place, the objects, nature and light."),
+    "pessoa": ("This image shows one or two people, in a way that fits the experience and the setting. Natural anatomy and proportions, "
+               "believable size relative to the objects and the room. The face and hands may be visible, natural and relaxed. Show the "
+               "whole head and shoulders and do not hide the face behind a cup, a hand or any object: the generator draws a hidden face "
+               "as a missing head."),
+    "maos": ("This image shows hands, with no face, doing something that fits the experience and the setting. Natural anatomy, five "
+             "fingers, arms entering the frame in a believable way, and real size relative to the object they touch."),
+}
 
 # Limite tecnico: quando o Ronilson e recortado depois, o cenario nao pode ter pessoa nenhuma.
 _HUMANO = re.compile(r"\b(person|people|man|woman|girl|boy|child|children|hand|hands|finger|fingers|face|faces|silhouette|figure|portrait|body)\b", re.I)
@@ -70,7 +95,7 @@ _PROMPT = (
 
 def _motivo_recusa(sujeito, permitir_pessoa):
     """'' se a cena pode seguir; senao o motivo (limite tecnico ou seguranca)."""
-    if not permitir_pessoa and _HUMANO.search(sujeito):
+    if not permitir_pessoa and _HUMANO.search(re.sub(r"\bhand-\w+", "", sujeito, flags=re.I)):  # "hand-thrown" nao e mao
         return "pessoa/rosto/maos na cena"
     if _RISCO.search(sujeito):  # seguranca: nada que sugira autoagressao
         return "SEGURANCA: elemento de risco na cena"
@@ -128,11 +153,9 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
     if not api_key:
         print("[traducao_psi] GROQ_API_KEY ausente no servidor: usando o fluxo antigo")
         return None
+    presenca = "sem" if com_pessoa else _sortear_presenca()
     pessoas = ("A person may be added later by another step: describe only the place, objects and light, never a person."
-               if com_pessoa else
-               "A person may appear if it makes the experience clearer; the face and the hands may be visible, as in the clinic's own "
-               "photographs, natural and relaxed. Keep it to one or two people, simply framed. Show the whole head and shoulders and do not "
-               "hide the face behind a cup, a hand or any object: the generator draws a hidden face as a missing head.")
+               if com_pessoa else _TEXTO_PRESENCA[presenca])
     prompt = _PROMPT.format(tema=tema, conceito=conceito, pessoas=pessoas)
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
@@ -146,11 +169,12 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
                               json=corpo, timeout=45)
             r.raise_for_status()
             _txt = r.json()["choices"][0]["message"].get("content") or ""
-            res, motivo = _extrair(_txt, permitir_pessoa=not com_pessoa)
+            res, motivo = _extrair(_txt, permitir_pessoa=presenca != "sem")
             if not res:
                 print(f"[traducao_psi] {modelo}: resposta recusada ({motivo}): {_txt[:160]!r}")
                 continue
-            res["pessoa_permitida"] = not com_pessoa
+            res["pessoa_permitida"] = presenca != "sem"
+            print(f"[traducao_psi] presenca sorteada: {presenca}")
             print(f"[traducao_psi] {estilo} | experiencia={res['mecanismo'][:80]} | olhar={res['relacao'][:80]} | "
                   f"escolha={res['escolha'][:80]} | sujeito={res['sujeito'][:140]}")
             if len(_CACHE) > 200:

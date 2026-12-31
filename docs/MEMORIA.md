@@ -1,5 +1,22 @@
 
 
+### 2026-12-31 — v124: 1 imagem com presença humana a cada 5, conferida pela IA
+
+- **Pedido:** só as mãos raramente; a cada 5, somente 1 com pessoa(s), bem verificada.
+- **`traducao_psi.py`:** o baralho da v123 virou contador: 1 presença a cada 5; dessas, 1 em 4 é só mãos. Reinício do servidor recomeça em ponto sorteado.
+- **`estilos_card.py`:** imagem com pessoa/mãos sem revisão por IA é descartada; a troca por nota também recusa risco, deformada e não conferida.
+- **`qualidade_v84.py`:** revisor confere cada cabeça e mão, contando os dedos.
+- **Limites:** não executado no projeto. A contagem é por geração (descartes também contam) e por processo. O fluxo antigo (leitura da IA falhou) não segue o contador.
+
+### 2026-12-29 — v123: presença de pessoas e mãos varia entre as gerações (sem Ronilson)
+
+- **Pedido:** pessoas e mãos liberadas, adequadas ao contexto e com proporções corretas, mas não em todas: variar (depois da v122 apareciam em todas).
+- **Causa:** o prompt só dizia que a pessoa "pode aparecer" e a IA escolhia pessoa sempre.
+- **`traducao_psi.py`:** baralho `sem, sem, pessoa, maos` sorteia a presença antes da leitura; no `sem`, candidata com pessoa/mão é recusada ("hand-thrown" não conta como mão). A cena continua sendo escolha da IA a partir do título e do estilo.
+- **`qualidade_v84.py`:** `deformada` passa a incluir proporções claramente erradas.
+- **Limites:** não executado nem testado (só edição). Se a leitura da IA falhar, o fluxo antigo não segue o sorteio.
+- **Não repetir:** ao liberar um elemento, liberar não é obrigar; conferir se o gerador passa a usá-lo sempre.
+
 ### 2026-12-28 — v122: rosto e mãos liberados nas imagens dos estilos (sem Ronilson) + trava de pessoa deformada
 
 - **Pedido:** "Libera o rosto e mãos" (a identidade da clínica é feita de rostos e mãos visíveis; ver v112).

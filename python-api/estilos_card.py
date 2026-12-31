@@ -929,6 +929,11 @@ def _contexto_psi(estilo, tema, seed):
         return None
 
 
+def _pessoa_sem_conferencia(ctx, rel):
+    """Imagem com pessoa/maos so passa se uma IA de visao a olhou: a auditoria local nao enxerga deformidade."""
+    return bool(ctx and ctx.get("pessoa_permitida")) and (not rel or rel.get("modelo") == "auditoria_local")
+
+
 def _base_cena(estilo, seed, tema="", variante_pedida=None):
     M = _m()
     variante = None
@@ -3041,15 +3046,17 @@ def rota_preview_card_estilo():
         try:  # v99: avalia e corrige cenário sem Ronilson contra a identidade AlvoreSer e legibilidade
             import qualidade_v84 as _v84
             foto_rel = _v84.revisar_foto(M, base, tema, estilo, com_pessoa=False, contexto=_ctx_psi)
-            if foto_rel and (foto_rel.get("risco") or foto_rel.get("deformada")):  # SEGURANCA/qualidade: nunca entregar imagem que sugira autoagressao ou com rosto/maos deformados
-                _motivo_desc = "risco de leitura de autoagressao" if foto_rel.get("risco") else "pessoa com rosto ou maos deformados"
+            _nao_conferida = _pessoa_sem_conferencia(_ctx_psi, foto_rel)
+            if _nao_conferida or (foto_rel and (foto_rel.get("risco") or foto_rel.get("deformada"))):  # SEGURANCA/qualidade: nunca entregar imagem que sugira autoagressao ou com rosto/maos deformados
+                _motivo_desc = ("pessoa sem conferencia da revisao por IA" if _nao_conferida else
+                                "risco de leitura de autoagressao" if foto_rel.get("risco") else "pessoa com rosto ou maos deformados")
                 print(f"[qa-foto] {_motivo_desc}: imagem descartada, gerando outra")
                 _seed_r = (int(seed) + 104729) % 999983
                 _base_r, _av_r = _base_cena(estilo, _seed_r, tema, data.get("variante"))
                 _aviso_leitura_r = _ETAPA.get("aviso_traducao")
                 _ctx_r = _contexto_psi(estilo, tema, _seed_r)
                 _f_r = _v84.revisar_foto(M, _base_r, tema, estilo, com_pessoa=False, contexto=_ctx_r)
-                if _f_r and not _f_r.get("risco") and not _f_r.get("deformada") and _av_r is None:
+                if _f_r and not _f_r.get("risco") and not _f_r.get("deformada") and not _pessoa_sem_conferencia(_ctx_r, _f_r) and _av_r is None:
                     base, aviso, foto_rel, _aviso_leitura, _ctx_psi = _base_r, _av_r, _f_r, _aviso_leitura_r, _ctx_r
                 else:
                     print(f"[qa-foto] {_motivo_desc} persistiu: usando o gradiente da paleta")
@@ -3072,7 +3079,8 @@ def rota_preview_card_estilo():
                     _base2, _f2, _ = _v84.corrigir_foto_local(
                         M, _base2, _f2, tema, estilo, "dir", int(_W * 0.52), int(_W * 0.52), com_pessoa=False, contexto=_ctx_2
                     )
-                if _f2 and int(_f2.get("nota") or 0) >= int(foto_rel.get("nota") or 0):
+                if (_f2 and not _f2.get("risco") and not _f2.get("deformada") and not _pessoa_sem_conferencia(_ctx_2, _f2)
+                        and int(_f2.get("nota") or 0) >= int(foto_rel.get("nota") or 0)):
                     base, aviso, foto_rel, _aviso_leitura = _base2, _av2, _f2, _aviso_leitura_2
         except Exception as _ef_est:
             print(f"[qa-foto] revisao estilo sem Ronilson ignorada: {_ef_est}")

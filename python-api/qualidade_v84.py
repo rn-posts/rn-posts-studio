@@ -789,8 +789,10 @@ def revisar_foto(M, img, tema="", estilo="", com_pessoa=True, _tentativa=1, cont
                         "(natural light, warmth, authenticity, harmony of colours).\n") if refs else ""
         ctx_txt, json_extra = "", ""
         deformacao = ('Also set "deformada" to true if a person in the image has a missing, hidden or detached head, a deformed or uncanny face, '
-                      'extra, fused or missing fingers, hands or arms that do not connect to a body, doubled limbs or melted features: a flaw a '
-                      'viewer would notice at once. Otherwise "deformada" is false.\n')
+                      'extra, fused or missing fingers, hands or arms that do not connect to a body, doubled limbs, melted features or clearly wrong '
+                      'proportions (oversized hands, a head or body out of scale with the objects around it): a flaw a '
+                      'viewer would notice at once. Before answering, check each head and each visible hand one by one, counting the fingers. '
+                      'Otherwise "deformada" is false.\n')
         if contexto and not com_pessoa:
             ctx_txt = ("What the art director intended for this image (use it to judge, but score what is actually VISIBLE, not what was "
                        f"intended): experience behind the title: {contexto.get('mecanismo', '')}; how the style looks at it: "
