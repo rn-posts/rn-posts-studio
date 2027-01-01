@@ -1,5 +1,26 @@
 
 
+### 2027-01-01 — v129: limites acrescentados não podem tirar o sentido do post
+
+- **Regra da Gleice (todo o projeto):** proibições ou acréscimos feitos pelo assistente não podem retirar o sentido dos posts.
+- **`traducao_psi.py` e `qualidade_v84.py`:** retiradas as restrições de perda/morte, idade e cena absurda (v127/v128); o título e o estilo vêm antes dos limites técnicos; a nova tentativa mantém o mesmo sentido. A segurança contra autoagressão, anterior, fica.
+- **Não repetir:** não criar proibição de conteúdo para resolver um caso isolado.
+
+### 2026-12-31 — v128: o prompt do estilo manda na cena
+
+- **Pedido:** é para obedecer os estilos.
+- **Causa:** a v127 proibia objeto-metáfora, e o Emotion pede composição simbólica e não literal.
+- **`traducao_psi.py` e `qualidade_v84.py`:** o estilo decide a linguagem (e pode excluir pessoas); ficam só a ligação com o título, a idade de quem fala, e não evocar perda quando o título não fala dela.
+- **Não repetir:** antes de criar regra geral de cena, conferir se ela contraria o prompt de algum estilo.
+
+### 2026-12-31 — v127: cena sem pessoas não pode virar objeto-metáfora
+
+- **Caso:** "Eu falo e ninguém me escuta" (Emotion) gerou um berço vazio sem colchão: absurdo e evoca perda.
+- **Causa provável:** sem pessoas (v124), a IA representou o título por um objeto sozinho (microfone, telefone, berço).
+- **`traducao_psi.py`:** a cena sem pessoas é um lugar em uso, da idade de quem fala; nada que evoque morte ou perda.
+- **`qualidade_v84.py`:** objeto-metáfora, idade trocada, cena absurda ou de perda recebe coerência 3 ou menos.
+- **Limites:** não executado.
+
 ### 2026-12-31 — v126: defeito da foto gera nova imagem com a correção
 
 - **Pedido:** se o projeto vê o defeito, deve resolvê-lo no processo.

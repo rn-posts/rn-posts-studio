@@ -45,12 +45,15 @@ def _sortear_presenca():
 
 
 _TEXTO_PRESENCA = {
-    "sem": ("This image has no people and no body parts: carry the experience through the place, the objects, nature and light."),
-    "pessoa": ("This image shows one or two people, in a way that fits the experience and the setting. Natural anatomy and proportions, "
+    "sem": ("This image has no people and no body parts. Carry the full meaning of the title in the visual language of the STYLE BRIEF, "
+            "symbolic or literal as the brief asks."),
+    "pessoa": ("This image shows one or two people, in a way that fits the experience and the setting, unless the style brief excludes people: "
+               "the brief comes first. Natural anatomy and proportions, "
                "believable size relative to the objects and the room. The face and hands may be visible, natural and relaxed. Show the "
                "whole head and shoulders and do not hide the face behind a cup, a hand or any object: the generator draws a hidden face "
                "as a missing head."),
-    "maos": ("This image shows hands, with no face, doing something that fits the experience and the setting. Natural anatomy, five "
+    "maos": ("This image shows hands, with no face, doing something that fits the experience and the setting, unless the style brief excludes "
+             "people: the brief comes first. Natural anatomy, five "
              "fingers, arms entering the frame in a believable way, and real size relative to the object they touch."),
 }
 
@@ -92,6 +95,7 @@ _PROMPT = (
     "what is described literally, so describe what is visible (what is in front of the camera, materials, scale, the hour, where the "
     "light falls), not the idea. Leave calm space in the upper left, where the title will be printed.\n\n"
     "Fixed limits (the only ones):\n"
+    "- The meaning of the title and the style brief come first: no technical limit about framing or people may empty or change that meaning.\n"
     "- It is a real photograph. No text, letters, numbers or logos in the image.\n"
     "- {pessoas}\n"
     "- SAFETY: the title is printed over this image and the clinic's audience includes people in pain. The image must never "
@@ -167,8 +171,8 @@ def traduzir(M, estilo, rotulo, conceito, tema, seed, com_pessoa=False):
     prompt = _PROMPT.format(tema=tema, conceito=conceito, pessoas=pessoas)
     notas = getattr(_CORRECAO, "notas", "")
     if notas:
-        prompt += ("\n\nA reviewer rejected the previous photograph for this same title. Design a different one that does not repeat "
-                   f"these problems (notes in Portuguese): {notas}")
+        prompt += ("\n\nA reviewer rejected the previous photograph for this same title. Make a better one that keeps the same meaning of the "
+                   f"title and the same style, without these problems (notes in Portuguese): {notas}")
     for modelo in getattr(M, "GROQ_MODELOS", ()):
         try:
             corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}],
